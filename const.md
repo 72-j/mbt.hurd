@@ -39,7 +39,10 @@
 - **投递通道 = IDE raw 盘**(串口 echo/heredoc 批量输运判死):
   宿主 `dd bs=512 conv=sync` → 挂 `if=ide,index=1` → guest
   `dd if=/dev/wdN` + `head -c 原长` → **md5 逐轮全等**才算送达;
-  包尺寸变,链脚本 count/head -c 两参同步改。
+  包尺寸变,链脚本 count/head -c 两参同步改。**投递三闸**
+  (2026-12-06 S2 楔案轮增):包 md5(宿主)→ 烧盘读回 md5 →
+  guest 取件 md5,三点全等才发靴;闸值三处随包同步
+  (md5/count/head -c)。
 - **成对印钉崩点**——组件函数入口/出口各一印,一靴读遗言序列;
   零输出 = 硬崩非错误返(frob 注册径 printf 在册);控制台印可能
   缓冲丢失,判崩点须多靴交叉。
@@ -95,3 +98,7 @@
   独立仓假设作废先例)。
 - **gitlink push 候令**(origin = thy7/mbt.hurd);发版语义 = git
   commit 判词链(registry 未上,无 publish 面)。
+- **每役自动 commit**(2026-12-06 用户令,商量制本仓修正):每役毕
+  **自动 commit**(pathspec 文件级,不候令);**坑账自动回灌**(AGENTS
+  坑账节 + todo 活卷,即刀即账);**方法论两到三役沉淀一回**茗篇
+  (§四精馏,不逐役);**唯推送候令**。commit 前域定门按触达面自选。

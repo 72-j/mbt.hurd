@@ -29,3 +29,16 @@
   `.workspace/s1_virtio_campaign_report.md`;坑账 = AGENTS vbench/S1
   节;方法论 = ming_hurd §四24/26;立项判词 = 茗篇 §13.8。
 
+
+## S2 楔案定谳(2026-12-05/06,PCI-INTx 建立路径 vintage 回归)
+
+- S2 盘线转运靴暴露楔:vbench/entry3 靴 `interrupting at pausebreak`
+  (INTx 建立印)后死寂,openrc 永不到。六刀+仪器链定谳:确定性楔
+  (5/5 逐字节全等;盘/器件态/时序/fstab/TCG 全排除);ahci 对照
+  同楔 = **INTx 路径 vintage 级全断**(2023 同路活,回归);IRQ0=0
+  时钟死城;614 异线键认线不认亲死锁环。S1 判词勘误:三读数 =
+  console 行 ≤7.7s,vbench slot 从未上过用户态(对等检验:通知单
+  = stock 全容)。S3 NIC 同受辖;立案 S2.5(libirqhelp/gnumach
+  交界手术)候令。实录 = `.workspace/s2_wedge_campaign_report.md`;
+  坑账 = AGENTS vbench/S2 节;方法论 = ming_hurd §四29-31;
+  即刀即账律入 const §4。

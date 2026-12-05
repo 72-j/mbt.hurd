@@ -18,7 +18,14 @@ FFI 绑法评审 =
 此树已死)/ Linux 双森林 48.5 万行(gnumach/linux + pfinet/linux-src,
 后者用户态)/ rump 树杂 GPL 驱动 9 件逐驱动验 / Apache-2.0(MoonBit)
 × GPL 红线 = 分发时升选 GPLv3+,Linux 血统件永不入 MoonBit 二进制,
-2026-12-05);实验
+2026-12-05);**产品定名评审** =
+`.mingspace/fenglingos_naming_ming.md`(FenglingOS:名可立/意有主/典宜降/
+定义须改——Hurd 非微内核,正形 = Mach 内核 + Hurd 协议 + MoonBit 身体;
+现代性 = 架构真/基线旧/后端真/无缝假(末层 = LLVM IR 非 C 子集);§六 =
+落地路径对拍(骨架对/缺一段(协议层)/靶偏一(网络先打 pflocal 非 pfinet)/
+并发虚(async 在 `__GNU__` = 绿地:runtime `epoll.o` 零符号空壳、后端只有
+epoll/kqueue/IOCP,须补 `io_select` 臂;同步面先行));**只评
+未改名**,采纳候用户拍,2026-12-06);实验
 时序报告 =
 `.workspace/hurd_env_report.md`(环境战)+
 `.workspace/cross_chain_report.md`(交叉链战);脚本 =
@@ -379,6 +386,54 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    起始高亮=第 N 项:选第 M 项(M<N)= **up×(N-M)+ret**,不是
    down×M;sendkey 时序依赖一并消除(default 自进 + 探针只发
    一轮键)。副作用:终局靴须记得改回或显式重设 default。
+
+## 坑账 · vbench/S2 楔案(2026-12-05/06;PCI-INTx 建立路径 vintage 回归定谳)
+
+> 全实验台账(C1-C6/K-A/K-F/K-G + 仪器链) =
+> `todo.md` S2 节(即刀即账活卷);全实录 =
+> `.workspace/s2_wedge_campaign_report.md`;方法论 =
+> `.mingspace/ming_hurd.md` §四;候令批与判词原文随卷。
+
+1. **陈锚误触发与活体侦活律**——append 日志尾段匹配 boot 标记
+   (`login>`)= 会命中旧靴陈尾(该日志此后无人写);且 qemu chardev
+   断开后 backlog 老连接**不被 accept**(零字节空转全程)。正形 =
+   **活体侦活**:连串口发 `\n` 看 echo/标记响应,禁 tail 陈日志判
+   boot 态。
+2. **串口会话标记同步制**——裸时序登录(`login root` 不等提示符)
+   = 键击打进 boot 文本流,会话两截错乱(前半进 boot 噪声、后半
+   落 login>,命令被当用户名)。正形 = 等 `login>` 标记再登录 +
+   md5 在册闸(取件后先对印再续) + 落错项闸(槽位反噬印在场即
+   abort)。
+3. **GRUB 菜单键流门控**——菜单态每键**重置 autoboot 超时** =
+   持续键流令靴永驻菜单(514 键轰而不进)。键流/事件流须门控
+   内核横幅(`GNU Mach`)现形后才起。
+4. **pgrep 匹 comm 十五字截断**——pgrep 默认匹进程名(comm 截
+   15 字):`qemu-system-i386` → comm=`qemu-system-i38`,
+   `i[3]86` 括号技在末段落空 = **假零读数**(活进程被判无)。
+   判活/清场一律 `pgrep -f`(全命令行)。
+5. **审计机器域律**——37 宿主 `/usr/lib` ≠ guest 挂载盘
+   `/mnt/usr/lib`:库符号审计跑错机器 = 全零假读数。盘内审计
+   必走挂载径,先自问"这份库在哪台机器的盘上"。
+6. **nbd `-c`/`-d` 同令成对**——挂盘忘收 = 盘写锁三犯(qemu
+   起动 "Failed to get write lock")。长会话验尸(挂盘取证)后
+   **立即** `umount + qemu-nbd -d`,不跨实验窗。
+7. **S1 判词口径勘误(对等检验法)**——S1 三读数 = console 行
+   ≤7.7s(extraction settle 75s 收 console 即收工,**从未等
+   login**);"vbench 上过全量用户态"的 clean-reboot 通知单证据
+   = stock 模块块全容(pci-arbiter/acpi/rumpdisk stock 也有)
+   → 对等检验破之。**vbench slot 从未上过用户态**;S1 判词口径
+   = 驱动级读数,boot 级未验。此勘误改写 S1 报告判词域。
+8. **PCI-INTx 建立路径 vintage 回归定谳**——rumpdisk 的 PCI
+   INTx 中断建立(virtio/ahci 双杀,ahci=LNKA/irq10 同形)在
+   2023 vintage 同路**靴活**(bug-hurd 帖 ahcisata pausebreak
+   后 atabus2 跟上;Thibault:"disable the patch, it is making
+   the boot hang"指 acpi 变体),2026 guest 库 vintage 同路
+   **楔**(establish 完成后,config_interrupts/挂载相,store
+   请求不到 block-rump 开径;IRQ0 计数=0 = 时钟冻在末印;
+   614 键认线不认亲)。发行版围栏在册:Debian
+   `no-virtio-rump.diff` + machirqdev.diff(irq 器件新形)。
+   **S3 NIC(vioif=同 INTx 面)同受此楔辖**。立案 = S2.5
+   (libirqhelp/gnumach 交界手术),拍1 直证候发。
 
 ## 链路图(三段全通,2026-12-04 终形)
 
