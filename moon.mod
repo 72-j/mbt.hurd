@@ -10,6 +10,9 @@ name = "thy1016/moonbit-hurd"
 version = "0.0.1"
 
 readme = "README.md"
+
 repository = "https://gitlink.org.cn/thy7/mbt.hurd"
+
 license = "Apache-2.0"
+
 description = "GNU/Hurd 现代化:virtio 现代运力、64 位路由、MoonBit 服务器簇试点与两岸 VM 运维基建"
