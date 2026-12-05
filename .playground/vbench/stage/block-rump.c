@@ -327,11 +327,19 @@ rumpdisk_device_open (mach_port_t reply_port, mach_msg_type_name_t reply_port_ty
       pthread_rwlock_unlock (&rumpdisk_rwlock);
       return rump_errno2host (errno);
     }
+  {
+    char vbbuf[96];
+    snprintf (vbbuf, sizeof vbbuf, "VBOPEN: name=%s fd=%d\n", dev_name, fd);
+    mach_print (vbbuf);
+  }
 
   ret = rump_sys_ioctl (fd, DIOCGSECTORSIZE, &block_size);
   if (ret < 0)
     {
+      char vbbuf2[64];
+      snprintf (vbbuf2, sizeof vbbuf2, "VBIOCTL: errno=%d\n", errno);
       mach_print ("DIOCGSECTORSIZE ioctl fails\n");
+      mach_print (vbbuf2);
       pthread_rwlock_unlock (&rumpdisk_rwlock);
       return rump_errno2host (errno);
     }

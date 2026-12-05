@@ -21,6 +21,7 @@ done
 CFLAGS="-D_GNU_SOURCE -D_RUMP_SATA -I/usr/include/rump -I/tmp/vbench"
 gcc $CFLAGS -c main.c -o main.disk.o || exit 2
 gcc $CFLAGS -c block-rump.c -o block-rump.disk.o || exit 2
+gcc $CFLAGS -c pci_user-gnu.c -o pci_user-gnu.o || exit 2
 gcc -c vb-stub.c -o vb-stub.o || exit 2
 gcc -c vb-seal.c -o vb-seal.o || exit 2
 
@@ -45,7 +46,7 @@ done
 gcc -static -o rumpdisk-virtio.static \
   main.disk.o block-rump.disk.o \
   virtio.o virtio_pci.o component-virtio.o \
-  ld_at_virtio.o ld_virtio.o ld.o vb-stub.o vb-seal.o \
+  ld_at_virtio.o ld_virtio.o ld.o vb-stub.o vb-seal.o subr_autoconf-inst.o pci_user-gnu.o \
   -Wl,--whole-archive -lrumpvfs_nofifofs_pic -Wl,--no-whole-archive \
   -Wl,--whole-archive \
     -lrumpdev_ahcisata_pic -lrumpdev_piixide_pic -lrumpdev_ata_pic \
