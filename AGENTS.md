@@ -7,7 +7,9 @@ preview 件)两线合流的常设家(2026-12-04 用户令:茗篇/报告/脚本
 分簇,1 容器 + 7 簇 + 3 缺簇,2026-12-05);FFI 面盘点 =
 `.mingspace/hurd_ffi_inventory_ming.md`(MIG `.defs` 全量:Mach 必绑
 182 / Hurd 正卡 304 / libc 2266,引导闭包 ≈421;§九 = ⑬ 生成器勘定,
-2026-12-05);FFI 绑法评审 =
+§十 = G1 进度勘定(extern 发码 i686 物面 PASS:必带 `= "C名"`
+显式形/libmachuser 真名/G1.c 蓝本;guest 环候空窗,2026-12-05);
+FFI 绑法评审 =
 `.mingspace/hurd_ffi_binding_review_ming.md`(分层对/源头错(bindgen
 绑头文件 ✗,真源 .defs)/三难漏(权利所有权·阻塞色·错误三态)/
 工具换(MoonBit extern 形);四层架构,2026-12-05);许可证合规评审 =
