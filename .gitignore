@@ -1,0 +1,23 @@
+# 构建与依赖
+_build/
+.mooncakes/
+
+# 本地活账(家法体例:ctx 即时账本/todo 役账不入库)
+.mingspace/
+ctx.md
+todo.md
+
+# 上游参考树(不可信下载物:独立目录、python3 -I、不执行不编译;
+# 勘证清单见 .playground/README.md)
+.playground/gnumach/
+.playground/hurd/
+.playground/netbsd-rump/
+
+# 运维位与易失证据(盘资产住 ~/kvm 两岸;scripts 收编候令 ⑫e PROD.manifest)
+.workspace/
+tmp/
+*.log
+
+# 盘与镜像产物
+*.qcow2
+*.raw
