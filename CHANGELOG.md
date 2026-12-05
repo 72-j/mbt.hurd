@@ -9,5 +9,23 @@
 - **血统**:bitbang2 架构契约 15 律;moonmat 家族形评审(2026-12-05)
   ——分生态包不分生态仓,簇间依赖走 `/servers/*` 命名+.defs 契约,
   家族仓拆分候触发条件(spec §五)。
-- 内容迁入(.workspace/.playground/.mingspace/tmp + AGENTS 并卷)候
-  S1 终审落定——在途件引用旧址绝对径。
+
+## 迁址并卷(2026-12-05,1da6787)
+
+- 全树居 `moonbit-hurd/`(用户手迁);AGENTS 双卷并一(立仓契约三节
+  +血统/卷位地图/门控/git 纪律 并入战役卷,436→492 行);**const.md
+  常卷立**(七节工作纪律,范本 moonanthos);坑账归居律立(本仓坑账
+  进本卷 AGENTS,不进主仓);涟漪修正(spec/moon.mod 邻径 ../../bitbang2)。
+
+## S1 virtio 运力达成(2026-12-05,37 对照径终局靴)
+
+- **三读数齐**:`config_init e=0` + 1af4 被 virtio0 认领 +
+  **`ld0 at virtio0`**(features 0x10002e54 + virtqueue 1MB +
+  中断挂接);wd0/wd1 照常,零 panic。
+- 手写 ioconf 路线三根因全拔:①cf_loc×带 locator 接口属性空解
+  引用;②cfparent_match 父驱动 cd_attrs 门;③**同版次异布局**
+  (guest librump 3 月 vintage cfiattrdata +8 字段,K2 锻形定谳)。
+  五靴二分 G/I/J/K1/K2 全谱 + 反汇编三证,实录 =
+  `.workspace/s1_virtio_campaign_report.md`;坑账 = AGENTS vbench/S1
+  节;方法论 = ming_hurd §四24/26;立项判词 = 茗篇 §13.8。
+

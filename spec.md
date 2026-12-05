@@ -63,7 +63,7 @@
 
 ## §六 血统
 
-- 架构契约:bitbang2 AGENTS 15 律(真源 `../bitbang2/AGENTS.md`)。
+- 架构契约:bitbang2 AGENTS 15 律(真源 `../../bitbang2/AGENTS.md`)。
 - 家族形:bitbang4/moonmat 评审(2026-12-05)——分生态包不分生态仓,
   单仓落形,目录升仓零重排预留。
 - 上游:gnumach `52f226e`(12-03)/ hurd `49de97f`(12-01)/

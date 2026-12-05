@@ -1,0 +1,91 @@
+# moonbit-hurd 常卷(宪法级常量与工作纪律)
+
+版本:v0.0.1(立卷,2026-12-05)
+血统:bitbang2 契约 15 律→bitbang6 立仓;战役卷 = `.mingspace/`;
+范本 = `bitbang5/moonanthos/const.md`(条款形制);家卷 = `AGENTS.md`
+(坑账五节+契约);实验实录 = `.workspace/`
+
+---
+
+## 1. 仓形定谳(三条)
+
+1. **单仓自持,三面一仓**——MoonBit 簇面(contracts/server-kit/
+   clusters,候立)+ C/rump 装配面(.playground/vbench)+ VM 运维面
+   (.workspace/scripts)同居一仓,互依家族形不拆;簇间只经
+   `/servers/*` 命名与 `.defs` 契约相认(拆仓候触发条件,spec §五)。
+2. **手写 ioconf 路线**(S1 定谳)——不造 config(8) 工具,ioconf
+   三符号按生成器发射形手写;数据结构必须对**链接库 vintage**
+   布局锻形(同版次异布局律,AGENTS 坑账 vbench/S1 §1-2)。
+3. **对照径验证制**——一切判据取自 devref 对照径;圣盘
+   (`~/kvm/hurd-i686-preview.qcow2`)与生产 VM 分毫不动(红线,
+   §13.8);生产 VM 只经脚本管。
+
+## 2. VM 实验纪律
+
+- **同靴测试规程**——部署件在活 VM 永生(页缓存蒸发案:部署只
+  活页缓存,panic+quit 后蒸发,e2fsck clean ≠ 落盘),「部署成」
+  判据 = **跨净重启复读**;净关机实证正形 = `notifying … of
+  reboot` 全链 + `rebooting Mach`。
+- **盘在用即拒**——护栏装在原语上;起 VM 前先收旧(qemu-nbd/
+  qemu 同盘互斥);只收自起 VM。
+- **IF 位判死活**——EIP 静止两义:CPL=0/HLT=1/IF=1 = 空闲
+  (rumpdisk 用户态毙,gnumach 无活可干),IF=0 = 内核死停;
+  同 EIP 两义,HLT/IF 联判,勿见静止就拍死。
+- **大流量与用户实时链路共存**——用户桌面/远程链路是实验环境
+  的一部分,压测错峰降速。
+
+## 3. 投递与取证纪律
+
+- **投递通道 = IDE raw 盘**(串口 echo/heredoc 批量输运判死):
+  宿主 `dd bs=512 conv=sync` → 挂 `if=ide,index=1` → guest
+  `dd if=/dev/wdN` + `head -c 原长` → **md5 逐轮全等**才算送达;
+  包尺寸变,链脚本 count/head -c 两参同步改。
+- **成对印钉崩点**——组件函数入口/出口各一印,一靴读遗言序列;
+  零输出 = 硬崩非错误返(frob 注册径 printf 在册);控制台印可能
+  缓冲丢失,判崩点须多靴交叉。
+- **库真身掏出术**——guest 预编库解剖 = qemu-nbd 只读挂盘 →
+  cp 出 → 宿主 nm/objdump/readelf;免串口,免 guest 工具链。
+- **证物打捞**——串口现场/pcap/截图/掷数入 `tmp/`(清单 README
+  随行);掷数实验先留 pcap(崩例抓在 pcap 面前,§13.8 候令⑨)。
+
+## 4. 装配纪律(S1 五靴沉淀)
+
+- **库 vintage 布局对拍**——手写内核数据结构链接预编库前,必
+  反汇编对拍(`objdump -d` 偏移 + `readelf -r` 重定位);版次
+  字符串相同 ≠ 布局相同。
+- **编译产物立即回灌 stage**——陈对象影子戏三案(源改+重编后
+  忘回灌 = 「无印」误当「组件未跑」证据);stage md5 与 build
+  对拍才投递。
+- **单变量对照靴**——崩案排查每靴只动一个变量,五靴二分
+  (G/I/J/K1/K2 谱)收敛唯一死因;负结论过废轮审计三问再入库。
+
+## 5. 收尾链固定序(2026-12-05 用户令)
+
+1. **坑账回灌本卷 AGENTS**(归居律:本仓坑账一律进
+   `moonbit-hurd/AGENTS.md` 坑账节,**不再进主仓 AGENTS**)。
+2. **方法论回灌茗篇**(`.mingspace/ming_hurd.md` §四;
+   评审级定谳入 `hurd_os_cluster_review_ming.md` §节)。
+3. **实验报告回灌 `.workspace/`**(一役一报告,验收判词+五靴谱
+   +工件清单形,范本 = s1_virtio_campaign_report.md)。
+4. **todo 回灌**(`todo.md` 卡勾/新卡)。
+5. commit 走商量制(候用户令;pathspec 文件级精确)。
+
+## 6. 两岸规格(dev / THY-ZEN 37)
+
+- **37 岸**:ssh 别名 `37`(thy@REDACTED-LAN-IP);**免密 sudo 在册**
+  (`sudo -n true` 静默过=可用);thy 在 kvm 组;`~/kvm/qemu102`
+  wrapper;VM `-m 1536M`(3.8G RAM 实读);LAN scp ~13MB/s。
+- **两岸同构**:`~/kvm/` 布局同形(scripts/盘/sysroot),脚本两岸
+  同跑同判;dev 必带对照径旋钮(HURD_GUEST_PORT 等)。
+- **探针场**:易失现场 `/tmp/hurd_probe/`(dev)/ `/tmp/`(37)——
+  价值件打捞 `tmp/` 后即可清。
+
+## 7. 下载物与参考树
+
+- **`.playground/` 三树不可信**(gnumach/hurd/netbsd-rump):独立
+  目录、`python3 -I`、不执行不编译、量具走参数。
+- **上游取件走 Savannah cgit**(github 走 127.0.0.1:1080 代理且
+  代理已死);源码位勘证先于假设(rumpdisk 源在 hurd 主仓,S0
+  独立仓假设作废先例)。
+- **gitlink push 候令**(origin = thy7/mbt.hurd);发版语义 = git
+  commit 判词链(registry 未上,无 publish 面)。

@@ -1,27 +1,55 @@
-# moonbit-hurd Agents Guide
+# moonbit-hurd —— MoonBit × GNU/Hurd 战役之家(bitbang6 内,2026-12-04 立宅;2026-12-05 自 `bitbang/moonbit-hurd` 迁址毕并卷)
+
+定位:MoonBit 交叉编译链(i686-gnu)× Hurd 运行环境(QEMU/Gentoo
+preview 件)两线合流的常设家(2026-12-04 用户令:茗篇/报告/脚本
+自此归家)。卷位:茗篇判词正源 = `.mingspace/ming_hurd.md`;分簇评审 =
+`.mingspace/hurd_os_cluster_review_ming.md`(基于 Hurd 的现代 OS·DI
+分簇,1 容器 + 7 簇 + 3 缺簇,2026-12-05);FFI 面盘点 =
+`.mingspace/hurd_ffi_inventory_ming.md`(MIG `.defs` 全量:Mach 必绑
+182 / Hurd 正卡 304 / libc 2266,引导闭包 ≈421;§九 = ⑬ 生成器勘定,
+2026-12-05);FFI 绑法评审 =
+`.mingspace/hurd_ffi_binding_review_ming.md`(分层对/源头错(bindgen
+绑头文件 ✗,真源 .defs)/三难漏(权利所有权·阻塞色·错误三态)/
+工具换(MoonBit extern 形);四层架构,2026-12-05);许可证合规评审 =
+`.mingspace/hurd_license_compliance_ming.md`(量具
+`license_surface.py` 三树实量:翻译器库 GPLv2+ 非 LGPL(专有翻译器
+此树已死)/ Linux 双森林 48.5 万行(gnumach/linux + pfinet/linux-src,
+后者用户态)/ rump 树杂 GPL 驱动 9 件逐驱动验 / Apache-2.0(MoonBit)
+× GPL 红线 = 分发时升选 GPLv3+,Linux 血统件永不入 MoonBit 二进制,
+2026-12-05);实验
+时序报告 =
+`.workspace/hurd_env_report.md`(环境战)+
+`.workspace/cross_chain_report.md`(交叉链战);脚本 =
+`.workspace/scripts/`(十二件 + `source_measure/` 量具四件);参考源码树 =
+`.playground/`(gnumach / hurd / netbsd-rump 三棵,只读参照);本文件 =
+家内操作契约,进此目录干活的会话先读这份。
+
+## 立仓契约(2026-12-05 bitbang6 立仓卷并入;迁址毕)
 
 GNU/Hurd 现代化改造与 MoonBit 簇试点仓(2026-12-05 立仓;自
-`bitbang/moonbit-hurd` 迁址 bitbang6,内容迁入候 S1 役落定)。
-**三面一仓**:MoonBit 簇面(`contracts/ server-kit/ clusters/`,候立)、
-C/rump 装配面(`.playground/vbench/` 实验区,S1 毕业后按簇位收编)、
-VM 运维面(`.workspace/scripts/` 两岸十三件)。区约:**单仓自持**,
-互依家族形不拆(2026-12-05 评审;拆仓候触发条件,见 spec §五)。
+`bitbang/moonbit-hurd` 迁址 bitbang6,**全树居 `moonbit-hurd/`,
+仓根 = `~/bitbang6/`)。**三面一仓**:MoonBit 簇面(`contracts/
+server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
+实验区,S1 毕业后按簇位收编)、VM 运维面(`.workspace/scripts/`
+两岸十三件)。区约:**单仓自持**,互依家族形不拆(2026-12-05 评审;
+拆仓候触发条件,见 spec §五)。
 
 ## 血统
 
-- **bitbang2 架构契约 15 律**(真源 `../bitbang2/AGENTS.md` 新项目架构
-  契约;入门位明星仓 moongard):gen 宪法 0-5 / 架构律 1-6 / 验证律
-  7-12 / 基建律 13-15。本仓 MoonBit 件立项即受约束——port 让位
-  (核自持 port trait,Mach IPC/rump/C stub 全住 adapter)、表驱动
-  (cluster.toml 词表=数据)、守恒律双口径在簇面落形。
+- **bitbang2 架构契约 15 律**(真源 `../../bitbang2/AGENTS.md` 新项目
+  架构契约;入门位明星仓 moongard):gen 宪法 0-5 / 架构律 1-6 /
+  验证律 7-12 / 基建律 13-15。本仓 MoonBit 件立项即受约束——port
+  让位(核自持 port trait,Mach IPC/rump/C stub 全住 adapter)、
+  表驱动(cluster.toml 词表=数据)、守恒律双口径在簇面落形。
 - **moonbit-hurd 茗篇卷**(`.mingspace/`,本地):hurd_os_cluster_review
-  (簇评审+§10 代码量实测+§13 64 路评审)、ming_hurd(坑账)、
-  hurd_seal_gate_ming(seal 体系转抄);旧 AGENTS 卷随迁并卷。
+  (簇评审+§10 代码量实测+§13 64 路评审+§13.8 virtio 立项)、
+  ming_hurd(坑账+§四 方法论)、hurd_seal_gate_ming(seal 体系转抄);
+  旧 AGENTS 卷随迁并卷(即本卷)。
 - **上游参考树**(`.playground/`,gitignore 不入库):gnumach `52f226e`
   (12-03)/ hurd `49de97f`(12-01)/ netbsd-rump `9bb4f1d9`(12-04,
   稀疏 sys/rump);勘证清单 = `.playground/README.md`(迁入件)。
 
-## 卷位地图
+## 卷位地图(入库面)
 
 | 卷位 | 内容 | 入库 |
 |---|---|---|
@@ -53,8 +81,413 @@ VM 运维面(`.workspace/scripts/` 两岸十三件)。区约:**单仓自持**,
 - remote:origin = gitlink `thy7/mbt.hurd`(仓库名与模块名双名并存,
   用户勘正模块名 thy1016/moonbit-hurd 为准)。
 
-## 工作纪律
+## 现役装备面(2026-12-04)
 
-主仓 AGENTS 全局律全部适用:一步一步来(工具调用频率忌高)/三震报停/
-在途件不代改/共享树 pathspec/pkill 单笔成令/**下载物不可信**(独立
-目录、python3 -I、不执行不编译)/大流量与用户实时链路共存。
+| 件 | 位 |
+|---|---|
+| Hurd 圣盘 / 工作盘 | `~/kvm/hurd-i686-preview.qcow2`(圣盘,永不 boot)/ `hurd-work.qcow2`(一次一拷,40s) |
+| QEMU 10.2.4 自编 | `~/kvm/qemu102`(wrapper 钉自家 LD_LIBRARY_PATH) |
+| nightly 工具链 | `~/kvm/moon-nightly`(**必以 `MOON_HOME=/home/thy/kvm/moon-nightly MOON_TOOLCHAIN_ROOT=…` 前缀调用**;stable `~/.moon` 零扰动) |
+| Hurd sysroot | `~/kvm/hurd-sysroot/root`(Debian ports 五件解包;组装器 = scripts/fetch_hurd_sysroot.sh) |
+| 脚本十件 | `.workspace/scripts/`:交叉链四件(fetch_hurd_sysroot / moonc_link_i686 / build_runtime_i686 / moonbit_hurd_deploy 全链一键)+ **hurd_vm_up.sh**(圣盘拷贝 → 起 VM → 判活取证 → 探横幅,终判 `HURDVM:PASS/FAIL`;两条路——缺省 vga:console 一口气 burst(登录/修网/ping 填 ARP 表/sshd)+ inbound_probe.py 入向判决;`HURD_CONSOLE=serial`:GRUB 第 2 项 + 串口反应式探针登录取证,`HURD_NET=1` 才配网(现内核必红在 ping = 补丁回归门);FAIL 换新拷重掷 `HURD_RETRY` 缺省 2 次;双重护栏——只收自起 VM + 盘在用即拒(见环境面 10))+ 取证三件(pcap_summary.py 抓包读法 / ppm2png.py 截图转换 / guest_run.py ssh/scp 探针,`--get` 下载,`HURD_GUEST_PORT` 换口)+ 诊断二件(qemon.py 监控套接字查询 / serial_probe.py 串口反应式探针:等模式·发文本·判锚·认死纹)+ **hurd_doctor.mbtx**(环境七件活证+三软项,moonxr 三项态范式,两岸同跑同判)。两岸同跑:37 上 `bash ~/kvm/scripts/hurd_vm_up.sh`;**dev 上必带对照径旋钮**(见 10) |
+| 参考源码树 | `.playground/{gnumach,hurd,netbsd-rump}`(只读参照,不入库——本仓 .gitignore `.playground/`;下载物不编不跑,量具走参数 + `python3 -I`):gnumach `52f226e` 50.3 万行 / hurd `49de97f` 35.0 万行 / NetBSD trunk `9bb4f1d9` 的 `sys/rump` 3.9 万行(**胶水层**——驱动本体在树外 `sys/dev/{pci,ic,usb,scsipi}`,未取);来源/复取/分层读数 = `.playground/README.md` |
+| 探针场 | 易失现场 `/tmp/hurd_probe/`(dev)/ `/tmp/`(37);**有价值的探针代码与实验证据已打捞入库 = `tmp/`**(掷数实验三件、护栏干跑件、devref wrapper、两次 panic 串口现场、10 掷 pcap、停摆态两例——清单见 `tmp/README.md`) |
+| **第二岸 37(THY-ZEN)** | ssh 别名 `37`(thy@REDACTED-LAN-IP);`~/kvm/` 同构布局(圣盘/工作盘/scripts/nightly/sysroot/qemu-10.2.4 树+qemu102 wrapper);内存 3.8G(free -m 实读)→ VM **-m 1536M**;LAN scp ~13MB/s(圣盘 45s,sysroot 56M) |
+
+## 坑账 · Hurd 环境面(判词;全展开 = .mingspace/ming_hurd.md §一)
+
+1. **socket/2 架构律**(网络战真凶):Hurd socket API 全走
+   `/servers/socket/*`;修网 = 满配 pfinet 挂 `/servers/socket/2`
+   (带 `-i /dev/eth0` + 地址),**永不 settrans 设备节点**(那是
+   另一只只通 ICMP 的孤立实例,还占位挡新挂)。boot 的
+   `[!!!] /servers/socket/2: Numerical result out of range` 是裸
+   pfinet 饿死的哀嚎,良性噪声。
+2. **boot 抖动律**:Gentoo 预览件 boot 成功率 ~50%;硬杀积累毒化,
+   同位置连冻 = 盘伤,换新拷(圣盘 40s)比修盘便宜。pc + rtl8139
+   = 唯一活形(q35 拓扑 Mach 扫不透;e1000/virtio **内核态**无驱动
+   ——virtio 块设备另论,经 rumpdisk 已通(社区报道,本家未测候勘),
+   评审茗篇 §十二)。
+   至少两种态。① **起机停摆**:串口日志停在 rumpdisk 探盘毕
+   (`cd0…DMA`),`Hurd server bootstrap:` 不出(内核态在跑:CPL=0、
+   HLT=0、EIP 在变、CR3 在换;**随内存档:1024M 档 2/2 停摆,
+   1536M 档 10/10 到登录**——脚本缺省 `HURD_MEM=1536M`,重掷即过)。
+   ② **登录后冻结 = Mach 内核 panic**(2026-12-05 串口抓到现场,
+   取代先前「渐进挂死」的误诊):`ping` 时
+   `Kernel page fault at 0xc1000000, eip 0xc10b0a4e` →
+   `panic i386/i386/trap.c:354`。内核里是 2003 年 Becker 版
+   rtl8139 驱动 + 自报 2.0.36 代 API 的胶水:
+   `linux/dev/glue/net.c:300` 无条件 `memcpy(…, skb->len - 14)`,
+   短于 14 字节的收包下溢成 4GB;收包环 `kmalloc` 不清零、
+   `pkt_size` 无下界检查(`rtl8139.c:717/1209/1258`)。panic 后
+   `halt_all_cpus(reboot)` → 复位重启 → 卡在固件/GRUB 早期(验尸
+   指纹:`CR0=0x60000010`、`HLT=1`、`IF=0`)。**间歇,不是必现
+   (当日三次改口)**:手工定时流程 2/2 崩(两次寄存器现场逐字
+   相同 = 确定性路径);脚本反应式流程 1536M 无间隔 7/7 过、
+   配网后隔 16s 3/3 过;间隔自变量已排除;「收包环陈年垃圾」来源
+   推断已撤回(9 掷 pcap 同形——环读指针常态滞后一帧是常态),
+   崩例尚无 pcap——全卷 = 评审茗篇 §十一.3。修法三行,需自编
+   内核(候令 ⑧)。VGA 键盘路掷数(同日):dev 0/4、37 1 挂
+   2 过;qemu 代无关。对策(补丁前)= 脚本流程 + 缺省重掷,要
+   稳定取证走串口自动化并**不配网**。
+3. **system_reset 无效律**:monitor 复位对 Mach 空响——复位 =
+   kill 进程重开。
+4. **键探门卫掷骰法**:boot 后 console 可能死(光标闪≠活);验活 =
+   screendump 拍 a → sendkey x → 拍 b → 比对,变了才活。console
+   口令**按盘代取钥**:圣盘原件 = **`REDACTED-GUEST-PW-A`**(官方原文;旧账
+   转述 `REDACTED-GUEST-PW-A-TYPO` 是掉 u 的误抄,2026-12-05 勘误),guest 内跑过
+   `passwd` 的覆盖件才用 `REDACTED-GUEST-PW-B`(ssh 侧同此)。登录形 =
+   提示符 `login>` 下打 `login root`(不是裸 `root`)。打字等
+   `login>`/`Password:` 真现身,提前打字全进缓冲(37 岸复犯:打字
+   竞窗提示出场=字落空,补打即过)。
+5. **通道正形**:宿主 `ssh -p 2222 root@127.0.0.1`(slirp hostfwd;
+   TCP accept ≠ guest 活,横幅读得出才算活);scp -P 2222 同理,
+   5MB md5 对拍已验。
+6. **修网运行态律**(37 岸 boot 战实证):socket/2 的 settrans 挂载
+   是**运行态不持久**——每轮 boot 都要重走修网连招(MAKEDEV →
+   settrans → **ping 网关填 ARP 表(见 9)** → sshd restart;一键形
+   = hurd_vm_up.sh),盘上只持久 /dev/eth0 节点、host keys、root
+   口令;"配置好的工作盘"≠"开机即 ssh",boot 后横幅不现属正常。
+7. **QEMU 版本无关律(2026-12-05 复原,前日翻案撤回)**:6.2 与
+   10.2.4 修前修后**同判**。前版「修后好只实证过 10.2.4 / 37 岸
+   6.2 同配方修后黑洞」是**废轮误判**:所谓修后黑洞真因 = ARP 表
+   未填(见 9)——dev 的 6.2 冷启同样黑,填表后同样通;且那两轮
+   "10.2.4 终局 boot" 本身是废轮(qemu102 缺库未起/监控套接字
+   缺位),从未真测过。教训:**修后横幅黑先抓包,不先换 qemu 代**;
+   37 岸的 qemu-10.2.4 树无害可留,但不是必要件(apt 6.2 同样可用)。
+   **二次翻案再撤回(同日)**:37 岸 10.2.4 首掷 0/6 时曾口头立
+   「10.2.4 在 37 有害」,复验掷 6/6 即证伪——那记 0/6 归 boot 抖动
+   律(见 2),不是代特有。两岸终形:同盘同配方下 6.2 / 10.2.4 各有
+   PASS 实录,挂死在两代上都掷出过,**不立任何代特有律**。
+8. **console 活窗律**(37 岸打字战实测):console 输入在接受一阵
+   击键后 ~60-90s 内必再死——诊断/命令必须**成 burst 发**(boot 后
+   150s 地板 + 屏哈希稳定 + 登录回显活性门 + 全部命令一口气);
+   单发隔窗诊断必落空(两轮实证)。boot 期早期静屏会骗哈希稳定术
+   (16s 假稳),地板时长必先于稳定计数。**打字速度律**(2026-12-05
+   废轮审计):逐键重连监控套接字 ~1s/字,154 字连招打 150s+,
+   其后命令必落活窗外——正形 = 持久套接字 + 读到 `(qemu) ` 即发
+   下一键(~0.1s/字,整段 ~20s;inbound_probe.py 的 Monitor 类)。
+   指纹:终屏提示符后空白 = 后半段命令从未进窗;`console-alive`
+   只证屏幕变了,不证命令跑成。
+9. **ARP 表填入律**(2026-12-05 pcap 定谳,37 岸横幅黑洞真凶):
+   slirp 的 hostfwd 入向依赖其 ARP 表里有 guest 的 MAC(表项永不
+   超时,一个 qemu 进程填一次即够);Hurd guest **不应答 slirp 的
+   广播 ARP**(机理未勘,不阻塞修法)——冷启后宿主连入只见 slirp
+   连发 `who-has 10.0.2.15` 无人应答,SYN 根本没到 guest。唯一
+   填表径 = **guest 主动 ARP 网关**(修网后 `ping -c 2 -W 2
+   10.0.2.2`)。对照铁证(dev 同盘同 qemu):不 ping → 70 次 ARP
+   零应答、0/6 横幅;ping → slirp 不再 ARP 直投 SYN、6/6 横幅。
+   dev 的「一次成」= 碰巧先 ping 过。取证刀 = `-object filter-dump`
+   + `pcap_summary.py`(双向抓,net.c:752/906 源码验)。
+10. **一键脚本护栏律**(2026-12-05 立):缺省 pidfile 上可能坐着在役
+   VM(dev 的 `/tmp/hurd.pid` = 生产 VM 10.2.4,占 2222 口;2026-12-05 A 案后由脚本管理,标记在堂,pid 见 pidfile)——
+   `hurd_vm_up.sh` **只收自己起的 VM**:起机成功即在
+   `$PIDFILE.hurd_vm_up` 落 pid 标记;pidfile 指着无标记的活 VM 时
+   `HURDVM:REFUSE`、exit 2、不重掷、不拷盘。dev 上必带对照径旋钮
+   (`HURD_PIDFILE=/tmp/hurd_probe/devref.pid HURD_WORK=…devref.qcow2
+   HURD_MON=…devref-mon.sock HURD_HOSTPORT=2223`);强收在役 VM 须显式
+   `HURD_TAKEOVER=1`(护栏上线前起的旧 VM,首次收它也走这个)。
+   标记在而进程换了人(cmdline 不含 qemu-system = 疑 pid 复用)不
+   动它;按 pidfile 收,永不用 `pkill -f`(根 AGENTS 自咬家法)。
+   **盘在用即拒(同日事故后扩)**:护栏只装在 pidfile 上不够——干跑
+   时旋钮没吃上(zsh 不给未加引号的 packed 变量分词,整串进了
+   `HURD_PIDFILE`,`HURD_WORK` 落回缺省 = 生产盘),pidfile 护栏因
+   路径不存在整段跳过,`cp` 把圣盘盖到了在役 VM 的工作盘上。现在
+   `cp` 之前查 `/proc`:任一活 qemu 的 fd 或命令行 `-drive file=…`
+   攥着 `HURD_WORK` → `HURDVM:REFUSE`(`HURD_TAKEOVER` 也不放行)。
+   **护栏装在会造成破坏的原语上,不装在它的代理上;dev 上连干跑都是
+   真调用,干跑的靶子永不放真目标**(干跑形 = 假 qemu + 假攥盘进程 +
+   空圣盘,全在 /tmp;旋钮走 bash 数组或文件)。全卷 = ming_hurd §四 21。
+11. **串口控制台律**(2026-12-05 实测):镜像自带串口引导项——
+   `/boot/grub/grub.cfg` 第二菜单项带 `console=com0`(内核开关
+   `i386/i386at/com.c:180`;首项无)。选它起机后:**内核启动日志、
+   引导链解析实录(`task loaded: … --host-priv-port=1 …`)、
+   OpenRC 输出、登录横幅全部上串口**;`login root` + 口令 + 命令
+   执行全通。起法:qemu 加 `-serial unix:<sock>,server,nowait`,
+   起机后 3 秒经监控套接字 `sendkey down` → `sendkey ret`(GRUB
+   timeout=9)。读端须**先接再选**——先接的连接占着串口,第二个
+   客户端只是排进监听队列,字节进不了 guest。发文本只发 `\n`
+   (`\r\n` 被当成两个换行 → 空密码 → Invalid password)、分片
+   ~8 字节(整行一次灌会被刚起的 readline 清掉行首)。启动耗时
+   实测:Mach 到拉起用户态 ≈16s,登录横幅 65-80s。工具 =
+   `qemon.py`(监控套接字一发式查询)+ `serial_probe.py`
+   (串口反应式探针:等输出模式再发、逐命令同步、活锚 + 死纹双盯;
+   **按秒表发命令必废**——A 组定时 150s 发 `login root` 时引导未毕,
+   九条命令全打进虚空)。一键形 = `HURD_CONSOLE=serial
+   hurd_vm_up.sh`(选单键、先接再选、登录、`uname` 全自动;dev 首掷
+   接上串口 66s 见 login、76s 出锚)。VGA 键盘路的坑自此可绕;串口
+   路上配网后 `ping` **间歇**崩(见 2)——`HURD_NET=1` 撞上 panic 时
+   判词带死纹,但绿不等于内核没病,不能当回归门单掷验收。
+
+## 坑账 · MoonBit 交叉链面(2026-12-04 勘定,全部探针实证)
+
+1. **发行版 LLVM 焊死律**:stable 与 `moon upgrade --dev` 的 moonc
+   都不带 LLVM(零 libLLVM 链接),`-target llvm` 即 ICE "LLVM
+   backend is disabled"——字面为真。真 nightly 通道 = 官方
+   install 脚本 `MOONBIT_INSTALL_VERSION=nightly bash unix.sh`
+   (认 MOON_HOME → 隔离前缀装);发行件带 `lib/libLLVM.so.18.1`,
+   core 只在 nightly 打 llvm 靶 bundle。
+2. **手工 moonc 必全径**:裸 `moonc` 被 PATH 吃给 stable,报错全是
+   错二进制说的真话(本案假线索一轮的元凶)。夜链调用一律
+   `/home/thy/kvm/moon-nightly/bin/moonc` 全径 + MOON_* 前缀。
+3. **`-llvm-target` 任意 triple 律**:命名 target 名单 6 家全 64 位
+   (x86_64/aarch64 × linux-gnu/darwin/msvc),但 llvm 后端
+   `-llvm-target` 直吃任意串——`-llvm-target i686-pc-gnu` 实产
+   **ELF 32-bit Intel 80386 relocatable**(i686.o 铁证在探针场)。
+4. **moon build 不透传 -llvm-target 律**:接管点 = `moon build
+   --target llvm --dry-run` 抓 link-core 命令形(成功构建不回显
+   命令,dry-run 唯一窗口)→ 手工改尾(`-o` 换名 + 追旗)重放。
+   成功后 `.core` 中间件被清;core 束常驻
+   `$MOON_HOME/lib/core/_build/llvm/release/bundle/`。
+5. **MOON_CC 覆写律**:runtime C 26 件(`$MOON_HOME/lib/runtime/`)
+   由 moon 经 `/bin/sh` 用系统 cc 编(`-I$MOON_HOME/include …
+   -DMOONBIT_ALLOCATOR=MOONBIT_ALLOCATOR_MIMALLOC`);**MOON_CC**
+   环境变量换编译器、MOON_AR 同面——cross 化合法插刀位。
+6. **符号面五钉律**:moonc 产物的对外依欠 = `moonbit_incref` /
+   `moonbit_decref` / `moonbit_println` / `moonbit_runtime_init` /
+   `moonbit_layout_table` + GOT,runtime C 全包;无隐藏 64 位符号。
+7. **mimalloc 静态律**:分配器 mimalloc 静态编入(产物 ldd 零动态
+   依赖);i686/Hurd 翻车逃生门 = `MOONBIT_ALLOCATOR_SYSTEM`
+   (glibc malloc)。
+8. **epoll 墙**:libruntime.a 选择性拉取(hello exe 零 epoll/
+   inotify 引用)——同步形程序只吃 POSIX 通件(io_unix/fs/dir/
+   env/process/signal/stdio…),Hurd 兼容面大概率成立;async 全家
+   (event_loop = epoll,Hurd 无 epoll/inotify)= 墙,二期。
+9. **目标侧 ABI 律**:`gcc-i686-linux-gnu` 是 Linux ABI(≠ Mach
+   syscall)不可用于 Hurd;Ubuntu 无 hurd 包。正形 = clang
+   `-target i686-pc-gnu` + Debian ports 的 libc0.3-dev/hurd-dev
+   sysroot,或源码自编 cross gcc(triple `i686-pc-gnu`)。
+
+## 坑账 · 目标侧工具链面(2026-12-04 下午勘定)
+
+1. **sysroot 组装正形**(无 sudo 路):clang 14(本机自带)+ Debian
+   ports 四 deb(`deb.debian.org/debian-ports`,TUNA/USTC 无
+   binary-hurd-i386)解包至 `~/kvm/hurd-sysroot/root/`:libc0.3-dev
+   + libc0.3 + hurd-dev + **libgcc-14-dev**(libgcc_eh/libcrt 的
+   unwind 缺它不可)+ **gnumach-dev**(sigcontext 拉 mach/machine/
+   fp_reg.h)。索引 Packages.gz 全量 21.5MB/81533 包——**并行 range
+   分块混版陷阱**:CDN 边缘可能新旧修订混流,拼块 gzip 必坏;全量
+   从零并行重拉才活。
+2. **clang-14 Hurd 三针**:① `-isystem $SYS/usr/include/i386-gnu`
+   必加(bits/ 走 multiarch 头目录);② glibc 2.43 floatn.h 把
+   clang≥3.9 判"有 __float128"而 clang-14 i386 靶没有——
+   `-D__clang_major__=3 -D__clang_minor__=8` 撒谎旗过门;③ clang
+   链接驱动找不到 multiarch crt——绕开,手工 `ld -m elf_i386`
+   全径:crt1.o crti.o crtbeginT.o obj.o --start-group libc.a
+   libgcc.a **libgcc_eh.a** --end-group crtend.o crtn.o。
+3. **MoonBit runtime i686 体检**:26 件直编 16 过;+gnumach-dev 后
+   +3(event_bus/process/signal)=19;缺口五件全是 **`__MACH__`
+   陷阱**(Hurd 定义 __MACH__,Darwin 臂 sys/attr.h/sysctl/
+   TCP_KEEPALIVE 误接;socket 只需改 __APPLE__ 即过)——dir/fs/
+   tty/thread_pool 需写 __GNU__ POSIX 臂(有界移植面),kqueue×2
+   = BSD 专件 Hurd 永不适用。
+4. **链接公式**(strace 实录):`cc -o src.exe -g -Og
+   libmoonbitrun.o src.o libruntime.a -lm libbacktrace.a`——
+   mimalloc 藏在预编 libmoonbitrun.o(x86_64 专);i686 无现货 →
+   **MOONBIT_ALLOCATOR=MOONBIT_ALLOCATOR_SYSTEM** 重编 runtime.o
+   (设计好的逃生门,实测干净);stacktrace 同理:无 i686
+   libbacktrace.a → 去 -DMOONBIT_ALLOW_STACKTRACE 编 backtrace.o。
+5. **MoonBit→Hurd 全链合成已通**:`mb686-static` = ELF 32-bit
+   Intel 80386 GNU/Hurd 静态 exe(nightly moonc `-llvm-target
+   i686-pc-gnu` 产 src686.o + sysroot libc/libgcc + 19 件 i686
+   runtime + `ld -m elf_i386`)。
+
+## 坑账 · guest 真机段(2026-12-04 晚;"静态件即死案"五钉定谳)
+
+1. **exec 层健康钉**:裸 `_start{for(;;);}`(freestanding,无
+   libc)在 guest 活满 5s 被 timeout 正常收走——加载/任务/入口/
+   循环/信号杀全通,嫌疑排除 exec 与内核。
+2. **Mach 无罪钉**:Debian 官发静态 busybox(hurd-i386,glibc
+   2.42 代构建)在 guest 真跑——静态 ELF 通道本身可活。
+3. **Debian libc 静态 csu 即死钉**:宿主链接的 glibc 静态件
+   (2.43-8 **与** snapshot 回拉的 2.42-17 双验)在 guest **0 秒
+   死**(rpctrace 零 IPC 行 = 死在第一发服务器调用之前)——
+   **Debian libc0.3 的静态 csu × 本 guest(Gentoo 快照,Mach
+   1.8+git20260224)不兼容**;非版本代问题(2.42 同死),病在
+   构建器/配置差(Debian glibc hardening/static-PIE 形 vs
+   Gentoo 对代形)。crashd(settrans /servers/crash /hurd/crash)
+   接不到案;"Killed" = 无 crashd 报表的异常任务报表形。
+4. **对代工具链钉**:guest 自带 **gcc 15.2.1**(Gentoo preview
+   镜像),本机 `gcc -static` 丝滑——**正形 = 宿主产 i686 对象 +
+   guest 本地 gcc 链接**(crt/libc 全对代,版本倾斜坑整段绕开)。
+5. **收官铁证**:`/tmp/mb-hurd` = nightly moonc `-llvm-target
+   i686-pc-gnu` 产 src686.o(宿主)+ 19 件 i686 runtime(宿主
+   clang + Debian sysroot 头)→ scp 上 guest → **guest gcc
+   -static 链接** → 真机打印 `hi`,MOONBIT-ON-HURD=0(2026-12-04)。
+6. **操作坑四笔**:① 全对象直传链接会拉满依赖尾巴(event_bus→
+   epoll 族),**必须走 ar archive 选择性拉取**;② pty 喂密码的
+   python 包装必须 waitpid 前设硬杀顶(os.kill(pid,9)),远端挂起
+   = 本地永等——且读 pty 必先 `select` 计时(远端静默挂住时裸
+   os.read 永阻塞,deadline 形同虚设;2026-12-05 实证);③
+   snapshot.debian.org 的版本级 MR API 已 404,版本定位走 HTML 页
+   (`/package/<src>/<ver>/` grep libc0.3-dev);④ guest 内 `ps -ax`
+   会挂死(疑卡在已死翻译器 socket/26 上),勘进程表勿用它。
+
+## 坑账 · vbench/S1 役(2026-12-05;K2 锻形靴定谳,ld0 认领)
+
+> **坑账归居律(2026-12-05 用户令):本仓坑账一律回灌本卷,不再进
+> 主仓 AGENTS**。全实验实录 = `.workspace/s1_virtio_campaign_report.md`;
+> 方法论 = `.mingspace/ming_hurd.md` §四;立项判词 =
+> `.mingspace/hurd_os_cluster_review_ming.md` §13.8。
+
+1. **同版次异布局律(本役最深一案)**——链接库的版次字符串相同
+   ≠ 结构布局相同:guest librump 与源树同为 "NetBSD 10.99.12",
+   但上游在 3 月→12 月窗口内给 `struct cfiattrdata` 加了 +8 字段
+   (`{name@0,loclen@4,pad@8,locdesc@12}` vs 我树
+   `{name@0,loclen@4,locdesc@8}`)——按新头文件锻的数据被旧布局
+   读=越界野读=静默崩。**手写内核数据结构链接预编库前,必对库件
+   反汇编对拍布局**(`objdump -d` 读函数内偏移 + `readelf -r` 读
+   数据段重定位);五靴单变量二分(G 全接线/I 半接线/J 撤线/
+   K1 空数组/K2 锻形)收敛唯一死因。
+2. **手写 ioconf 数据结构三契约**(config(8) 生成形考古补遗):
+   ① `cf_loc` 按**接口属性的 locator 数**压表——带 locator 属性
+   (pci 有 dev/function 两个)的条目 cf_loc=NULL = 空解引用
+   (`config_stdsubmatch` 循环必进),只有零 locator 属性才 NULL;
+   ② `cfparent_match` 过门查**父驱动 cd_attrs** 含子件 pspec
+   iattr 对应 cfiattrdata——持接口属性的驱动必须发
+   `<drv>_attrs[]={&<attr>cf_iattrdata,NULL}` 进 CFDRIVER_DECL
+   第三参,NULL = 子件全部静默跳过(no matching child);
+   ③ cfattachinit 第三成员(cfattachiattrs)新库才有——旧库二
+   成员形须恒 NULL(`nm` 查 cfattachiattr 符号有无定 ABI)。
+3. **静默崩形态学与成对印钉崩点**——rump 组件硬崩 = 无 panic
+   无打印、gnumach 空闲 HLT(CPL=0/IF=1,非死停非自旋);错误
+   返路径必有 printf(frob 注册 vec 全有),**零输出=硬崩/abort
+   非错误返**。崩点取证=组件函数入口/出口成对印,一靴读"最后
+   遗言序列";伴生:控制台印可能缓冲丢失,判崩点须多靴交叉,
+   单轮"最后印"不作数。
+4. **库真身掏出术**——guest 盘内的预编库免串口取证三步:
+   `qemu-nbd -c /dev/nbd0 -r <qcow2>`(只读)→ mount ro cp 出
+   库件 → 宿主 `nm -A`/`objdump -d`/`readelf -r` 解剖。前置=盘
+   在用即拒律(先收 qemu);37 免密 sudo 在册(`sudo -n true`
+   静默过=可用)。
+5. **IDE raw 盘投递通道**——串口 echo/heredoc 批量输运判死
+   (回显洪泛噎死 console)后的正形:宿主 `dd bs=512 conv=sync`
+   烧 tar 包 → 挂 `if=ide,index=1` → guest `dd if=/dev/wd1` +
+   `head -c <原长>` → md5 逐轮全等。扇区数随包变,链脚本参数
+   同步改(count/head -c 两处)。
+6. **pkill/pgrep 的 bracket 在 ssh 双引号里逃逸**——
+   `ssh host 'pkill -f "devref-m\[o\]n.sock"'` 传到远端成字面
+   `\[o\]`(ERE 转义回字面 `[`)= 匹配落空,旧进程幸存占盘。
+   **bracket 技只在单引号包裹或裸命令里活**。伴生:远端轮询环的
+   pgrep 模式串自咬(远端 shell cmdline 含模式串)同用 bracket 解
+   (`vb37_fin[a]l`)。
+7. **pidfile 空文件永转案**——qemu 退出时清空 pidfile 不删除
+   → `[ ! -e /proc/$(cat pidfile) ]` 退化为 `[ ! -e /proc/ ]`
+   恒真 → until 环永转。进程判活勿依赖 pidfile,用 pgrep/副作用。
+8. **GRUB `set default=N` 键选模型反转**——default 落盘后菜单
+   起始高亮=第 N 项:选第 M 项(M<N)= **up×(N-M)+ret**,不是
+   down×M;sendkey 时序依赖一并消除(default 自进 + 探针只发
+   一轮键)。副作用:终局靴须记得改回或显式重设 default。
+
+## 链路图(三段全通,2026-12-04 终形)
+
+```
+[宿主] nightly moonc(MOON_HOME=~/kvm/moon-nightly)
+→ moon build --target llvm             # 产 .core + runtime .o(宿主靶)
+→ 手工 link-core … -target llvm -llvm-target i686-pc-gnu -o i686.o
+                                        # ← i386 目标码 ✅
+[宿主] clang -target i686-pc-gnu --sysroot=~/kvm/hurd-sysroot/root
+→ runtime C 26→19 件 i686 .o(SYSTEM allocator;无 stacktrace)
+                                        # ← ILP32 体检 19/26 ✅
+[scp] i686.o + libmoonbitrun686.a → guest(ssh -p 2222 root@127.0.0.1)
+[guest] gcc -static -o mb-hurd i686.o libmoonbitrun686.a -lm
+→ 真机跑:hi ✅ MOONBIT-ON-HURD=0(2026-12-04)
+```
+
+宿主侧全径静链形(备用,当前被坑账·真机段 3 号判词卡住):
+`ld -m elf_i386 -static crt1/crti/crtbeginT + obj + libc.a+libgcc.a+
+libgcc_eh.a + crtend/crtn`(参 .mingspace/ming_hurd.md §三B)——待
+Debian libc csu 与 guest 兼容问题解开后归位。
+
+## 家规与候令
+
+- **工作纪律**(主仓 AGENTS 全局律全部适用;**本仓细则 = `const.md`
+  常卷**——仓形定谳/VM 实验纪律/投递取证/装配纪律/收尾链固定序/
+  两岸规格,2026-12-05 立卷):一步一步来(工具调用频率忌高)/三震
+  报停/在途件不代改/共享树 pathspec/pkill 单笔成令/**下载物不可信**
+  (独立目录、python3 -I、不执行不编译)/大流量与用户实时链路共存。
+- **mbtx 分工律**(2026-12-04 37 岸重建役定谳,moonxr 先例对齐):
+  环境引导段(apt/用户组/拉盘/装工具链)= **bash/系统层**,mbtx
+  不合适——引导悖论:跑 mbtx 要 moonx,moonx 要工具链,工具链
+  恰是引导段要装的。装好后的**常驻运维层**(环境验收/起停编排/
+  部署链触发)= **mbtx 合理且是家族正形**(release_publish.mbtx
+  范式:frontmatter 围栏 + 数据驱动检查表 + 三项态 + 终判锚;
+  现役件 = hurd_doctor.mbtx)。两岸跑法:dev 从 bitbang6 根
+  `moon run moonbit-hurd/.workspace/scripts/hurd_doctor.mbtx`;
+  37 上 `moon run ~/kvm/scripts/hurd_doctor.mbtx`(装完工具链即有)。
+  mbtx 语言坑(本役实录):`String::trim()` 返 StringView——
+  `!=`/`contains` 前必 `.to_owned()` 收口(== 可 view 化比较,
+  `!=` 不协变);catch 臂必须与 try 体同型(Output 不能配 String
+  哨兵——让 raise 冒泡给外层 catch);`+` 不接 if-else 块尾
+  (拼接先落 let);`derive(Show)` 弃用([0027])。
+- 本目录**未入根 moon.work members**(纯文档家;将来落 MoonBit 源
+  时先立自持 `moon.mod` 再商量入列——嵌套 workspace 纪律,根
+  AGENTS.md 步1 ⚠ 条)。
+- git 商量制(本卷 git 纪律节):commit/push 候令。本目录现状 = 全部
+  未入库(`.mingspace/` 按家族惯例本地不入库;`.workspace/` 与
+  AGENTS.md 的入库范围候用户拍)。
+- **分簇路线**(2026-12-05 评审定谳,全展开 = hurd_os_cluster_review
+  §六/§八):Hurd = 天然的能力制 DI 系统(接口 = MIG `.defs`,引用 =
+  Mach port,定位器 = 文件系统命名空间,声明 = 被动翻译器),切
+  **1 容器 + 7 簇 + 3 缺簇**;清单驱动 DI 只在**软区**(runsystem
+  之后)成立,硬引导区是有序链(entry_hurd.cfg 实录)。
+- 候令(下一阶段):① runtime `__GNU__` 四臂移植(dir/fs/tty/
+  thread_pool,19/26 → 23/26——组合根读清单起服务的钥匙);② hello
+  翻译器(MoonBit 实现 io/fsys 服务端);③ `moon test` 上 Hurd;
+  ④ 簇数终拍(7/8)与 `clusters/` 骨架/清单 schema;⑤ 37 清场
+  ~~`/tmp/hurd-auto.raw` 12G~~(2026-12-05 晚核:文件已不在,盘面
+  39G 空闲;/tmp 仅余 5.4M 小件 pcap/截图,未动);⑥ guest 不应答
+  广播 ARP 的机理(存疑
+  不阻塞);⑦ `.playground/netbsd-rump` 补驱动本体(`git -C
+  .playground/netbsd-rump sparse-checkout add sys/dev sys/arch/x86
+  sys/kern sys/net`);⑧ **内核三行补丁**(收包环清零 / `pkt_size`
+  下界 / 胶水层丢短帧,见环境面 2)——第一个「自编 Mach」的理由,
+  前置 = i686 交叉工具链 + 交叉 MIG(未勘实),验收 = 红绿两臂各
+  ≥3 掷(§十一.5 M2);⑨ **崩例抓在 pcap 面前**——把手工崩流程
+  参数化成可重掷复现器(候选自变量:内存档/登录时机/命令节律),
+  崩一次带着 filter-dump,拿 `len=10` 帧的线上形(来源推断撤回后
+  的证据缺口);⑩ **rump-net 扩面**(「2005-2007 硬件基线」的 NIC
+  真着落):NetBSD 上游组件在堂(`libvirtio_if_vioif` /
+  `libpci_if_wm`(e1000 族,QEMU 直配)/ `libpci_if_pcn`,本地实列),
+  **Hurd 侧胶水已在树 = `rumpnet/net-rump.c`(2024,通用
+  rumpnet↔Hurd 面,ifr_name/hwaddr;§十三.3 新勘)**——boot 链
+  wiring 未做(社区 FAQ 2026-01:网络仍走 DDE,rump-net = FOSDEM
+  2026 roadmap);**同日晚探针:在役 rumpdisk 对 virtio-blk 也是
+  「亲见不认」**(PCI `1af4:1001 not configured` 原文 = 评审茗篇
+  §12.6)——virtio 运力(盘+NIC)同缺,须重装配 rumpdisk 批量兑付
+  (**已立项(2026-12-05):「virtio 运力」,章程 = 评审茗篇 §13.8;S0
+  同日勘定毕——rumpdisk 源在 hurd 主仓、缺件根因 = Makefile 装配
+  清单、补链库名全钉、guest 四件套靶点齐、Savannah 通/github 代理死**);配套 **M2b 裁刀**——linux-dev 森林
+  345,587 行 = gnumach 的 68.8%(实裁清单与逐条对拍 = 评审茗篇
+  §十二);⑪ **原生 64 路尖刀**(全卷 = 评审茗篇 §十三:方向合理
+  但不整体切,i686 在役;x86_64 三问——hurd-amd64 deb 存在性/
+  64 内核自编可行性/nightly moonc 出 x86_64-gnu 件——三绿 + NIC
+  判词 + 串口路通才谈毕业;MoonBit 行最轻(LP64 = 缺省形 +
+  mimalloc 现货;`__GNU__` 四臂照旧),代价大头在用户态世界换血,
+  被 Q1 门住;外网代理卡,勘证须 37 或能出的网)。**已立项
+  (2026-12-05):「x86_64 尖刀」,章程 = 评审茗篇 §十三.7**
+  (双轨政策 / S1-S3 里程碑与验收 / 毕业门含 NIC 判词 /
+  红线两条 / 风险表)。
+  ⑫ **一烧一印×闸门体系接入**(全卷 = `.mingspace/hurd_seal_gate_ming.md`;
+  底本 = BG-GATE seal 体系转抄;动机 = 本役三大影子现场——三盘乱局靠 qcow2
+  grep 考古、fsck 清掉未稳部署件、四裁决件无印无法自证):a) 编译门加 seal 旗
+  +尺寸/新鲜度闸 b) 部署读回三证门(guest md5/strings 对印 + fsck 事件后复读)
+  c) 起机后部署印对账(可选)d) throw 系按 seal 归档。**先接部署门再跑下一轮
+  裁决局**(不产无印证据)。e) 资产分级 = seal+PROD.manifest,**不物理拆 .workspace**(评审 =
+  seal_gate_ming §九:三副本位影子戏/引用网断链/役中重排三不)。
+  ⑬ **mig→MoonBit 直出生成器**(FFI 面盘点的落地刀;设计勘定毕 =
+  `hurd_ffi_inventory_ming` §九:大gen宪法五条逐条映射——词表即
+  数据(零词表 grep 门)/封闭指令集(调用形·方向·类型类·发射臂)/
+  gen 与 stubs 分离 + REGEN≡DISK/IR 持久契约 + mig_surface 异构
+  oracle/一方言一文件 + 词表桌住 TOML(含 ABI 桌、端口类分派桌——
+  mount/pfinet 撞号 37000 天然无害);前端 = 自解析 .defs → IR
+  (G0-G2 不依赖 mig 编译器,用户侧 C shim 由生成器直出;M2 后换
+  真 mig 存根 = 换方言零改机器的实弹检验);里程碑 G0 解析器
+  (79 卡全过 + 计数 == oracle)→ G1 mach_port 卡(**guest 实证:
+  静链进已验证 i686 hello 形,mach_port_allocate 返端口名 ≠ 0**)→
+  G2 fsys 三卡 demux → G3 全量再生 + 漂移红门 + 接 M3 `settrans`
+  探针)。
+  ~~一键脚本串口模式~~(已完成:`HURD_CONSOLE=serial`,
+  两岸首掷 PASS)。
+  **MVP 修正路径五步与验收判词 = 评审茗篇 §十一.5**(M0 装配量测
+  → M1 串口自动化 → M2 内核补丁 → M3 叶翻译器(MoonBit)→ M4
+  清单驱动软区装配;M1 已由串口路达成大半)。

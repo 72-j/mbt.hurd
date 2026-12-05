@@ -1,5 +1,5 @@
 // thy1016/moonbit-hurd —— GNU/Hurd 现代化改造与 MoonBit 簇试点仓
-// 血统:bitbang2 架构契约 15 律(真源 ../bitbang2/AGENTS.md 新项目架构契约;
+// 血统:bitbang2 架构契约 15 律(真源 ../../bitbang2/AGENTS.md 新项目架构契约;
 //      入门位明星仓 moongard)+ moonmat 家族形单仓落形(2026-12-05 评审:
 //      分生态包不分生态仓——簇间依赖走 /servers/* 命名+.defs 契约,
 //      不走 import;家族仓拆分候触发条件见 spec §五)。

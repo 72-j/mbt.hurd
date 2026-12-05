@@ -21,3 +21,14 @@ tmp/
 # 盘与镜像产物
 *.qcow2
 *.raw
+
+# vbench 构建产物与生成件(源面真源在 patches/;stage 源件随仓,.o 不入库;
+# comp-*/machine/x86 = 编译期生成/悬空符号链,compile-virtio.sh 可再生)
+*.o
+.playground/vbench/build/comp-ld/
+.playground/vbench/build/comp-virtio/
+.playground/vbench/build/machine
+.playground/vbench/build/x86
+
+# buildrump.sh = 上游参考 clone(内嵌 git 仓不入库)
+.playground/vbench/buildrump.sh/
