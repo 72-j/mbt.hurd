@@ -24,6 +24,8 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/mman.h>
+#include <sys/stat.h>
+#include <sys/sysmacros.h>
 
 #if __has_include(<stdcountof.h>)
 #include <stdcountof.h>
@@ -332,16 +334,102 @@ rumpdisk_device_open (mach_port_t reply_port, mach_msg_type_name_t reply_port_ty
     snprintf (vbbuf, sizeof vbbuf, "VBOPEN: name=%s fd=%d\n", dev_name, fd);
     mach_print (vbbuf);
   }
+  {
+    /* vbench 印(楔点 7):sysent slot 解剖——open(5)/ioctl(54)/fstat(43)
+     * 三槽 sy_call vs sys_nosys:槽 = nosys 臂 → dispatch ENOSYS 签名;
+     * 布局 = systm.h:126 vintage(2+2+4+4+4+4=20B/槽,i386) */
+    extern int rumpns_sys_nosys (void);
+    extern struct { short n; short sz; int f; void *call;
+		    unsigned e; unsigned r; } rumpns_sysent[];
+    char vbbuf4[112];
+    snprintf (vbbuf4, sizeof vbbuf4,
+	      "VBN-SLOT open5=%p ioctl54=%p fstat43=%p nosys=%p\n",
+	      rumpns_sysent[5].call, rumpns_sysent[54].call,
+	      rumpns_sysent[43].call, (void *) rumpns_sys_nosys);
+    mach_print (vbbuf4);
+  }
+  {
+    /* vbench 印(楔点 7):节点 rdev = cdevsw 行号指纹 */
+    struct stat st;
+    if (rump_sys_fstat (fd, &st) == 0)
+      {
+	char vbbuf3[72];
+	snprintf (vbbuf3, sizeof vbbuf3,
+		  "VBN-FSTAT rdev=0x%x maj=%u min=%u mode=0%o\n",
+		  (unsigned) st.st_rdev, (unsigned) major (st.st_rdev),
+		  (unsigned) minor (st.st_rdev), (unsigned) st.st_mode);
+	mach_print (vbbuf3);
+      }
+    else
+      mach_print ("VBN-FSTAT fails\n");
+  }
 
   ret = rump_sys_ioctl (fd, DIOCGSECTORSIZE, &block_size);
   if (ret < 0)
     {
       char vbbuf2[64];
-      snprintf (vbbuf2, sizeof vbbuf2, "VBIOCTL: errno=%d\n", errno);
+      /* vbench 印(2026-12-06,楔点 7):errno 读进局部再打印(mach_print
+       * RPC 可能打翻 errno);控制组三连 = ioctl 支持面全谱——
+       * MEDIASIZE(同族未知否)/JUNKCMD(未知 cmd 该返 ENOTTY;若同返
+       * ENOSYS=ioctl syscall 槽本身 sys_nosys 面)/SSZ-RETRY(稳定性) */
+      int e_ssz = errno;
+      unsigned int bs2 = 0;
+      off_t msz = 0;
+      int junk = 0, r2, r3, r4, e2, e3, e4;
+      int junkcmd = (int) _IOR ('d', 250, int);
+      snprintf (vbbuf2, sizeof vbbuf2, "VBIOCTL: errno=%d cmd=0x%x\n",
+		e_ssz, (unsigned) DIOCGSECTORSIZE);
       mach_print ("DIOCGSECTORSIZE ioctl fails\n");
       mach_print (vbbuf2);
+      errno = 0;
+      r2 = rump_sys_ioctl (fd, DIOCGMEDIASIZE, &msz);
+      e2 = errno;
+      snprintf (vbbuf2, sizeof vbbuf2, "VBN-CTL MEDIASIZE r=%d errno=%d\n",
+		r2, e2);
+      mach_print (vbbuf2);
+      errno = 0;
+      r3 = rump_sys_ioctl (fd, junkcmd, &junk);
+      e3 = errno;
+      snprintf (vbbuf2, sizeof vbbuf2, "VBN-CTL JUNKCMD r=%d errno=%d\n",
+		r3, e3);
+      mach_print (vbbuf2);
+      errno = 0;
+      r4 = rump_sys_ioctl (fd, DIOCGSECTORSIZE, &bs2);
+      e4 = errno;
+      snprintf (vbbuf2, sizeof vbbuf2, "VBN-CTL SSZ-RETRY r=%d errno=%d bs=%u\n",
+		r4, e4, bs2);
+      mach_print (vbbuf2);
+      /* vbench 印(楔点 7):LD0 阳性对照——/dev/rld0d(自家 POSTINIT 建
+       * 的节点)同 cmd:活 = wd 行特异面;同拒 = 全局 ioctl 面 */
+      {
+	int fd2 = rump_sys_open ("/dev/rld0d", RUMP_O_RDONLY);
+	if (fd2 >= 0)
+	  {
+	    unsigned int bs3 = 0;
+	    struct stat st2;
+	    int r5, e5;
+	    char vbbuf3[72];
+	    if (rump_sys_fstat (fd2, &st2) == 0)
+	      {
+		snprintf (vbbuf3, sizeof vbbuf3,
+			  "VBN-CTL LD0-FSTAT maj=%u min=%u\n",
+			  (unsigned) major (st2.st_rdev),
+			  (unsigned) minor (st2.st_rdev));
+		mach_print (vbbuf3);
+	      }
+	    errno = 0;
+	    r5 = rump_sys_ioctl (fd2, DIOCGSECTORSIZE, &bs3);
+	    e5 = errno;
+	    snprintf (vbbuf3, sizeof vbbuf3,
+		      "VBN-CTL LD0-SSZ r=%d errno=%d bs=%u\n", r5, e5, bs3);
+	    mach_print (vbbuf3);
+	    rump_sys_close (fd2);
+	  }
+	else
+	  mach_print ("VBN-CTL LD0-OPEN fails\n");
+      }
       pthread_rwlock_unlock (&rumpdisk_rwlock);
-      return rump_errno2host (errno);
+      return rump_errno2host (e_ssz);
     }
 
   if (block_size == 0) {

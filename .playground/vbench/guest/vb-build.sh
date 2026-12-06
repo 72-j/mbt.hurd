@@ -75,6 +75,37 @@ ar d /tmp/vbench/librumpdev_pci_pic.a pci_user-gnu.pico
 nm /tmp/vbench/librumpdev_pci_pic.a 2>/dev/null | grep -q "pci_user" && { echo "VBUILD:FAIL 二手术未净"; exit 2; }
 echo "rumpns: archive surgery librumpdev_pci_pic.a - pci_user-gnu.pico"
 
+# suser 入舱(K-M 楔点6 EPERM 判词,2026-12-06):kauth 缺省臂 =
+# secmodel_nsecmodels()==0 放行 / >0 拒(NetBSD kern_auth canonical,
+# WebFetch trunk 实文)。静态按需拉取制下 secmodel_suser.pico(住
+# librump_pic.a,U2 盘点)零引用不入舱;而 extensions 核心(sysctl
+# 静态表拽入,O2 调用方 080f14e7)注册模型对 MKNOD 沉默 → root
+# MKNOD EPERM(VBN-KA r=1 实测)。真身 librump.so 整舱制 suser 在场
+# (O4 nm -D:suser_device_cb=T)开口 root ALLOW——显式抽取入链 =
+# 镜像真身组成。成员已是 rumpns 域,禁过 rumpns_one(二次改名破面)。
+ar p /usr/lib/librump_pic.a secmodel_suser.pico > secmodel_suser.o \
+  || { echo "VBUILD:FAIL suser 抽取失败"; exit 2; }
+nm secmodel_suser.o 2>/dev/null | grep -q "rumpns_secmodel_suser_device_cb" \
+  || { echo "VBUILD:FAIL suser 成员面不对"; exit 2; }
+echo "rumpns: suser 抽取入舱 secmodel_suser.o"
+
+# syscall establishment 入舱(K-M 楔点7,2026-12-06):sysent 全表初始 =
+# enosys/nomodule 占位(表字节 objdump 实测 slot5/54 皆 enosys),真身由
+# rumpkern_syscalls/rumpvfs_syscalls/vfs_syscalls 三成员的 link_set
+# 组件回调经 rump_syscall_boot_establish→syscall_establish 运行期填
+# 真;该族成员零强 API 符号(U boot_establish+0x22 回调+link_set 4B),
+# 静态按需拉取制永不入舱 → 填表者缺席(VBN-SLOT slot54=enosys 实测,
+# ioctl/fstat 全谱 ENOSYS=78)。律 9 显式入舱(与 secmodel_suser 同
+# 形);成员已 rumpns 域,禁过 rumpns_one。vfs_syscalls_50.pico 已活
+# (50init 在链),跳过防重复注册。
+ar p /usr/lib/librump_pic.a rumpkern_syscalls.pico > rumpkern_syscalls.o \
+  || { echo "VBUILD:FAIL establish 抽取 rumpkern"; exit 2; }
+ar p /usr/lib/librumpvfs_pic.a rumpvfs_syscalls.pico > rumpvfs_syscalls.o \
+  || { echo "VBUILD:FAIL establish 抽取 rumpvfs"; exit 2; }
+ar p /usr/lib/librumpvfs_pic.a vfs_syscalls.pico > vfs_syscalls.o \
+  || { echo "VBUILD:FAIL establish 抽取 vfs_syscalls"; exit 2; }
+echo "rumpns: syscall establishment 三成员入舱"
+
 # 链线 = 严格复刻上游 rumpdisk.static-LDLIBS 形(HURDLIBS 先,RUMPSTATIC
 # nofifofs whole,RUMPEXTRA scsipi as-needed,再 whole-archive RUMPSATA+
 # RUMPLIBS——组件注册员 unreferenced,必须 whole 才入 link_set;
@@ -85,6 +116,7 @@ gcc -static -L/tmp/vbench -o rumpdisk-virtio.static \
   main.disk.o block-rump.disk.o \
   virtio.o virtio_pci.o component-virtio.o \
   ld_at_virtio.o ld_virtio.o ld.o vb-stub.o vb-seal.o subr_autoconf-inst.o rump_dev-inst.o vb-intxdrain.o pci_user-gnu.o \
+  secmodel_suser.o rumpkern_syscalls.o rumpvfs_syscalls.o vfs_syscalls.o \
   -Wl,--whole-archive -lrumpvfs_nofifofs_pic -Wl,--no-whole-archive \
   -Wl,--whole-archive \
     -lrumpdev_ahcisata_pic -lrumpdev_piixide_pic -lrumpdev_ata_pic \
@@ -103,6 +135,13 @@ rc=$?
 #  印死代码复辟)
 if nm rumpdisk-virtio.static 2>/dev/null | grep -qE " [TWDDBGR] (config_finalize|do_sys_sync|rootspec)\$"; then
   echo "VBUILD:FAIL 裸名 kernel 符残留(shadow 失效)"; exit 2
+fi
+# secmodel 轴组成闸(K-M 楔点6):suser 必须入舱——否则 kauth 对 root
+# MKNOD 沉默拒(extensions 注册而 suser 缺席),devnode EPERM panic 复辟
+if nm rumpdisk-virtio.static 2>/dev/null | grep -q "rumpns_secmodel_suser_device_cb"; then
+  echo "suser-gate: PASS suser 入舱"
+else
+  echo "VBUILD:FAIL suser 未入舱(root MKNOD 将 EPERM)"; exit 2
 fi
 # 印三角闸(源桩==bin strings) + 尺寸量级闸(原件 3971520,±25%)
 strings rumpdisk-virtio.static | grep -q "VB_SEAL $SEAL" || { echo "BG:FAIL 印三角"; exit 2; }
