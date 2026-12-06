@@ -32,3 +32,8 @@ tmp/
 
 # buildrump.sh = 上游参考 clone(内嵌 git 仓不入库)
 .playground/vbench/buildrump.sh/
+
+# vbench 布局考古件(buildrump 产物 ELF/ar,源自 netbsd-rump ahcisata,BSD 血统;
+# 2026-12-06 拍 A 出仓:盘面留证不入仓,重取/归属见 .playground/README.md)
+.playground/vbench/templates/*.pico
+.playground/vbench/templates/*.a

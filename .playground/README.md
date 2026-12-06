@@ -1,6 +1,7 @@
 # .playground —— 参考源码树(只读参照)
 
-本目录被根 `.gitignore:49`(`.playground/`)忽略,**不入库**。
+上游三树被根 `.gitignore` 忽略,**不入库**;vbench 源面与本清单随仓
+(`.playground/` 分域忽略,非整目录形)。
 纪律:下载物 = 不可信数据——只读、只量,**不在树内跑任何构建/脚本/解释器**;
 量具住 `../.workspace/scripts/source_measure/`(路径走参数,`python3 -I`)。
 
@@ -46,3 +47,11 @@ git -C netbsd-rump checkout
   ```sh
   git -C netbsd-rump sparse-checkout add sys/dev sys/arch/x86 sys/kern sys/net
   ```
+
+## templates 考古件(2026-12-06 拍 A 出仓)
+
+`vbench/templates/` 下 6 件布局考古物证件(`ahcisata_pic.a` 64K +
+5 件 `.pico` 共 ~72K,ELF 32-bit i386 / ar archive)**已解除跟踪,
+盘面留证不入仓**。血统:编译自 netbsd-rump `9bb4f1d9` 的
+`sys/dev/ic/ahcisata*`(BSD 许可;S1 库 vintage 布局对拍物证)。
+重取 = buildrump.sh 同版次装配再编;开源面零二进制 blob。
