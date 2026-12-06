@@ -112,6 +112,11 @@ static void err_backtrace(int eval, const char *fmt, ...)
 	va_end(ap);
 }
 
+/* DMA 区底账(楔点9 续刀):dmalloc 落账,virt_to_mach 算术直译读 */
+static vm_address_t dma_va_base;
+static rpc_phys_addr_t dma_pa_base;
+static size_t dma_size;
+
 int
 rumpcomp_pci_iospace_init(void)
 {
@@ -416,6 +421,8 @@ rumpcomp_pci_dmalloc(size_t size, size_t align,
 	vm_address_t vma = 0;
 	rpc_phys_addr_t phys = 0;
 
+	/* DMA 区底账(楔点9 续刀):virt_to_mach 算术直译用(文件域在顶) */
+
 	pci_userspace_init();
 
 	if (align > PAGE_SIZE) {
@@ -455,6 +462,13 @@ rumpcomp_pci_dmalloc(size_t size, size_t align,
 	*pap = (unsigned long long)(phys);
 
 	assert(*pap);
+
+	/* 记录 DMA 区(楔点9 续刀:virt_to_mach 算术直译的底账)——
+	 * rump virtio 环内存全住 dmalloc 段,VA→PA 不须经 vm_page_info
+	 * (K-L 三源缺墙),段内 pap + (va - vma) 精确直译 */
+	dma_va_base = vma;
+	dma_pa_base = phys;
+	dma_size = size;
 
 	/* 配对印(证伪式判据设计):FAIL 见=败径,OK 见=活径,
 	 * 两者皆无=未达 dmalloc——三态显形 */
@@ -503,8 +517,18 @@ rumpcomp_pci_dmamem_map(struct rumpcomp_pci_dmaseg *dss, size_t nseg,
 unsigned long long
 rumpcomp_pci_virt_to_mach(void *virt)
 {
-	/* 诊断桩(K-L 枚举分段刀:头集缺 vm_page_info 族;DMA 面=attach 后
-	 * 本刀不涉;真面=archive gnumachUser 成员在册) */
-	printf("VBP-SENTINEL virt_to_mach called\n");
+	/* 楔点9 续刀(2026-12-06):算术直译正体——rump virtio 环内存
+	 * 全住 rumpcomp_pci_dmalloc 段(文件域底账三态在册),段内
+	 * PA = PA_base + (VA - VA_base) 精确;越界 = 哨兵印+0
+	 * (K-L 哨兵形退役为报警路径,vm_page_info 三源缺墙不再挡路) */
+	if (dma_size != 0
+	    && (uintptr_t) virt >= dma_va_base
+	    && (uintptr_t) virt < dma_va_base + dma_size) {
+		return (unsigned long long) dma_pa_base
+		    + ((uintptr_t) virt - dma_va_base);
+	}
+
+	printf("VBP-SENTINEL-OOR virt=%p size=%zu\n", virt, dma_size);
+	fflush(stdout);
 	return 0;
 }
