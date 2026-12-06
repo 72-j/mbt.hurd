@@ -78,6 +78,43 @@
   刀与台账一一对应;判词两分支随行(定谳/排除各记其刀)。
   对照实验先报台账再动手(S2 楔案 C1-C5/F 梯首例)。
 
+## 4.5 机制律(vbench/S2.5 六钉,2026-12-06 破案沉淀;实证=curlwp 破案)
+
+1. **rumpns 命名空间律**——guest 库 kernel 符号 = 全 rumpns_ 改名制
+   (例外 = rump_*/rumpdev_*/rumpuser_* API 与 stub 面);overlay
+   必须**定义面+引用面双镜像**改名(裸名 overlay 与成员不同名 =
+   shadow 永不生效 = 印死代码;实证 = 拍丁 VBCF 印从未活翻案)。
+   twin 闸 = 活库 grep 自裁(库在 grep 在,换 vintage 自适应)。
+2. **whole-archive 手术律**——-Wl,--whole-archive 块内成员无条件
+   拉出,先链者赢 shadow **原理性无效**;块内 overlay 唯一形 =
+   **归档手术**(拷库+ar d 摘成员+-L 前置+手术净闸);group 块
+   (惰性拉出)= 镜像 shadow 即可,免手术。
+3. **编旗一致性律(律 6,实证=curlwp 破案)**——overlay 编旗必须与
+   链接库真身的**编译时语义全集**一致。实证三连:
+   (a) NOP 锁——KERNEL_LOCK 族守卫(MULTIPROCESSOR||MODULAR||
+       _MODULE)缺 → 锁=NOP 臂+LOCKED_P 恒真 → 裸奔靴(断言形
+       panic/死锁形静默楔两态);修 = -DMULTIPROCESSOR。
+   (b) **curlwp 模式**——RUMP_CURLWP=HYPERCALL(10501,缺省)vs
+       硬件形(machine klink→arch cpu.h 的 x86_curlwp=%gs 裸读
+       builtin):错模式 curlwp = 锁判断静默错乱(_kernel_lock 收
+       错 lwp)→ 主仆线程内核锁死锁环(attach 持锁 ↔ I/O 等锁)。
+       **无 panic 无断言 = 纯静默楔,比 NOP 锁更隐蔽**(定位代价
+       = 赋值块语句级四印+preprocessed -E 直证)。
+   (c) 头集 vintage——头闭包(sys/sys+rump-sys+machine)三源合流,
+       混合 = 内伤(compile 绿≠语义对;cfattachiattr ABI v1.315+
+       变更实证)。
+   统一判据:**编旗 = 对拍 archive 符号面与真身 build 形,禁凭
+   记忆**;preprocessed(-E)直证 = 展开形态终审。
+4. **fixture 孪生闸律**——改名 = guest 侧活库 grep 自裁(mirror=
+   定义+引用双面;已改名符二轮 grep 不中自动跳 = 幂等);post-link
+   裸名残留闸(三 shadow 符 grep,在场即 FAIL)为 shadow 生效的
+   机器门。
+5. **产物路径律**——重编产物 cp 前核 mtime+旗组世代(同径旧件
+   = 编旗世代错配的隐形回退,实证 = sa 件 x86 形回退冻结复现)。
+6. **仪器路径律**——印位 = 真实执行路径(枚举走 mapply→config_
+   match→ca_match,config_probe 不在此径=印死代码);印位前先
+   preprocessed/-E 或路径源读定径。
+
 ## 5. 收尾链固定序(2026-12-05 用户令)
 
 1. **坑账回灌本卷 AGENTS**(归居律:本仓坑账一律进
