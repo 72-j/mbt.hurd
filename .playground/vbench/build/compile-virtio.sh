@@ -10,9 +10,9 @@
 set -x
 cd "$(dirname "$0")"
 NB=../../netbsd-rump
-FLAGS="--target=i686-pc-netbsdelf -std=gnu99 -D_KERNEL -D_RUMPKERNEL -ffreestanding \
+FLAGS="--target=i686-pc-netbsdelf -std=gnu99 -D_KERNEL -D_RUMPKERNEL -DMULTIPROCESSOR -DRUMP_CURLWP=10501 -ffreestanding \
  -fno-strict-aliasing -nostdinc -Wno-unused-parameter -Wno-comment \
- -I. -I$NB/sys \
+ -I. -I$NB/sys/rump/include -I$NB/sys \
  -I$NB/sys/sys -I$NB/sys/rump/include \
  -I$NB/sys/arch \
  -I$NB/sys/rump/librump/rumpkern \
@@ -22,6 +22,7 @@ mkdir -p comp-virtio comp-ld
 cp ../patches/ioconf-virtio.c comp-virtio/ioconf.c
 cp ../patches/ioconf-ld_virtio.c comp-ld/ioconf.c
 cp ../patches/component-virtio.c comp-virtio/
+cp ../patches/vb-intxdrain.c comp-ld/
 if [ ! -f comp-ld/ld_at_virtio.c ]; then
   cp $NB/sys/rump/dev/lib/libvirtio_ld/ld_at_virtio.c comp-ld/ld_at_virtio.c
   sed -i 's|^#include "ioconf.c"|#include "ioconf.c"\n\n/* vbench 补丁:bmaj/cmaj 原在 RUMP_COMPONENT_DEV 局部,POSTINIT(:79)同用——提升文件域(上游作用域疏漏,2026-12-05) */\nstatic devmajor_t bmaj = -1, cmaj = -1;|; s|^\tdevmajor_t bmaj = -1, cmaj = -1;$||' comp-ld/ld_at_virtio.c
@@ -31,6 +32,7 @@ clang $FLAGS -Icomp-virtio -c comp-virtio/component-virtio.c -o component-virtio
 clang $FLAGS -c $NB/sys/dev/pci/virtio.c -o virtio.o
 clang $FLAGS -c $NB/sys/dev/pci/virtio_pci.c -o virtio_pci.o
 clang $FLAGS -Icomp-ld -c comp-ld/ld_at_virtio.c -o ld_at_virtio.o
+clang $FLAGS -Icomp-ld -c comp-ld/vb-intxdrain.c -o vb-intxdrain.o
 clang $FLAGS -Icomp-ld -c $NB/sys/dev/pci/ld_virtio.c -o ld_virtio.o
 clang $FLAGS -Icomp-ld -c $NB/sys/dev/ld.c -o ld.o
 ls -la *.o
