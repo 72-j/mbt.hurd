@@ -425,19 +425,25 @@ rumpcomp_pci_dmalloc(size_t size, size_t align,
 		size += align;
 	}
 
-	if (vm_allocate_contiguous (master_host, mach_task_self(), &vma, &phys,
-				    size, 0, 0x100000000, PAGE_SIZE)) {
-		/* vbench 印(楔点9·甲路,2026-12-06):kern_return 补印——
+	{
+		/* vbench 印(楔点9·甲路,2026-12-06;核编雷自排:初稿
+		 * ret 未声明[变量在邻函数]+MACH_PRINT 现役 #if 0 全
+		 * 静默)——kr 接值+printf 直落 console(VBP 族同法)。
 		 * kret 解码 = KERN_INVALID_ADDRESS(1)/KERN_NO_SPACE(3)/
-		 * KERN_INVALID_ARGUMENT(4)/KERN_FAILURE(5)... master_host
-		 * 值在场 = 端口时序面直判 */
-		char vbb[96];
-		snprintf (vbb, sizeof vbb,
-			  "VBD-DMA-FAIL mh=0x%x kret=%d size=%zu\n",
-			  (unsigned) master_host, (int) ret, size);
-		MACH_PRINT (vbb);
-		MACH_PRINT("vm_allocate_contiguous\n");
-		return 1;
+		 * KERN_INVALID_ARGUMENT(4)/KERN_FAILURE(5)...;
+		 * master_host=0 = 端口时序面直判 */
+		kern_return_t kr;
+		kr = vm_allocate_contiguous (master_host, mach_task_self(),
+			    &vma, &phys, size, 0, 0x100000000, PAGE_SIZE);
+		if (kr) {
+			char vbb[96];
+			snprintf (vbb, sizeof vbb,
+				  "VBD-DMA-FAIL mh=0x%x kret=%d size=%zu\n",
+				  (unsigned) master_host, (int) kr, size);
+			printf("%s", vbb);
+			fflush(stdout);
+			return 1;
+		}
 	}
 
 	if (align > PAGE_SIZE) {
@@ -449,6 +455,18 @@ rumpcomp_pci_dmalloc(size_t size, size_t align,
 	*pap = (unsigned long long)(phys);
 
 	assert(*pap);
+
+	/* 配对印(证伪式判据设计):FAIL 见=败径,OK 见=活径,
+	 * 两者皆无=未达 dmalloc——三态显形 */
+	{
+		static int dm_ok_first = 1;
+		if (dm_ok_first) {
+			dm_ok_first = 0;
+			printf("VBD-DMA-OK pap=0x%llx size=%zu\n",
+			       (unsigned long long) phys, size);
+			fflush(stdout);
+		}
+	}
 
 	return 0;
 }
