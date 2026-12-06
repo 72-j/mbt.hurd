@@ -96,6 +96,13 @@
 - **上游取件走 Savannah cgit**(github 走 127.0.0.1:1080 代理且
   代理已死);源码位勘证先于假设(rumpdisk 源在 hurd 主仓,S0
   独立仓假设作废先例)。
+- **upstream.lock 单文件钉面**(2026-12-06 立,四钉一轨第一钉;源 =
+  混合开发评审茗篇 §三):三上游 commit + 交叉链夜版工具链 + sysroot
+  五 deb 的**唯一真源**在仓根 `upstream.lock`(TOML);任何脚本/门核对
+  版本只读它,不读卷面、不读 PATH;改钉 = 役次 commit 注明为什么。
+  交叉链只认 lock 的夜版钉(`~/kvm/moon-nightly`),不认 PATH 上
+  stable(PATH 已漂 v1.0.0-rc1+3c0520448 实录);glibc 动即重勘
+  floatn 谎言旗(lock 内关联注记);guest 位候勘(VM 空窗补钉)。
 - **gitlink push 候令**(origin = thy7/mbt.hurd);发版语义 = git
   commit 判词链(registry 未上,无 publish 面)。
 - **每役自动 commit**(2026-12-06 用户令,商量制本仓修正):每役毕
