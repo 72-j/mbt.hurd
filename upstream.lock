@@ -1,0 +1,48 @@
+# upstream.lock —— 四钉一轨第一钉:单文件钉面(源卷 = .mingspace/hurd_mixed_dev_git_ming.md §三.3.3)
+# 真源律:任何脚本/门核对版本只读此文件;改钉 = 役次 commit 注明为什么。
+# 勘定:2026-12-06 全值直读(三上游 rev-parse HEAD / 工具链 --version / sysroot deb 文件名戳)。
+
+[upstream.gnumach]
+# .playground/gnumach(gitignore 排除;grafted 浅克隆,重取 = clone --depth 1 + checkout 钉)
+url = "https://git.savannah.gnu.org/git/hurd/gnumach.git"
+commit = "52f226e3178261257f01251161779323e28385ff"
+date = "2026-12-03"
+
+[upstream.hurd]
+url = "https://git.savannah.gnu.org/git/hurd/hurd.git"
+commit = "49de97f8c68f7235a79bc699cbb024e4e3296ac6"
+date = "2026-12-01"
+
+[upstream.netbsd-rump]
+url = "https://github.com/NetBSD/src.git"
+commit = "9bb4f1d9e9dcedaed331c295860ce738de5ab91f"
+date = "2026-12-04"
+
+[toolchain]
+# 交叉链夜版(moonc_link_i686.sh / build_runtime_i686.sh 前置;升级 = re-test 律)
+moon_nightly_dir = "~/kvm/moon-nightly"
+moon_version = "0.1.20261204"
+moon_build = "68a64f4"
+moonc_version = "v1.0.0-rc1+83afb35d9-nightly"
+host_clang = "Ubuntu clang version 14.0.0-1ubuntu1.1"
+target_triple = "i686-pc-gnu"
+# PATH 上的 stable moonc 已漂到 v1.0.0-rc1+3c0520448(2026-11-26)
+# ——交叉链只认本表夜版,不认 PATH(moonc_link_i686.sh 的 MOON_NIGHTLY 钉径为准)。
+
+[sysroot]
+path = "~/kvm/hurd-sysroot/root"
+source = "https://deb.debian.org/debian-ports unstable binary-hurd-i386"
+debs = [
+  "libc0.3-dev_2.43-8_hurd-i386",
+  "libc0.3_2.43-8_hurd-i386",
+  "hurd-dev_0.9.git20261028-5_hurd-i386",
+  "libgcc-14-dev_14.4.0-4_hurd-i386",
+  "gnumach-dev_1.8+git20261028-2_hurd-i386",
+]
+# 五件缺一不可(fetch_hurd_sysroot.sh);_debs 另存 libc0.3-dev_2.42-17 升级残件,现役 = 2.43-8。
+# 谎言旗关联:build_runtime_i686.sh 的 floatn 旗(-D__clang_major__=3)挂在 libc 版本上,glibc 动即重勘。
+
+[guest]
+# 候勘:guest gcc/glibc 版本在盘未勘(VM 域他窗在役,空窗补钉)
+gcc = "pending"
+glibc = "pending"
