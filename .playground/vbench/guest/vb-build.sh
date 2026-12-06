@@ -89,22 +89,20 @@ nm secmodel_suser.o 2>/dev/null | grep -q "rumpns_secmodel_suser_device_cb" \
   || { echo "VBUILD:FAIL suser 成员面不对"; exit 2; }
 echo "rumpns: suser 抽取入舱 secmodel_suser.o"
 
-# syscall establishment 入舱(K-M 楔点7,2026-12-06):sysent 全表初始 =
-# enosys/nomodule 占位(表字节 objdump 实测 slot5/54 皆 enosys),真身由
-# rumpkern_syscalls/rumpvfs_syscalls/vfs_syscalls 三成员的 link_set
-# 组件回调经 rump_syscall_boot_establish→syscall_establish 运行期填
-# 真;该族成员零强 API 符号(U boot_establish+0x22 回调+link_set 4B),
-# 静态按需拉取制永不入舱 → 填表者缺席(VBN-SLOT slot54=enosys 实测,
-# ioctl/fstat 全谱 ENOSYS=78)。律 9 显式入舱(与 secmodel_suser 同
-# 形);成员已 rumpns 域,禁过 rumpns_one。vfs_syscalls_50.pico 已活
-# (50init 在链),跳过防重复注册。
+# syscall establishment 入舱(K-M 楔点7,2026-12-06;修形 v2):sysent
+# 全表初始 = enosys/nomodule 占位(表字节 objdump 实测),真身由各族
+# *_syscalls 成员的 link_set 组件回调经 rump_syscall_boot_establish
+# →syscall_establish 运行期填真。**vfs 侧两件(rumpvfs_syscalls/
+# vfs_syscalls)已住 -lrumpvfs_pic whole-archive 块=早已在链早已在
+# 跑(open 槽活实证);显式再拉=自撞 multiple definition(首轮实测
+# 12+ 重定义)。真正缺席者唯一:librump_pic.a 侧 rumpkern_syscalls
+# .pico——librump_pic 住 group 块(按需拉取),该成员零强 API 符号
+# (U boot_establish+0x22 回调+link_set 4B)永不被拉 → kern 族
+# (ioctl/fstat)槽永占 enosys(VBN-SLOT 实测)。律 9 显式入舱;成员
+# 已 rumpns 域,禁过 rumpns_one。
 ar p /usr/lib/librump_pic.a rumpkern_syscalls.pico > rumpkern_syscalls.o \
   || { echo "VBUILD:FAIL establish 抽取 rumpkern"; exit 2; }
-ar p /usr/lib/librumpvfs_pic.a rumpvfs_syscalls.pico > rumpvfs_syscalls.o \
-  || { echo "VBUILD:FAIL establish 抽取 rumpvfs"; exit 2; }
-ar p /usr/lib/librumpvfs_pic.a vfs_syscalls.pico > vfs_syscalls.o \
-  || { echo "VBUILD:FAIL establish 抽取 vfs_syscalls"; exit 2; }
-echo "rumpns: syscall establishment 三成员入舱"
+echo "rumpns: syscall establishment rumpkern_syscalls 单件入舱"
 
 # 链线 = 严格复刻上游 rumpdisk.static-LDLIBS 形(HURDLIBS 先,RUMPSTATIC
 # nofifofs whole,RUMPEXTRA scsipi as-needed,再 whole-archive RUMPSATA+
@@ -116,7 +114,7 @@ gcc -static -L/tmp/vbench -o rumpdisk-virtio.static \
   main.disk.o block-rump.disk.o \
   virtio.o virtio_pci.o component-virtio.o \
   ld_at_virtio.o ld_virtio.o ld.o vb-stub.o vb-seal.o subr_autoconf-inst.o rump_dev-inst.o vb-intxdrain.o pci_user-gnu.o \
-  secmodel_suser.o rumpkern_syscalls.o rumpvfs_syscalls.o vfs_syscalls.o \
+  secmodel_suser.o rumpkern_syscalls.o \
   -Wl,--whole-archive -lrumpvfs_nofifofs_pic -Wl,--no-whole-archive \
   -Wl,--whole-archive \
     -lrumpdev_ahcisata_pic -lrumpdev_piixide_pic -lrumpdev_ata_pic \
