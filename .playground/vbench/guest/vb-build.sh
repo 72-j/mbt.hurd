@@ -21,21 +21,52 @@ done
 CFLAGS="-D_GNU_SOURCE -D_RUMP_SATA -I/usr/include/rump -I/tmp/vbench"
 gcc $CFLAGS -c main.c -o main.disk.o || exit 2
 gcc $CFLAGS -c block-rump.c -o block-rump.disk.o || exit 2
-gcc $CFLAGS -c pci_user-gnu.c -o pci_user-gnu.o || exit 2
+# pci_user-gnu.c 不编不链(2026-12-06 K-L 判词):glue 真身 = guest stock
+# librumpuser 成员(Debian 现役形 refactor-irq,天生 guest-exact);
+# trunk overlay 件=换装刀遗物(mach_vm 族墙),层位判词后作废摘除
 gcc -c vb-stub.c -o vb-stub.o || exit 2
 gcc -c vb-seal.c -o vb-seal.o || exit 2
+# pv 族(K-L 七跑揭底):vb-stub.o 早已定义 pmap_pv_* 桩 = 绿靴时代
+# provider;shim 无 pv 族不假,但供给面在自家桩族,无需第二桩。
 
-# rumpns 重命名通道(rump 上游 = 建库后 objcopy 归档手术;组件对象同法):
-# 我方对象未定义符 ∩ 库内 rumpns_<sym> → 逐对象 objcopy 改名
+# rumpns 改名律(K-L 命名空间案定谳,2026-12-06;六对象窄形 + overlay
+# 镜像形同一路径):逐符 --redefine-sym,库内 rumpns_<s> 在册才改
+# (选择性映射,非 --prefix-symbols 粗改);例外 = rump_*/rumpdev_*/
+# rumpuser_* API 面。pmap_* 不例外(K-L 五跑实证:shim = librump_pic.a
+# 内 rumpns_pmap_*,裸名无处存在——活库 grep 即裁,无需白名单)。
+# overlay 三件(subr_autoconf-inst/rump_dev-inst/vb-intxdrain)必须
+# 定义面同改 = archive 成员面镜像律:成员唯一符全被我解 → 成员永不
+# 被拉 → 撞 stubs 不会发生 → 先链者赢 skip 真生效(K-L:裸名 overlay
+# 与成员不同名 = shadow 从未生效 = 拍丁 VBCF 印死代码翻案)。
 RUMPNSLIBS=$(ls /usr/lib/librump*_pic.a 2>/dev/null)
-for o in virtio.o virtio_pci.o component-virtio.o ld_at_virtio.o ld_virtio.o ld.o; do
-  for s in $(nm -u $o 2>/dev/null | awk '{print $NF}' | sort -u); do
-    if nm $RUMPNSLIBS 2>/dev/null | grep -qE "[A-Z] rumpns_$s\$"; then
-      objcopy --redefine-sym $s=rumpns_$s $o
-      echo "rumpns: $o $s -> rumpns_$s"
+rumpns_one() {
+  o=$1; mirror=$2
+  syms=$({ nm -u "$o" 2>/dev/null | awk '{print $NF}'
+    [ "$mirror" = 1 ] && nm -g --defined-only "$o" | awk '$3 != "" {print $3}'
+  } | sort -u)
+  for s in $syms; do
+    case "$s" in rump_*|rumpdev_*|rumpuser_*|__*) continue;; esac
+    if nm $RUMPNSLIBS 2>/dev/null | grep -qE "[A-Za-z] rumpns_$s\$"; then
+      objcopy --redefine-sym "$s=rumpns_$s" "$o" && echo "rumpns: $o $s -> rumpns_$s"
     fi
   done
+}
+for o in virtio.o virtio_pci.o component-virtio.o ld_at_virtio.o ld_virtio.o ld.o; do
+  rumpns_one "$o" 0
 done
+for o in subr_autoconf-inst.o rump_dev-inst.o vb-intxdrain.o; do
+  [ -e "$o" ] && rumpns_one "$o" 0
+done
+
+# 归档手术(K-L 七跑判词,2026-12-06):-lrumpdev_pic 住 whole-archive 块
+# = 成员无条件拉出,先链者赢在此块内原理性无效 → 摘成员制:rump_dev.pico
+# 摘除,面由 rump_dev-inst.o 独供(镜像律已验),组件 link_set 随成员
+# 消失 = 单次注册;上游同法(建库后 objcopy 归档手术)。
+# librump_pic.a 不手术:group 内惰性拉出,sa-rns 镜像面已罩,shadow 生效。
+cp /usr/lib/librumpdev_pic.a /tmp/vbench/librumpdev_pic.a
+ar d /tmp/vbench/librumpdev_pic.a rump_dev.pico
+nm /tmp/vbench/librumpdev_pic.a 2>/dev/null | grep -q "rump_dev" && { echo "VBUILD:FAIL 手术未净"; exit 2; }
+echo "rumpns: archive surgery librumpdev_pic.a - rump_dev.pico"
 
 # 链线 = 严格复刻上游 rumpdisk.static-LDLIBS 形(HURDLIBS 先,RUMPSTATIC
 # nofifofs whole,RUMPEXTRA scsipi as-needed,再 whole-archive RUMPSATA+
@@ -43,10 +74,10 @@ done
 # #1 链的教训:group 化 rump 库 = PCI/ata 组件全不注册 = 零枚举,
 # rump 内核能起但 wd0 不现,ext2fs 找不到根)。nvme 族 guest 无库裁除;
 # ld/virtio 由六对象直供(组件注册在对象内,同吃 whole 语义)。
-gcc -static -o rumpdisk-virtio.static \
+gcc -static -L/tmp/vbench -o rumpdisk-virtio.static \
   main.disk.o block-rump.disk.o \
   virtio.o virtio_pci.o component-virtio.o \
-  ld_at_virtio.o ld_virtio.o ld.o vb-stub.o vb-seal.o subr_autoconf-inst.o pci_user-gnu.o \
+  ld_at_virtio.o ld_virtio.o ld.o vb-stub.o vb-seal.o subr_autoconf-inst.o rump_dev-inst.o vb-intxdrain.o \
   -Wl,--whole-archive -lrumpvfs_nofifofs_pic -Wl,--no-whole-archive \
   -Wl,--whole-archive \
     -lrumpdev_ahcisata_pic -lrumpdev_piixide_pic -lrumpdev_ata_pic \
@@ -60,16 +91,32 @@ gcc -static -o rumpdisk-virtio.static \
   -Wl,--end-group
 rc=$?
 [ $rc -ne 0 ] && { echo "VBUILD:FAIL 链接 rc=$rc"; exit 2; }
+# 命名空间对齐闸(K-L 钉3):shadow 三符裸名定义应零残留
+# (config_finalize/do_sys_sync/rootspec 若裸名在场 = overlay 未镜像,
+#  印死代码复辟)
+if nm rumpdisk-virtio.static 2>/dev/null | grep -qE " [TWDDBGR] (config_finalize|do_sys_sync|rootspec)\$"; then
+  echo "VBUILD:FAIL 裸名 kernel 符残留(shadow 失效)"; exit 2
+fi
 # 印三角闸(源桩==bin strings) + 尺寸量级闸(原件 3971520,±25%)
 strings rumpdisk-virtio.static | grep -q "VB_SEAL $SEAL" || { echo "BG:FAIL 印三角"; exit 2; }
 SZ=$(stat -c%s rumpdisk-virtio.static)
 [ "$SZ" -gt 2900000 ] && [ "$SZ" -lt 5100000 ] || { echo "BG:FAIL 尺寸 $SZ"; exit 2; }
 echo "BG: PASS seal=$SEAL size=$SZ"
 # 部署读回门(活体部署;/hurd 件 strings 读回对印)
-cp rumpdisk-virtio.static /hurd/rumpdisk-virtio.static
+# 件级 .pre 留档(备份纪律 2026-12-06:换件必留旧;滚回 = cp .pre-戳 回位;
+# prune = keep 3,留档即清点)
+DST=/hurd/rumpdisk-virtio.static
+if [ -e "$DST" ]; then
+  PSTAMP=$(date +%Y%m%d-%H%M%S)
+  cp -p "$DST" "$DST.pre-$PSTAMP"
+  ls -1t "$DST".pre-* 2>/dev/null | tail -n +4 | xargs -r rm -f
+  echo "pre-kept: rumpdisk-virtio.static.pre-$PSTAMP (keep 3)"
+fi
+cp rumpdisk-virtio.static "$DST"
 chmod 755 /hurd/rumpdisk-virtio.static
 strings /hurd/rumpdisk-virtio.static | grep -q "VB_SEAL $SEAL" || { echo "DEPLOY:FAIL 读回对印"; exit 2; }
 echo "DEPLOY-GATE: PASS seal=$SEAL"
 ls -la rumpdisk-virtio.static
 file rumpdisk-virtio.static
+sync; sync
 echo "VBUILD:OK"
