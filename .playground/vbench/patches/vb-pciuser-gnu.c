@@ -295,6 +295,8 @@ wrapped_handler(void *arg)
 {
 	struct wrapped *w = (struct wrapped *)arg;
 
+	printf("VBD-IRQ-HANDLER\n");
+	fflush(stdout);
 	rumpuser_component_schedule(NULL);
 	w->raw_handler(w->raw_data);
 	rumpuser_component_unschedule();
@@ -558,6 +560,9 @@ rumpcomp_pci_dmamem_map(struct rumpcomp_pci_dmaseg *dss, size_t nseg,
 unsigned long long
 rumpcomp_pci_virt_to_mach(void *virt)
 {
+	unsigned long long v2m_ret;
+	int v2m_layer = 0;
+
 	/* 层1(楔点9 续刀二):账本扫描——dmalloc 段算术直译,精确零开销 */
 	{
 		int i;
@@ -565,8 +570,10 @@ rumpcomp_pci_virt_to_mach(void *virt)
 			if (dma_size_tab[i] != 0
 			    && (uintptr_t) virt >= dma_va_tab[i]
 			    && (uintptr_t) virt < dma_va_tab[i] + dma_size_tab[i]) {
-				return (unsigned long long) dma_pa_tab[i]
+				v2m_ret = (unsigned long long) dma_pa_tab[i]
 				    + ((uintptr_t) virt - dma_va_tab[i]);
+				v2m_layer = 1;
+				goto out;
 			}
 		}
 	}
@@ -590,8 +597,11 @@ rumpcomp_pci_virt_to_mach(void *virt)
 					       (vm_address_t) pages,
 					       count * sizeof(*pages));
 			}
-			if (phys != 0)
-				return phys + (vaddr & (PAGE_SIZE - 1));
+			if (phys != 0) {
+				v2m_ret = phys + (vaddr & (PAGE_SIZE - 1));
+				v2m_layer = 2;
+				goto out;
+			}
 		} else {
 			printf("VBD-V2M-FAIL kr=%d virt=%p\n", (int) kr, virt);
 			fflush(stdout);
@@ -609,4 +619,12 @@ rumpcomp_pci_virt_to_mach(void *virt)
 	}
 	fflush(stdout);
 	return 0;
+
+out:
+	/* 逐调印(S2 楔面地图,楔点9 续刀四):调次=数十级非洪水,
+	 * 翻译序列+层号+停点自明 */
+	printf("VBD-V2M virt=%p -> pa=0x%llx (L%d)\n",
+	       virt, v2m_ret, v2m_layer);
+	fflush(stdout);
+	return v2m_ret;
 }
