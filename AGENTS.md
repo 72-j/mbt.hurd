@@ -20,12 +20,15 @@ FFI 绑法评审 =
 × GPL 红线 = 分发时升选 GPLv3+,Linux 血统件永不入 MoonBit 二进制,
 2026-12-05);**产品定名评审** =
 `.mingspace/fenglingos_naming_ming.md`(FenglingOS:名可立/意有主/典宜降/
-定义须改——Hurd 非微内核,正形 = Mach 内核 + Hurd 协议 + MoonBit 身体;
+定义须改——Hurd 非微内核,正形 = Mach 内核 + Hurd 协议 + MoonBit 服务器;
 现代性 = 架构真/基线旧/后端真/无缝假(末层 = LLVM IR 非 C 子集);§六 =
 落地路径对拍(骨架对/缺一段(协议层)/靶偏一(网络先打 pflocal 非 pfinet)/
 并发虚(async 在 `__GNU__` = 绿地:runtime `epoll.o` 零符号空壳、后端只有
-epoll/kqueue/IOCP,须补 `io_select` 臂;同步面先行));**只评
-未改名**,采纳候用户拍,2026-12-06);实验
+epoll/kqueue/IOCP,须补 `io_select` 臂;同步面先行);**评审日只评未改名;同日用户令回灌 README(命名/致敬/
+血统明示/缘起/架构/官方用语)并二次加工(去外链/去茗篇引用/去切口话;
+「测试门与演进位」节与「不作卖点」条为用户手删,不恢复)——产品名
+FenglingOS / 项目代号 FlyLinux(仅代号,内核非 Linux)/ 项目名
+`thy1016/moonbit-hurd` 三名并存,仓名不动,2026-12-06**);实验
 时序报告 =
 `.workspace/hurd_env_report.md`(环境战)+
 `.workspace/cross_chain_report.md`(交叉链战);脚本 =
@@ -421,8 +424,10 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    ≤7.7s(extraction settle 75s 收 console 即收工,**从未等
    login**);"vbench 上过全量用户态"的 clean-reboot 通知单证据
    = stock 模块块全容(pci-arbiter/acpi/rumpdisk stock 也有)
-   → 对等检验破之。**vbench slot 从未上过用户态**;S1 判词口径
-   = 驱动级读数,boot 级未验。此勘误改写 S1 报告判词域。
+   → 对等检验破之。~~**vbench slot 从未上过用户态**~~(**已被
+   K-M 楔点 8 里程碑推翻,见 K-M 坑账节:首个到登录的 vbench
+   槽位靴,2026-12-06**);S1 判词口径 = 驱动级读数,boot 级
+   验收归 K-M。此勘误改写 S1 报告判词域。
 8. **PCI-INTx 建立路径 vintage 回归定谳**——rumpdisk 的 PCI
    INTx 中断建立(virtio/ahci 双杀,ahci=LNKA/irq10 同形)在
    2023 vintage 同路**靴活**(bug-hurd 帖 ahcisata pausebreak
@@ -434,6 +439,48 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    `no-virtio-rump.diff` + machirqdev.diff(irq 器件新形)。
    **S3 NIC(vioif=同 INTx 面)同受此楔辖**。立案 = S2.5
    (libirqhelp/gnumach 交界手术),拍1 直证候发。
+
+## 坑账 · vbench/K-M 三楔役(2026-12-06;EPERM/ENOTTY 双案收敛,引导链贯通)
+
+全案 = 手册 v0.4(楔点 6/7/8 已解 form+律 6 扩条三+律 9/10
+新增)+茗篇 §四39/§四40+`.workspace/km_wedge6_campaign_report.md`
+(续卷);commit 50227bb→14911d4 五笔。判词只录可复用刀:
+
+1. **陈货双罪(律 8 扩条)**——装配脚本 ls 清单陪跑件无同脚本
+   编译行 = 生成动作不存在(源改后永陈货,连打空靴);**闸红
+   必须阻断**(strings 计数 0 放行 = 空靴第二罪)。
+2. **注册面数据成员通形(律 9 第三例)**——`U 核心填充函数+
+   link_set 4B+微回调`零强 API 符号成员,group 块按需拉取制
+   原理性不拉(suser=授权面/rumpkern_syscalls=syscall 表面
+   双例);**pull 前先 nm 终态验在场性**——whole-archive 已
+   覆盖面再显式拉 = 自撞 multiple definition(12+ 实测)。
+3. **缺省臂反向陷阱**——kauth `secmodel_nsecmodels()==0 放
+   行/>0 拒`:注册面有模型沉默比无模型更严;缺席开口件翻转
+   缺省语义非中性(EPERM 之源,与"权限没配好"直觉相反)。
+4. **sysent 全表初始 enosys/nomodule 占位**(表字节 objdump
+   实测,连 open 槽)——真身靠运行期 syscall_establish 填真;
+   库存 rump 无 secmodel 照样建 devnode = 零模型放行语义。
+5. **ABI 字宽编旗(律 6 扩条三)**——Hurd 宿主 off_t=4B vs
+   NetBSD 8B:ioctl cmd len 位错位(0x40046484 vs 0x40086484)
+   → ENOTTY;stat 布局/pwrite 偏移同旗错位。修 = `-D_FILE_
+   OFFSET_BITS=64` 一旗三治;检形 = 失败 ioctl 印 cmd 十六
+   进制按位解码(len/group/num)。
+6. **诊断框架四步收敛(律 10)**——错误码→返回点→根因层→
+   本层修法;同族不同层(锁原语面编旗修/授权面组成对照修/
+   表面链接完整性修),跨层修法互串为禁;最小变量协议 = 每
+   面独立探针+修形后旧面回读。EPERM(kauth 权限检查点)与
+   ENOTTY(cmd 字解析点)双案同构收敛实录。
+7. **串口/审计面**——过滤式读数连续截肢(head -N 管道丢段)
+   → 全量落盘本地分析(nm -A 整归档拖回一文件);捕获戳逐
+   字节一枚,grep 前必剥(patches/strip-stamps.sh);宿主 nm
+   必空(归档住 guest FS,「无此文件」=场域错非证据);活壳
+   易死(楔靴 reset 进槽位),审计脚本自带 boot→login 前奏。
+8. **里程碑与验收链**——首个到登录的 vbench 槽位靴(推翻
+   S2"slot 从未上过用户态"旧判词,见上节 7 条升级注记):
+   验收链 = 链接 rc=0/undefined=0 → 靴到登录 → `df -h /`
+   容量;**此链 = 流程 3(镜像制作)前置闸**。悬 = mtab 缺/
+   root RO 重挂/fstat stat 布局独立面(NetBSD vs glibc,
+   诊断探针非阻塞销案)。
 
 ## 链路图(三段全通,2026-12-04 终形)
 
