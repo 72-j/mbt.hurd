@@ -21,9 +21,10 @@ done
 CFLAGS="-D_GNU_SOURCE -D_RUMP_SATA -I/usr/include/rump -I/tmp/vbench"
 gcc $CFLAGS -c main.c -o main.disk.o || exit 2
 gcc $CFLAGS -c block-rump.c -o block-rump.disk.o || exit 2
-# pci_user-gnu.c 不编不链(2026-12-06 K-L 判词):glue 真身 = guest stock
-# librumpuser 成员(Debian 现役形 refactor-irq,天生 guest-exact);
-# trunk overlay 件=换装刀遗物(mach_vm 族墙),层位判词后作废摘除
+# pci_user-gnu.c = guest-exact recon 正源(VBP 印组;K-L 枚举段分段刀
+# 2026-12-06:trunk 遗物已换成 salsa 系列重构形,refactor-irq 终形+
+# 六印=glue 链分段,见 /tmp/vb2023/recon)
+gcc $CFLAGS -c pci_user-gnu.c -o pci_user-gnu.o || exit 2
 gcc -c vb-stub.c -o vb-stub.o || exit 2
 gcc -c vb-seal.c -o vb-seal.o || exit 2
 # pv 族(K-L 七跑揭底):vb-stub.o 早已定义 pmap_pv_* 桩 = 绿靴时代
@@ -54,8 +55,8 @@ rumpns_one() {
 for o in virtio.o virtio_pci.o component-virtio.o ld_at_virtio.o ld_virtio.o ld.o; do
   rumpns_one "$o" 0
 done
-for o in subr_autoconf-inst.o rump_dev-inst.o vb-intxdrain.o; do
-  [ -e "$o" ] && rumpns_one "$o" 0
+for o in subr_autoconf-inst.o rump_dev-inst.o vb-intxdrain.o pci_user-gnu.o; do
+  [ -e "$o" ] && rumpns_one "$o" 1
 done
 
 # 归档手术(K-L 七跑判词,2026-12-06):-lrumpdev_pic 住 whole-archive 块
@@ -67,6 +68,12 @@ cp /usr/lib/librumpdev_pic.a /tmp/vbench/librumpdev_pic.a
 ar d /tmp/vbench/librumpdev_pic.a rump_dev.pico
 nm /tmp/vbench/librumpdev_pic.a 2>/dev/null | grep -q "rump_dev" && { echo "VBUILD:FAIL 手术未净"; exit 2; }
 echo "rumpns: archive surgery librumpdev_pic.a - rump_dev.pico"
+# 第二手术(K-L 九跑:pci_user-gnu.pico 同住 librumpdev_pci_pic 的
+# whole-archive 块 = 同款无条件拉出;摘除后 VBP overlay 独供)
+cp /usr/lib/librumpdev_pci_pic.a /tmp/vbench/librumpdev_pci_pic.a
+ar d /tmp/vbench/librumpdev_pci_pic.a pci_user-gnu.pico
+nm /tmp/vbench/librumpdev_pci_pic.a 2>/dev/null | grep -q "pci_user" && { echo "VBUILD:FAIL 二手术未净"; exit 2; }
+echo "rumpns: archive surgery librumpdev_pci_pic.a - pci_user-gnu.pico"
 
 # 链线 = 严格复刻上游 rumpdisk.static-LDLIBS 形(HURDLIBS 先,RUMPSTATIC
 # nofifofs whole,RUMPEXTRA scsipi as-needed,再 whole-archive RUMPSATA+
@@ -77,7 +84,7 @@ echo "rumpns: archive surgery librumpdev_pic.a - rump_dev.pico"
 gcc -static -L/tmp/vbench -o rumpdisk-virtio.static \
   main.disk.o block-rump.disk.o \
   virtio.o virtio_pci.o component-virtio.o \
-  ld_at_virtio.o ld_virtio.o ld.o vb-stub.o vb-seal.o subr_autoconf-inst.o rump_dev-inst.o vb-intxdrain.o \
+  ld_at_virtio.o ld_virtio.o ld.o vb-stub.o vb-seal.o subr_autoconf-inst.o rump_dev-inst.o vb-intxdrain.o pci_user-gnu.o \
   -Wl,--whole-archive -lrumpvfs_nofifofs_pic -Wl,--no-whole-archive \
   -Wl,--whole-archive \
     -lrumpdev_ahcisata_pic -lrumpdev_piixide_pic -lrumpdev_ata_pic \
