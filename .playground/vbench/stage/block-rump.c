@@ -301,10 +301,23 @@ rumpdisk_device_open (mach_port_t reply_port, mach_msg_type_name_t reply_port_ty
   uint32_t block_size;
 
   if (disabled)
-    return D_NO_SUCH_DEVICE;
+    {
+      mach_print ("VBD-OPEN disabled\n");
+      return D_NO_SUCH_DEVICE;
+    }
 
+  {
+    /* vbench 印(楔点 8):device_open 全请求面+裁决面——ext2fs/
+     * part store 链哪个名字被拒一目了然 */
+    char vbbuf[64];
+    snprintf (vbbuf, sizeof vbbuf, "VBD-OPEN name=%s\n", name);
+    mach_print (vbbuf);
+  }
   if (! is_disk_device (name))
-    return D_NO_SUCH_DEVICE;
+    {
+      mach_print ("VBD-OPEN name-reject\n");
+      return D_NO_SUCH_DEVICE;
+    }
 
   /* Protect against concurrent open/close */
   pthread_rwlock_wrlock (&rumpdisk_rwlock);
@@ -326,6 +339,9 @@ rumpdisk_device_open (mach_port_t reply_port, mach_msg_type_name_t reply_port_ty
   fd = rump_sys_open (dev_name, dev_mode_to_rump_mode (mode));
   if (fd < 0)
     {
+      char vbbuf[64];
+      snprintf (vbbuf, sizeof vbbuf, "VBD-OPEN fd-fail errno=%d\n", errno);
+      mach_print (vbbuf);
       pthread_rwlock_unlock (&rumpdisk_rwlock);
       return rump_errno2host (errno);
     }
@@ -439,10 +455,22 @@ rumpdisk_device_open (mach_port_t reply_port, mach_msg_type_name_t reply_port_ty
     return D_IO_ERROR;
   }
 
+  {
+    /* vbench 印(楔点 8):SSZ 真答值在册 */
+    char vbbuf[48];
+    snprintf (vbbuf, sizeof vbbuf, "VBD-SSZ bs=%u\n", block_size);
+    mach_print (vbbuf);
+  }
   ret = rump_sys_ioctl (fd, DIOCGMEDIASIZE, &media_size);
   if (ret < 0)
     {
-      mach_print ("DIOCGMEDIASIZE ioctl fails\n");
+      /* vbench 印(楔点 8):MEDIASIZE errno/cmd 补印——ENOTTY(25)=
+       * 处理者缺席面,EINVAL(22)=处理者拒面 */
+      char vbbuf[96];
+      snprintf (vbbuf, sizeof vbbuf,
+		"DIOCGMEDIASIZE ioctl fails errno=%d cmd=0x%x ret=%d\n",
+		errno, (unsigned) DIOCGMEDIASIZE, ret);
+      mach_print (vbbuf);
       pthread_rwlock_unlock (&rumpdisk_rwlock);
       return rump_errno2host (errno);
     }
@@ -492,6 +520,13 @@ rumpdisk_device_open (mach_port_t reply_port, mach_msg_type_name_t reply_port_ty
   *devicePoly = MACH_MSG_TYPE_MAKE_SEND;
 
   pthread_rwlock_unlock (&rumpdisk_rwlock);
+  {
+    char vbbuf[64];
+    snprintf (vbbuf, sizeof vbbuf,
+	      "VBD-OPEN ok bs=%u msz=%lld\n",
+	      bd->block_size, (long long) bd->media_size);
+    mach_print (vbbuf);
+  }
   return D_SUCCESS;
 }
 
@@ -602,15 +637,26 @@ rumpdisk_device_read (void *d, mach_port_t reply_port,
   kern_return_t ret;
 
   if ((bd->mode & D_READ) == 0)
-    return D_INVALID_OPERATION;
+    {
+      mach_print ("VBD-READ mode-reject\n");
+      return D_INVALID_OPERATION;
+    }
 
   if (count == 0)
     return D_SUCCESS;
 
+  {
+    /* vbench 印(楔点 8):device_read 请求面 */
+    char vbbuf[72];
+    snprintf (vbbuf, sizeof vbbuf, "VBD-READ bn=%llu count=%d\n",
+	      (unsigned long long) bn, count);
+    mach_print (vbbuf);
+  }
   pthread_rwlock_rdlock (&rumpdisk_rwlock);
   /* Ensure device is still open */
   if (! bd->taken)
     {
+      mach_print ("VBD-READ not-taken\n");
       pthread_rwlock_unlock (&rumpdisk_rwlock);
       return D_INVALID_OPERATION;
     }
@@ -641,7 +687,11 @@ rumpdisk_device_read (void *d, mach_port_t reply_port,
       err = rump_sys_pread (bd->rump_fd, (void *)buf + done, todo, (off_t)bn * bd->block_size + done);
       if (err < 0)
 	{
-	  err = errno;
+	  char vbbuf[64];
+	  int e_r = errno;
+	  snprintf (vbbuf, sizeof vbbuf, "VBD-READ fail errno=%d\n", e_r);
+	  mach_print (vbbuf);
+	  err = e_r;
 	  vm_deallocate (mach_task_self (), buf, npages * pagesize);
 	  pthread_rwlock_unlock (&rumpdisk_rwlock);
 	  return rump_errno2host (err);
@@ -653,6 +703,11 @@ rumpdisk_device_read (void *d, mach_port_t reply_port,
   *bytes_read = done;
   *data = (void*) buf;
   pthread_rwlock_unlock (&rumpdisk_rwlock);
+  {
+    char vbbuf[64];
+    snprintf (vbbuf, sizeof vbbuf, "VBD-READ ok n=%d\n", (int) done);
+    mach_print (vbbuf);
+  }
   return D_SUCCESS;
 }
 
@@ -712,8 +767,20 @@ rumpdisk_device_get_status (void *d, dev_flavor_t flavor, dev_status_t status,
       *count = 2;
       break;
     default:
+      {
+	/* vbench 印(楔点 8):未应答 flavor 面 */
+	char vbbuf[64];
+	snprintf (vbbuf, sizeof vbbuf, "VBD-GS flavor=%d invalid\n",
+		  (int) flavor);
+	mach_print (vbbuf);
+      }
       return D_INVALID_OPERATION;
     }
+  {
+    char vbbuf[64];
+    snprintf (vbbuf, sizeof vbbuf, "VBD-GS flavor=%d ok\n", (int) flavor);
+    mach_print (vbbuf);
+  }
   return D_SUCCESS;
 }
 
