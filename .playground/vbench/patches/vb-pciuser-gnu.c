@@ -427,6 +427,15 @@ rumpcomp_pci_dmalloc(size_t size, size_t align,
 
 	if (vm_allocate_contiguous (master_host, mach_task_self(), &vma, &phys,
 				    size, 0, 0x100000000, PAGE_SIZE)) {
+		/* vbench 印(楔点9·甲路,2026-12-06):kern_return 补印——
+		 * kret 解码 = KERN_INVALID_ADDRESS(1)/KERN_NO_SPACE(3)/
+		 * KERN_INVALID_ARGUMENT(4)/KERN_FAILURE(5)... master_host
+		 * 值在场 = 端口时序面直判 */
+		char vbb[96];
+		snprintf (vbb, sizeof vbb,
+			  "VBD-DMA-FAIL mh=0x%x kret=%d size=%zu\n",
+			  (unsigned) master_host, (int) ret, size);
+		MACH_PRINT (vbb);
 		MACH_PRINT("vm_allocate_contiguous\n");
 		return 1;
 	}
