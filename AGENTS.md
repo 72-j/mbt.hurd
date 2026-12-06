@@ -27,7 +27,7 @@ FFI 绑法评审 =
 epoll/kqueue/IOCP,须补 `io_select` 臂;同步面先行);**评审日只评未改名;同日用户令回灌 README(命名/致敬/
 血统明示/缘起/架构/官方用语)并二次加工(去外链/去茗篇引用/去切口话;
 「测试门与演进位」节与「不作卖点」条为用户手删,不恢复)——产品名
-FenglingOS / 项目代号 FlyLinux(仅代号,内核非 Linux)/ 项目名
+FenglingOS / 项目代号 FlyDomain(仅代号,内核非 Linux)/ 项目名
 `thy1016/moonbit-hurd` 三名并存,仓名不动,2026-12-06**);实验
 时序报告 =
 `.workspace/hurd_env_report.md`(环境战)+
@@ -396,6 +396,10 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
 > `todo.md` S2 节(即刀即账活卷);全实录 =
 > `.workspace/s2_wedge_campaign_report.md`;方法论 =
 > `.mingspace/ming_hurd.md` §四;候令批与判词原文随卷。
+> **升级注记(2026-12-06 深段,用户四钉后)**:K 系「virtio0:
+> interrupting at pausebreak 后 CPL=3 死寂」楔重注=疑自锻头
+> ABI 型宽病下游(dmalloc 出生即断,历役全带;见下「三掷+楔
+> 点 9」节 1/2 条)——候修形复靴判,楔随病解或另立新前沿。
 
 1. **陈锚误触发与活体侦活律**——append 日志尾段匹配 boot 标记
    (`login>`)= 会命中旧靴陈尾(该日志此后无人写);且 qemu chardev
@@ -481,6 +485,61 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    容量;**此链 = 流程 3(镜像制作)前置闸**。悬 = mtab 缺/
    root RO 重挂/fstat stat 布局独立面(NetBSD vs glibc,
    诊断探针非阻塞销案)。
+
+## 坑账 · 三掷 dd 克隆线+楔点 9 甲路(2026-12-06 深段;自锻头 ABI 型宽病定谳,活仪器通道规范)
+
+全案 = 手册楔点 9(定谳 form)+律 10 第四实证(ABI 声明型宽
+面)+活仪器通道使用规范+茗篇 §四41;commit d6820d0→2660920
+六笔。判词只录可复用刀:
+
+1. **自锻头三源律(律 6 第四形)**——手写声明必须对拍 .defs
+   真协议(**逐参型宽核**);nm W 符在册只证符号存在,不证
+   ABI 一致——自锻 gnumach_U.h 三值参 32 位窄声明 ×
+   libmachuser 真桩 64 位 ABI(vm_allocate_contiguous,
+   gnumach.defs:183)= i386 cdecl 栈错位(pmin 读出非零→
+   内核 vm_user.c 首检 KERN_INVALID_ARGUMENT=4);桩无辜
+   调用方有罪,真身真头从无此病(本役 DMA 面出生即断)。
+2. **判层铁证链三节齐**——kret 解码→真源校验行(vm_user.c
+   `pmin != 0`/`palign != PAGE_SIZE` 两 FIXME 检)→我方声明
+   vs 真协议对拍,三节齐才定层;缺第三节的层预测翻车实录
+   (「授权/内存注册面第四例」预测证伪=ABI 声明型宽面,
+   组件接入族维持三例);**kret=4(非 6=INVALID_HOST)先排除
+   端口/授权面再谈根**——层判错则修法必错(授权面修法对本
+   病无效)。
+3. **活仪器通道使用规范(正面+反面成对)**——正面:stderr/
+   console = 预编 glue 活仪器通道,免重编可探错误路径(楔点
+   6/8/9 三案判词全经此);**反面:高 I/O 密集路径(fsck/dd
+   全盘扫)上探针 IPC 开销可碾压被测路径本身**——READ 每读
+   2 行×console IPC = fsck 全扫 15s→小时级(50× 自拖,自家
+   印拖垮自家系统)。正形 = 探针限频或静默+**异常路径恒印**
+   (fail/not-taken 不门控);限频 = 静态计数器+位掩码(无锁
+   无原子=零新时序变量,每 1024 读一行摘要);逐读印 = 编译
+   旗显式复活专用;**耗时/时序类判据洪水期一律作废重取**,
+   枚举期一次性印(DMA/MSZ/CTL 组)天然免洪;限频前后同负载
+   耗时对拍 = 反噬定量复验锚。
+4. **串口判据累积匹配**——recv 块边界劈标记(logi|n> 跨块,
+   逐块 in 检查必漏,判据假 PENDING 而活体在场)→**waitmark
+   累积缓冲整段匹配**;闸双等病(cmd() 已消费标记又二次
+   waitmark 同标记 = 空 buf 假红闸)→闸检 cmd() 自带回读。
+5. **guest 登录/投递面**——vbench guest 无 sshd(/etc/init.d/
+   ssh 缺装)→投递走 slirp http(10.0.2.2 = 宿主环回,
+   wget+md5 三方闸);login> = 未认证 bash(id: Gratuitous
+   error,写/挂拒)→`login root` 真登录+**相位检投喂**(等
+   `Password:` 现身再投密码;sleep 赶过提示 = Invalid
+   password 假象);console 输出命令直执(单词 `root` 被当
+   命令 = command not found)。
+6. **宿主侧盘操作刀**——nbd 循环 `-c/-d 同令成对`;e2fsck
+   rc=1(已修错误)≠败,set -e 链必咬→显式落 rc 判读;fstab
+   sed 假锚(类型列真形 = `ext2` 非 `ext2fs`);fstab pass
+   0/1 = 宿主侧跳检/恢复刀(boot 免 fsck 换快靴);grub
+   default 双形换乘(4=克隆形/2=virtio 形);**pkill 单笔成令
+   再钉**——同行 nohup 段字面撞模式,括号技只护模式文本自身。
+7. **三掷分层标注(用户令)**——三连靴=克隆盘(`fsysopts /` =
+   part:1:device:wd1 活体定谳+MAKEDEV 节点戳跨两 reboot 存活
+   =写穿透持久铁证);**IDE 面达成 ≠ 第三掷终态**,交付形态 =
+   ld0(virtio),wd1 形=旁证;S2 楔案重注=疑自锻头病下游
+   (dmalloc 出生即断历役全带),候修形复靴判;fstab 切=已完销
+   (克隆 fstab=wd1s1 在册)。
 
 ## 链路图(三段全通,2026-12-04 终形)
 
