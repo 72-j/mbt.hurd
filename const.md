@@ -103,6 +103,12 @@
   交叉链只认 lock 的夜版钉(`~/kvm/moon-nightly`),不认 PATH 上
   stable(PATH 已漂 v1.0.0-rc1+3c0520448 实录);glibc 动即重勘
   floatn 谎言旗(lock 内关联注记);guest 位候勘(VM 空窗补钉)。
+- **patches 补丁队列顶层制**(2026-12-06 拍 B 立骨架,四钉一轨第二
+  钉;源 = 混合开发评审茗篇 §三):内核/服务器补丁住仓根
+  `patches/<树>/NNNN-名.patch` + `series` 定序唯一真源;入库门 =
+  红绿臂双证 + 判词头 + 最小化;上游升钉 = 补丁堆重放。**立新不搬
+  旧**:vbench 旧补丁六件留原地不搬(其消费面在 vbench build 链内
+  自洽),收编候 vbench 役程役毕自决。
 - **gitlink push 候令**(origin = thy7/mbt.hurd);发版语义 = git
   commit 判词链(registry 未上,无 publish 面)。
 - **每役自动 commit**(2026-12-06 用户令,商量制本仓修正):每役毕
