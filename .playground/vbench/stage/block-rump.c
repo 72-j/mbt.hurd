@@ -659,10 +659,8 @@ rumpdisk_device_read (void *d, mach_port_t reply_port,
 
 #ifdef VB_PROBE_READ
   {
-    /* vbench 印(楔点 8):device_read 请求面——楔点9 反噬判词
-     * (2026-12-06):每读 2 行 × console IPC = fsck 全扫 15s→
-     * 小时级(50× 自拖),观测面反噬量化;缺省闭,复活
-     * -DVB_PROBE_READ 一旗即回 */
+    /* 逐读印(楔点 8 形):只在 -DVB_PROBE_READ 显式复活时用——
+     * 高 I/O 密集路径上禁用(观测反噬,见尾段限频印注) */
     char vbbuf[72];
     snprintf (vbbuf, sizeof vbbuf, "VBD-READ bn=%llu count=%d\n",
 	      (unsigned long long) bn, count);
@@ -720,13 +718,23 @@ rumpdisk_device_read (void *d, mach_port_t reply_port,
   *bytes_read = done;
   *data = (void*) buf;
   pthread_rwlock_unlock (&rumpdisk_rwlock);
-#ifdef VB_PROBE_READ
   {
-    char vbbuf[64];
-    snprintf (vbbuf, sizeof vbbuf, "VBD-READ ok n=%d\n", (int) done);
-    mach_print (vbbuf);
+    /* 活仪器通道限频印(楔点9 反噬判词,用户四钉 2026-12-06):
+     * 高 I/O 密集路径(fsck/dd 全盘扫)上探针 IPC 开销可能碾压
+     * 被测路径本身——每读 2 行×console IPC = fsck 全扫 15s→
+     * 小时级(50× 自拖)。正形 = 正常路径静态计数器限频(单指令
+     * 递增+位掩码判,无锁无原子,rumpdisk 读路径单线程够用)
+     * 每 1024 读一行摘要;错误印(VBD-READ fail/not-taken)不
+     * 门控恒印 = 异常可观测性保留。逐读印 = VB_PROBE_READ
+     * 显式复活专用。 */
+    static unsigned long vb_rd_n;
+    if ((++vb_rd_n & 1023) == 0)
+      {
+	char vbbuf[64];
+	snprintf (vbbuf, sizeof vbbuf, "VBD-READ n=%lu\n", vb_rd_n);
+	mach_print (vbbuf);
+      }
   }
-#endif
   return D_SUCCESS;
 }
 
