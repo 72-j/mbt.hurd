@@ -306,13 +306,16 @@ rumpdisk_device_open (mach_port_t reply_port, mach_msg_type_name_t reply_port_ty
       return D_NO_SUCH_DEVICE;
     }
 
+#ifdef VB_PROBE_OPEN
   {
     /* vbench 印(楔点 8):device_open 全请求面+裁决面——ext2fs/
-     * part store 链哪个名字被拒一目了然 */
+     * part store 链哪个名字被拒一目了然(楔点9 起缺省闭:
+     * open 期高频段,复活 -DVB_PROBE_OPEN) */
     char vbbuf[64];
     snprintf (vbbuf, sizeof vbbuf, "VBD-OPEN name=%s\n", name);
     mach_print (vbbuf);
   }
+#endif
   if (! is_disk_device (name))
     {
       mach_print ("VBD-OPEN name-reject\n");
@@ -654,13 +657,18 @@ rumpdisk_device_read (void *d, mach_port_t reply_port,
   if (count == 0)
     return D_SUCCESS;
 
+#ifdef VB_PROBE_READ
   {
-    /* vbench 印(楔点 8):device_read 请求面 */
+    /* vbench 印(楔点 8):device_read 请求面——楔点9 反噬判词
+     * (2026-12-06):每读 2 行 × console IPC = fsck 全扫 15s→
+     * 小时级(50× 自拖),观测面反噬量化;缺省闭,复活
+     * -DVB_PROBE_READ 一旗即回 */
     char vbbuf[72];
     snprintf (vbbuf, sizeof vbbuf, "VBD-READ bn=%llu count=%d\n",
 	      (unsigned long long) bn, count);
     mach_print (vbbuf);
   }
+#endif
   pthread_rwlock_rdlock (&rumpdisk_rwlock);
   /* Ensure device is still open */
   if (! bd->taken)
@@ -712,11 +720,13 @@ rumpdisk_device_read (void *d, mach_port_t reply_port,
   *bytes_read = done;
   *data = (void*) buf;
   pthread_rwlock_unlock (&rumpdisk_rwlock);
+#ifdef VB_PROBE_READ
   {
     char vbbuf[64];
     snprintf (vbbuf, sizeof vbbuf, "VBD-READ ok n=%d\n", (int) done);
     mach_print (vbbuf);
   }
+#endif
   return D_SUCCESS;
 }
 
