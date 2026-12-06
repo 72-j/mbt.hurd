@@ -21,6 +21,13 @@
 2. **绿臂**——补丁应用后编译过,判词在案;
 3. **最小化**——内核补丁能三行不三十行;改面越大,重放越贵。
 
+## 许可
+
+- 队列随目标树许可(补丁不改源许可,逐件判词头自含许可行):
+  `gnumach/*` = GPL-2.0+;`hurd/*` = GPL-2.0+;`rump/*` = 按目标件
+  (NetBSD 系=BSD)。
+- 队列自身工文(本 README/series)= 仓面 Apache-2.0。
+
 ## 边界
 
 - vbench 线旧补丁(`.playground/vbench/patches/`,S1/S2 ioconf 六件)

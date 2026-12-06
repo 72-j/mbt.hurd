@@ -1,0 +1,81 @@
+From: 楔点9 役(thy7/mbt.hurd 战役线)
+Subject: [PATCH 0001] rtl8139/netif_rx: 短帧下溢三修(收包环清零+runt 丢帧+胶水护栏)
+
+判词头(为什么+影响面+上游态势)
+================================
+为什么:panic 法医铁证(评审茗篇 §十一.3,寄存器现场两掷逐字同):
+linux/dev/glue/net.c:300 netif_rx 无条件 memcpy(skb->data+14,
+skb->len-14),短于以太头的帧使无符号下溢成 4GB 拷贝→trap.c:354
+panic→halt_all_cpus 复位。短帧源=rtl8139.c:1258 pkt_size=rx_size-4
+无下界(2003 Becker v1.23a 胶水 2.0.36 代 API);:717 收包环 kmalloc
+不清零(环陈年垃圾=rx_size 垃圾源之一,硬化工序)。
+
+影响面:rtl8139 收包路径+netif_rx 胶水全接口;三修全为护栏
+(丢帧/清零),零语义外溢。
+
+上游态势:2023 bug-hurd 帖同路径已知;Debian patches 在册
+no-virtio-rump.diff(发行版明文把 virtio 挡在 rumpdisk 外)=
+上游不走此径故未修;本修 = 自营 rumpdisk+rtl8139 灰度线必需。
+
+红绿臂
+------
+红臂(基线判词,在案):panic 法医全链=评审茗篇 §十一.3+
+ming_hurd.md §一(2/2 手工流程崩,寄存器逐字同=确定性代码路径);
+pin 52f226e 三正位点现读=病灶逐字在(本次 patch 即其 diff)。
+绿臂(编译证):候内核交叉工具链勘实(i686-gnu gcc+cross mig,
+前置在册未勘实;173=Ubuntu 无 hurd 交叉包,Debian deb 抽取或
+in-guest 编两径候选)——**绿臂候证,补丁先立,证后转正**。
+最小化:净增 21 行,三修三址,file:line 全坐标对拍评审茗篇。
+
+许可:GPL-2.0-or-later(随目标树 gnumach;SPDX-License-Identifier: GPL-2.0-or-later)
+
+应用:patch -p1 < patches/gnumach/0001-rtl8139-netif_rx-short-frame.patch
+(基树=upstream.lock [upstream.gnumach] commit 52f226e3)
+
+---
+--- a/linux/src/drivers/net/rtl8139.c	2026-12-07 07:28:08.456772981 +0800
++++ b/linux/src/drivers/net/rtl8139.c	2026-12-07 07:28:08.476589299 +0800
+@@ -718,6 +718,12 @@
+ 							  (TX_BUF_SIZE * NUM_TX_DESC), GFP_KERNEL);
+ 	} while (tp->rx_ring == NULL  &&  --rx_buf_len_idx >= 0);
+ 
++	/* Zero the ring: stale ring contents must never be interpreted
++	   as received packets (garbage rx_size fed the netif_rx
++	   underflow panic of the 2026-12 forensics).  */
++	memset (tp->rx_ring, 0,
++		tp->rx_buf_len + 16 + (TX_BUF_SIZE * NUM_TX_DESC));
++
+ 	if (tp->rx_ring == NULL) {
+ 		if (debug > 0)
+ 			printk(KERN_ERR "%s: Couldn't allocate a %d byte receive ring.\n",
+@@ -1257,6 +1263,13 @@
+ 			struct sk_buff *skb;
+ 			int pkt_size = rx_size - 4;
+ 
++			/* Runt/corrupt frame: pkt_size < 14 would underflow
++			   the netif_rx copy (skb->len - ETH_HLEN, unsigned). */
++			if (pkt_size < 14) {
++				tp->stats.rx_dropped++;
++				break;
++			}
++
+ 			/* Allocate a common-sized skbuff if we are close. */
+ 			skb = dev_alloc_skb(1400 < pkt_size && pkt_size < PKT_BUF_SZ-2 ?
+ 								PKT_BUF_SZ : pkt_size + 2);
+--- a/linux/dev/glue/net.c	2026-12-07 07:28:08.460736245 +0800
++++ b/linux/dev/glue/net.c	2026-12-07 07:28:08.476589299 +0800
+@@ -295,6 +295,14 @@
+   ph = (struct packet_header *) (net_kmsg (kmsg)->packet);
+   memcpy (eh, skb->data, sizeof (struct ether_header));
+ 
++  /* Runt frame: skb->len < 14 would make the copy below underflow
++     (unsigned 4GB) and panic in memcpy.  Drop it.  */
++  if (skb->len < sizeof (struct ether_header))
++    {
++      dev_kfree_skb (skb, FREE_READ);
++      return;
++    }
++
+   /* packet is prefixed with a struct packet_header,
+      see include/device/net_status.h.  */
+   memcpy (ph + 1, skb->data + sizeof (struct ether_header),
