@@ -18,7 +18,12 @@ done
 
 # rumpdisk 本体 = Hurd 用户态件(glibc 环境):不 -nostdinc/-ffreestanding;
 # -D_GNU_SOURCE(pthread_setname_np 面);-D_RUMP_SATA 沿上游 Makefile 形
-CFLAGS="-D_GNU_SOURCE -D_RUMP_SATA -I/usr/include/rump -I/tmp/vbench"
+# -D_FILE_OFFSET_BITS=64(K-M 楔点8 判词,2026-12-06):Hurd 宿主缺省
+# off_t=4B,内核侧 NetBSD off_t=8B——DIOCGMEDIASIZE cmd len 位错位
+# (0x40046484 vs 真身 0x40086484)=ENOTTY;stat 结构布局/rump_sys_
+# pwrite 偏移 ABI 同旗同治(律 6 编旗一致性第三形:ABI 字宽编旗)。
+# 真身 rumpdisk 构建带此旗(真身活/我们死之别)。
+CFLAGS="-D_GNU_SOURCE -D_RUMP_SATA -D_FILE_OFFSET_BITS=64 -I/usr/include/rump -I/tmp/vbench"
 gcc $CFLAGS -c main.c -o main.disk.o || exit 2
 gcc $CFLAGS -c block-rump.c -o block-rump.disk.o || exit 2
 # pci_user-gnu.c = guest-exact recon 正源(VBP 印组;K-L 枚举段分段刀
