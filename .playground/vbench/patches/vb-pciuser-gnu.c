@@ -329,13 +329,20 @@ intrthread(void *arg)
 {
 	struct irq_multi *irq = arg;
 
-	MACH_PRINT("intrthread\n");
+	printf("VBD-IRQ-THREAD-ENTER\n");
+	fflush(stdout);
 
 	rumpuser_component_kthread();
+	printf("VBD-IRQ-KTHREAD-OK\n");
+	fflush(stdout);
 
 	sem_post(&irq->sema);
+	printf("VBD-IRQ-POSTED\n");
+	fflush(stdout);
 	irqhelp_server_loop(irq->irqhelp);
 
+	printf("VBD-IRQ-LOOP-EXIT\n");
+	fflush(stdout);
 	rumpuser_component_kthread_release();
 	return NULL;
 }
@@ -371,7 +378,8 @@ rumpcomp_pci_irq_establish(unsigned cookie, int (*handler)(void *), void *data)
 
 	cookie2 = rumpuser_component_unschedule();
 
-	MACH_PRINT("rumpcomp_pci_irq_establish\n");
+	printf("VBD-IRQ-EST cookie=%d\n", cookie);
+	fflush(stdout);
 
 	pthread_mutex_lock(&genericmtx);
 	LIST_FOREACH(irq, &irqs, entries) {
@@ -380,20 +388,28 @@ rumpcomp_pci_irq_establish(unsigned cookie, int (*handler)(void *), void *data)
 	}
 	pthread_mutex_unlock(&genericmtx);
 	if (!irq) {
+		printf("VBD-IRQ-NOMATCH cookie=%d\n", cookie);
+		fflush(stdout);
 		rumpuser_component_schedule(cookie2);
 		return NULL;
 	}
+	printf("VBD-IRQ-MATCH line=%d\n", irq->intrline);
+	fflush(stdout);
 
 	irq->w.raw_handler = handler;
 	irq->w.raw_data = data;
-	
+
 	/* We can do better by trying acpi, but with fallback */
 	irq->irqhelp = irqhelp_install_interrupt_handler(-1, irq->bus, irq->dev, irq->fun, wrapped_handler, &irq->w);
+	printf("VBD-IRQ-INSTALL1 %p\n", irq->irqhelp);
+	fflush(stdout);
 	if (irq->irqhelp) {
 		irq->intrline = irq->irqhelp->gsi;
 	} else {
 		MACH_PRINT("acpi_get_pci_irq failed, continue with intrline\n");
 		irq->irqhelp = irqhelp_install_interrupt_handler(irq->intrline, -1, -1, -1, wrapped_handler, &irq->w);
+		printf("VBD-IRQ-INSTALL2 %p\n", irq->irqhelp);
+		fflush(stdout);
 		if (!irq->irqhelp) {
 			MACH_PRINT("irqhelp failed to register handler\n");
 			free(irq);
@@ -405,16 +421,20 @@ rumpcomp_pci_irq_establish(unsigned cookie, int (*handler)(void *), void *data)
 	sem_init(&irq->sema, 0, 0);
 
 	if (pthread_create(&pt, NULL, intrthread, irq) != 0) {
-		MACH_PRINT("interrupt thread create failed\n");
+		printf("VBD-IRQ-TCREATE-FAIL\n");
+		fflush(stdout);
 		irqhelp_remove_interrupt_handler(irq->irqhelp);
 		free(irq);
 		rumpuser_component_schedule(cookie2);
 		return NULL;
 	}
+	printf("VBD-IRQ-TCREATE-OK\n");
+	fflush(stdout);
 
 	sem_wait(&irq->sema);
 
-	MACH_PRINT("returning from establish\n");
+	printf("VBD-IRQ-READY\n");
+	fflush(stdout);
 
 	rumpuser_component_schedule(cookie2);
 	return irq;
