@@ -538,9 +538,7 @@ rumpcomp_pci_dmamem_map(struct rumpcomp_pci_dmaseg *dss, size_t nseg,
 unsigned long long
 rumpcomp_pci_virt_to_mach(void *virt)
 {
-	/* 楔点9 续刀二(2026-12-06):算术直译正体——多槽扫描,段内
-	 * PA = PA_base + (VA - VA_base) 精确;越界 = 哨兵印+0
-	 * (K-L 哨兵形退役为报警路径,vm_page_info 三源缺墙不再挡路) */
+	/* 层1(楔点9 续刀二):账本扫描——dmalloc 段算术直译,精确零开销 */
 	{
 		int i;
 		for (i = 0; i < VB_DMA_SLOTS; i++) {
@@ -553,11 +551,36 @@ rumpcomp_pci_virt_to_mach(void *virt)
 		}
 	}
 
+	/* 层2(楔点9 续刀三,2026-12-06):vm_pages_phys RPC 正体
+	 * (recon guest-exact 形)——常规内核堆 VA 也合法前来
+	 * (0x103000=rump 早期 arena 实锚),dmalloc 段账罩不住,
+	 * 三源齐(defs:204+vm_user.c 内核面+libmachuser 桩在册),
+	 * K-L 三源缺墙当场拆墙 */
+	{
+		unsigned long long phys = 0, *pages = &phys;
+		mach_msg_type_number_t count = 1;
+		vm_address_t vaddr = (vm_address_t) virt;
+		kern_return_t kr = vm_pages_phys (master_host, mach_task_self(),
+			    vaddr & ~(PAGE_SIZE - 1), PAGE_SIZE, &pages, &count);
+		if (kr == KERN_SUCCESS) {
+			if (pages != &phys) {
+				if (count > 0)
+					phys = pages[0];
+				vm_deallocate (mach_task_self(),
+					       (vm_address_t) pages,
+					       count * sizeof(*pages));
+			}
+			if (phys != 0)
+				return phys + (vaddr & (PAGE_SIZE - 1));
+		} else {
+			printf("VBD-V2M-FAIL kr=%d virt=%p\n", (int) kr, virt);
+			fflush(stdout);
+		}
+	}
+
 	printf("VBP-SENTINEL-OOR virt=%p slot=%d\n", virt, dma_next_slot);
 	{
-		/* 账本全槽 dump(用户四钉一:OOR 判定点的直接证据——
-		 * 若环槽在场仍 OOR = 判定逻辑病非覆写;若不在场 =
-		 * 覆写实锚) */
+		/* 账本全槽 dump(用户四钉一:OOR 判定点的直接证据) */
 		int i;
 		for (i = 0; i < VB_DMA_SLOTS; i++)
 			printf("VBD-LEDGER slot=%d va=0x%lx size=%zu\n",
