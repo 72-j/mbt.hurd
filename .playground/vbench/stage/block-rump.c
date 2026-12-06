@@ -475,6 +475,15 @@ rumpdisk_device_open (mach_port_t reply_port, mach_msg_type_name_t reply_port_ty
       return rump_errno2host (errno);
     }
 
+  {
+    /* vbench 印(楔点 8):MEDIASIZE 成功路径 cmd 对账——LFS 下应为
+     * 0x40086484(len=8,内核 off_t 宽度;律 6 扩条三验收数) */
+    char vbbuf[72];
+    snprintf (vbbuf, sizeof vbbuf, "VBD-MSZ ok msz=%lld cmd=0x%x\n",
+	      (long long) media_size, (unsigned) DIOCGMEDIASIZE);
+    mach_print (vbbuf);
+  }
+
   err = machdev_create_device_port (sizeof (*bd), &bd);
   if (err != 0)
     {
