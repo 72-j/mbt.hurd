@@ -113,11 +113,16 @@ static void err_backtrace(int eval, const char *fmt, ...)
 }
 
 /* DMA 区底账(楔点9 续刀二,2026-12-06):dmalloc 落账,
- * virt_to_mach 扫描直译——**单槽账雷自排**:piixide DMA 表
- * 分配也走 dmalloc,第二次落账覆写单槽,virtio 环 VA 落区间外
- * OOR 喂 0 卡等(VBP-SENTINEL-OOR virt=0x103000 实锚;0x103000=
- * 1060864=首次分配尺寸,恰证被覆写的是错账不是错址)→多槽环形 */
+ * virt_to_mach 扫描直译——单槽账雷自排(piixide DMA 表分配
+ * 同走 dmalloc,第二次落账覆写单槽→OOR 喂 0 卡等)。
+ * 槽制编译门(用户四钉二):多槽=功能修复正形(缺省);
+ * VB_DMA_SINGLE_SLOT=单槽回退+满账诊断印(调试手段并存,
+ * 满账印=覆写实锚取证) */
+#ifdef VB_DMA_SINGLE_SLOT
+#define VB_DMA_SLOTS 1
+#else
 #define VB_DMA_SLOTS 8
+#endif
 static vm_address_t dma_va_tab[VB_DMA_SLOTS];
 static rpc_phys_addr_t dma_pa_tab[VB_DMA_SLOTS];
 static size_t dma_size_tab[VB_DMA_SLOTS];
@@ -469,23 +474,26 @@ rumpcomp_pci_dmalloc(size_t size, size_t align,
 
 	assert(*pap);
 
-	/* 落账(楔点9 续刀二):多槽环形,rump virtio 环内存全住
-	 * dmalloc 段,段内 pap + (va - vma) 精确直译 */
-	dma_va_tab[dma_next_slot] = vma;
-	dma_pa_tab[dma_next_slot] = phys;
-	dma_size_tab[dma_next_slot] = size;
-	dma_next_slot = (dma_next_slot + 1) % VB_DMA_SLOTS;
-
-	/* 配对印(证伪式判据设计):FAIL 见=败径,OK 见=活径,
-	 * 两者皆无=未达 dmalloc——三态显形 */
+	/* 落账(楔点9 续刀二):环形多槽,rump virtio 环内存全住
+	 * dmalloc 段,段内 pap + (va - vma) 精确直译。分配笔数少
+	 * (每靴 2-3 笔),逐笔全印 = 直证判据(用户四钉一:槽内容
+	 * 在场可见,覆写/不覆写读数自明) */
 	{
-		static int dm_ok_first = 1;
-		if (dm_ok_first) {
-			dm_ok_first = 0;
-			printf("VBD-DMA-OK pap=0x%llx size=%zu\n",
-			       (unsigned long long) phys, size);
-			fflush(stdout);
-		}
+		int slot = dma_next_slot;
+		if (dma_size_tab[slot] != 0)
+			printf("VBD-DMA-SLOT-FULL slot=%d old-va=0x%lx "
+			       "old-size=%zu\n",
+			       slot, (unsigned long) dma_va_tab[slot],
+			       dma_size_tab[slot]);
+		dma_va_tab[slot] = vma;
+		dma_pa_tab[slot] = phys;
+		dma_size_tab[slot] = size;
+		printf("VBD-DMA-OK pap=0x%llx size=%zu slot=%d "
+		       "va=0x%lx\n",
+		       (unsigned long long) phys, size, slot,
+		       (unsigned long) vma);
+		fflush(stdout);
+		dma_next_slot = (slot + 1) % VB_DMA_SLOTS;
 	}
 
 	return 0;
@@ -546,6 +554,16 @@ rumpcomp_pci_virt_to_mach(void *virt)
 	}
 
 	printf("VBP-SENTINEL-OOR virt=%p slot=%d\n", virt, dma_next_slot);
+	{
+		/* 账本全槽 dump(用户四钉一:OOR 判定点的直接证据——
+		 * 若环槽在场仍 OOR = 判定逻辑病非覆写;若不在场 =
+		 * 覆写实锚) */
+		int i;
+		for (i = 0; i < VB_DMA_SLOTS; i++)
+			printf("VBD-LEDGER slot=%d va=0x%lx size=%zu\n",
+			       i, (unsigned long) dma_va_tab[i],
+			       dma_size_tab[i]);
+	}
 	fflush(stdout);
 	return 0;
 }
