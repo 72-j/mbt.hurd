@@ -576,6 +576,50 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    强推归一(github 恒 master:main),三代哈希映射表落卷接活
    旧引用。
 
+## 坑账 · wedge11 夜役(2026-12-07 深夜;盘伤案+无骰构建路+七腿二分)
+
+1. **fsck 修净≠内容保全**——同一批「inode 无效数据」修复吞掉
+   ld.so.1/rumpdisk 主件/glue 头三件/librump_pic.a/librumpvfs_pic.a/
+   libcrt 族/crt0,修后 21 万文件保全(lost+found 空非 salvage 壳)
+   仍恒楔 13 掷;结构一致与内容保全是两个维度,伤域件只有 boot
+   全链或金源对拍能验。
+2. **伤前快照金源考古法**——debugfs dump 自伤前 raw(p1 区导出=
+   qemu-img dd skip=分区起扇;**qemu-img dd 无 seek**);金源对拍=
+   盘上抽件 md5 vs 伤前 dump,异者即伤。
+3. **qemu-img dd 毁盘三连坑**——①`of=` 对已有镜像=新建覆盖语义
+   (truncate(0)+重建头,虚拟尺寸按写入定=1MiB,原数据物理灭);
+   ②漏 seek=数据写 0 扇区盖 MBR;③nbd 容量预检拒写(dd 静默
+   0 字节,勘 blockdev --getsize 对拍 qcow2 info)。区段修补
+   正形=nbd 连块设备+宿主 dd(seek 原生)。
+4. **新装配线**——盘毁不可救=create 新 qcow2(分区表总扇×512)
+   +dd 写 MBR 段(同源克隆头 1MiB)+dd 写 p1 金源(seek=2048),
+   三步全用户态零手术;验盘三点(rumpdisk/ld.so.1/exec)md5 对拍。
+5. **snapshot 洁盘形**——掷骰机加 `-snapshot`,写全进弃置
+   overlay,盘本体零掷骰伤害;随修单盘形+setsid(挡 SIGTSTP)+
+   od 魔数文本判定(修 mark echo 丢字节窗)。
+6. **活机 gcc -v 真源勘定法**——跨链死案链形不猜,活机一发抄
+   真源:Hurd 真形=`crt0.o crti.o crtbeginT.o --start-group
+   -lgcc -lgcc_eh -lc --end-group crtend.o crtn.o`,**crt0.o=
+   Hurd Mach 专属 start(1540B 自足),非 glibc Scrt1/gcrt1 族**
+   ——想当然套 Linux 形三连错实录(Scrt1 咬 _DYNAMIC/gcrt1
+   profile 钩/defsym 假符皆非正形)。
+7. **混装二分法**——编译器×链器×crt 三变量矩阵逐腿隔离(七腿
+   树);金源对象=伤前快照 guest 编 16 件(B raw /tmp/vbench,
+   链成功时刻形态);符号差集 diff 须 LC_ALL=C 归一(编译器命名
+   差 .isra/.cold 污染);Debian 包 binutils-i686-gnu=guest 同族
+   交叉 ld 宿主直用。
+8. **七腿矩阵读数**——腿 A/A2(28092bc5 guest 全链)=LOGIN-OK×2
+   (伤域残留=13 掷恒楔唯一死因实锤+新装配盘可重复活证);腿
+   B/B2/C/D/E/F/G 全楔=源(缓存盾前后)/编译器/链器/crt 逐变量
+   排除。**楔点11 大翻案候选**:唯一活件 28092bc5=4896c6a 代源
+   (层2 正体);全楔件=3703484 后源(V2M 逐调印+HANDLER 探针);
+   8d40eff5 部署后 8/8 楔从未活过——「活率时变」翻案为换件差
+   +盘伤叠加,「RPC map 锁窗竞态」机制假设动摇;死位矛盾
+   (四印=运行时印 vs rumpdisk 起印前死)候腿 H(同源双链对拍)
+   调和。役全录=.workspace/wedge11_night_report.md;判词茗篇
+   =.mingspace/ming_hurd.md §四(h)-(m)+hurd_switch64_review_
+   ming.md;代码件=tmp/scripts/night/。
+
 ## 链路图(三段全通,2026-12-04 终形)
 
 ```
