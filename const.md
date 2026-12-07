@@ -166,8 +166,12 @@
   红绿臂双证 + 判词头 + 最小化;上游升钉 = 补丁堆重放。**立新不搬
   旧**:vbench 旧补丁六件留原地不搬(其消费面在 vbench build 链内
   自洽),收编候 vbench 役程役毕自决。
-- **gitlink push 候令**(origin = thy7/mbt.hurd);发版语义 = git
-  commit 判词链(registry 未上,无 publish 面)。
+- **双仓推送候令**(2026-12-07 双仓落地,替 gitlink 单仓旧形):origin
+  = gitlink `thy7/mbt.hurd` 镜像 + github `72-j/mbt.hurd` 默认仓
+  (ssh.github.com:443);**master 单轨**(github 默认分支已切 master,
+  main 已删),两岸同点;推送 = 双推一句 `git push origin master &&
+  git push github master`,唯候令;发版语义 = git commit 判词链
+  (registry 未上,无 publish 面)。
 - **每役自动 commit**(2026-12-06 用户令,商量制本仓修正):每役毕
   **自动 commit**(pathspec 文件级,不候令);**坑账自动回灌**(AGENTS
   坑账节 + todo 活卷,即刀即账);**方法论两到三役沉淀一回**茗篇
