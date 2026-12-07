@@ -128,6 +128,12 @@ static rpc_phys_addr_t dma_pa_tab[VB_DMA_SLOTS];
 static size_t dma_size_tab[VB_DMA_SLOTS];
 static int dma_next_slot;
 
+/* build#13 (楔点11 竞态盾):页翻译缓存——L2 RPC 每页一次 */
+#define V2M_CACHE_SLOTS 64
+static vm_address_t c_va[V2M_CACHE_SLOTS];
+static unsigned long long c_pa[V2M_CACHE_SLOTS];
+static int c_next;
+
 int
 rumpcomp_pci_iospace_init(void)
 {
@@ -269,6 +275,8 @@ rumpcomp_pci_confwrite(unsigned bus, unsigned dev, unsigned fun,
 {
 	int i;
 
+	printf("VBD-CFG-W %x:%x.%x reg=%x val=%x\n", bus, dev, fun, reg, v);
+	fflush(stdout);
 	pci_userspace_init();
 
 	for (i = 0; i < numdevs; i++) {
@@ -354,6 +362,10 @@ rumpcomp_pci_irq_map(unsigned bus, unsigned dev, unsigned fun,
 	int intrline, unsigned cookie)
 {
 	struct irq_multi *irq;
+	/* build#12 (楔点11 诊断):map 入口印 */
+	printf("VBD-IRQ-MAP-CALL b=%d d=%d f=%d line=%d cookie=%d\n",
+	       bus, dev, fun, intrline, cookie);
+	fflush(stdout);
 	irq = malloc(sizeof(*irq));
 	if (irq == NULL)
 		return ENOENT;
@@ -473,6 +485,9 @@ rumpcomp_pci_dmalloc(size_t size, size_t align,
 		 * KERN_INVALID_ARGUMENT(4)/KERN_FAILURE(5)...;
 		 * master_host=0 = 端口时序面直判 */
 		kern_return_t kr;
+		/* build#12 (楔点11 诊断):dRPC CALL 前印 */
+		printf("DMALLOC-CALL size=%zu mh=0x%x\n", size, (unsigned) master_host);
+		fflush(stdout);
 		kr = vm_allocate_contiguous (master_host, mach_task_self(),
 			    &vma, &phys, size, 0, 0x100000000, PAGE_SIZE);
 		if (kr) {
@@ -562,6 +577,7 @@ rumpcomp_pci_virt_to_mach(void *virt)
 {
 	unsigned long long v2m_ret;
 	int v2m_layer = 0;
+	uintptr_t page = (uintptr_t) virt & ~(PAGE_SIZE - 1);
 
 	/* 层1(楔点9 续刀二):账本扫描——dmalloc 段算术直译,精确零开销 */
 	{
@@ -578,6 +594,20 @@ rumpcomp_pci_virt_to_mach(void *virt)
 		}
 	}
 
+	/* 层1.5(build#13,楔点11 竞态盾):页翻译缓存——每页一次 L2 RPC,
+	 * 重复翻译全走缓存(vq 环 VA 被反复翻译=RPC 暴露面 10×;
+	 * rumpdisk 全 wired 无换页,页帧稳定=缓存语义安全) */
+	{
+		int i;
+		for (i = 0; i < V2M_CACHE_SLOTS; i++) {
+			if (c_va[i] == (vm_address_t) page && c_pa[i] != 0) {
+				v2m_ret = c_pa[i] + ((uintptr_t) virt & (PAGE_SIZE - 1));
+				v2m_layer = 4;
+				goto out;
+			}
+		}
+	}
+
 	/* 层2(楔点9 续刀三,2026-12-06):vm_pages_phys RPC 正体
 	 * (recon guest-exact 形)——常规内核堆 VA 也合法前来
 	 * (0x103000=rump 早期 arena 实锚),dmalloc 段账罩不住,
@@ -587,6 +617,10 @@ rumpcomp_pci_virt_to_mach(void *virt)
 		unsigned long long phys = 0, *pages = &phys;
 		mach_msg_type_number_t count = 1;
 		vm_address_t vaddr = (vm_address_t) virt;
+		/* build#12 (楔点11 诊断):RPC CALL 前印(茗篇 §四44a:
+		 * 归返后印只证归返,CALL 前印定名阻塞调用+其参数) */
+		printf("V2M-L2-CALL vaddr=%p\n", vaddr);
+		fflush(stdout);
 		kern_return_t kr = vm_pages_phys (master_host, mach_task_self(),
 			    vaddr & ~(PAGE_SIZE - 1), PAGE_SIZE, &pages, &count);
 		if (kr == KERN_SUCCESS) {
@@ -598,6 +632,10 @@ rumpcomp_pci_virt_to_mach(void *virt)
 					       count * sizeof(*pages));
 			}
 			if (phys != 0) {
+				/* build#13:翻译成功落缓存(页粒度) */
+				c_va[c_next] = (vm_address_t) page;
+				c_pa[c_next] = phys & ~(unsigned long long)(PAGE_SIZE - 1);
+				c_next = (c_next + 1) % V2M_CACHE_SLOTS;
 				v2m_ret = phys + (vaddr & (PAGE_SIZE - 1));
 				v2m_layer = 2;
 				goto out;
