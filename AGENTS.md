@@ -619,6 +619,26 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    调和。役全录=.workspace/wedge11_night_report.md;判词茗篇
    =.mingspace/ming_hurd.md §四(h)-(m)+hurd_switch64_review_
    ming.md;代码件=tmp/scripts/night/。
+9. **6000 精勘蓝图四钉(2026-12-08 用户拍)**——铁证:串口总账
+   三行 `panic kern/bootstrap.c:811: Cannot load user executable
+   module (error code 6000): rumpdisk`=host 链产物被 bootstrap
+   ELF 载入判 6000(EX_NOT_EXECUTABLE)拒载;死点函数=machine_idle
+   (model_dep.c)assert cpu==cpu_number 失败 hlt=**次生不追**
+   (主死因=6000 拒载)。**修刀重定位**:印加 bootstrap.c
+   user_bootstrap 的 exec_load 调用前(非 elf-load.c——判定链
+   干净,查「喂进来的 52 字节到底是什么」);**bs6000 双印已落
+   .playground/gnumach/kern/bootstrap.c(diagnostic only, not
+   a fix——非修复,真修候定谳后单独 commit)**:三对照形=mod_start
+   物理值+phystokv(mod_start) 虚拟值+虚拟地址直读首 4 字节——
+   区分「物理值本身就错」vs「物理值对但转换错」;handle 指针
+   与尺寸面同印。**首刀序**:LOG 配对勘先(纯分析零靴役,10 分钟
+   级,可能直接定谳)——3 panic/六腿配对+6000 靴 vs 静默靴
+   mod_start/mod_end 对比=「加载不稳定」指纹(GRUB 内存区被
+   Mach 早期 init 覆盖或 phystokv 路径差);LOG 不够再编 bs6000
+   印(周期省省法)。Gentoo gnumach 包通道候勘:173 归首查
+   mig/i686-gnu-mig//usr/src/gnumach* 三件——/usr/src 在=
+   configure+make 通;不在=distfiles/上游 git 拉源。173 掉线
+   中(现场全挂,B/ed 活)。
 
 ## 链路图(三段全通,2026-12-04 终形)
 
