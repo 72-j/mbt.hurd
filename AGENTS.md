@@ -540,6 +540,42 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    (dmalloc 出生即断历役全带),候修形复靴判;fstab 切=已完销
    (克隆 fstab=wd1s1 在册)。
 
+## 坑账 · 复体轮换收官役(2026-12-07;devref 根树拆解翻案,盘面手术锁律)
+
+全案 = 手册楔点 10 + 茗篇 §四43(a-g)+迁址/洗史笔;本节只录
+可复用刀:
+
+1. **盘面手术锁律**——qcow2 被活 qemu 持有时,宿主侧 nbd 写
+   手术 = 双写分裂:盘面树拆(e2fsck 把整树拆进 lost+found)+
+   活机页缓存与盘面错位(读啥都是废墟 =「exec 全灭」类表征,
+   8h idle 退化旧案随此翻案 = 读拆解盘面非时长退化);锁报错
+   = 硬卫,强越 = 事故源;手术前 pkill 验尸 + 手术后备份残躯。
+2. **e2fsck「修净」≠内容保全**——五遍全过的 fs 可以是
+   lost+found 767 兜 salvage 空壳;fs 结构洁检与内容完整性
+   两个面,读数后必看顶层目录形再判。
+3. **靴级间歇方差第三形:GRUB 前卡形**——串口零字节 +
+   monitor `info registers` 双读判层:EIP 推进而域位 = GRUB
+   stage2 低内存域(CS=0008 CPL=0,EIP<0x100000)= 内核未启;
+   A/B 楔 = 内核段形(串口有流),三形分层判读;GRUB 无串口
+   历史(VGA-only)= 常态基线勿当异常。
+4. **dd 反向复体正形**——clone(拆解前 dd 件)→受伤盘:分区
+   同宽逐字节双证 + conv=notrunc(目标非空禁 sparse)+ 复体后
+   e2fsck -n 签名对拍(文件计数逐位合);残躯 cp 备份先行
+   (lost+found 亦资产)。
+5. **盘代考古**——shadow mtime = 官镜像代指纹;克隆件代 = 母盘
+   dd 时点代(vb-s2 = 圣盘克隆件非工作盘克隆件,世界线勘正),
+   口令按盘代取,登门一发定谳不做默认假设;双盘收敛 = guest
+   内 hash 同步(MAKEDEV+mount+sed,禁触根盘防双写者)+
+   md5 对拍同值。
+6. **判据锚贴真源词形**——分支判据 grep 自家模型词形(wd0s1)
+   而真源输出是 Hurd 分租形(device:wd0)→UNKNOWN 误杀一掷;
+   判据串照真源输出原形抄,先取一发真输出再写锚。
+7. **迁址与洗史**——项目正位 = bitbang6/moonbit-hurd(bitbang6
+   = 大孵化仓容器,git 根 = 项目根,容器级搬迁零 git delta);
+   升根笔作噪音除名 = filter-repo path-rename 全史洗形,双仓
+   强推归一(github 恒 master:main),三代哈希映射表落卷接活
+   旧引用。
+
 ## 链路图(三段全通,2026-12-04 终形)
 
 ```
