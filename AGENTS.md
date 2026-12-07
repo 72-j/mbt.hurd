@@ -104,7 +104,7 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
 | 脚本十件 | `.workspace/scripts/`:交叉链四件(fetch_hurd_sysroot / moonc_link_i686 / build_runtime_i686 / moonbit_hurd_deploy 全链一键)+ **hurd_vm_up.sh**(圣盘拷贝 → 起 VM → 判活取证 → 探横幅,终判 `HURDVM:PASS/FAIL`;两条路——缺省 vga:console 一口气 burst(登录/修网/ping 填 ARP 表/sshd)+ inbound_probe.py 入向判决;`HURD_CONSOLE=serial`:GRUB 第 2 项 + 串口反应式探针登录取证,`HURD_NET=1` 才配网(现内核必红在 ping = 补丁回归门);FAIL 换新拷重掷 `HURD_RETRY` 缺省 2 次;双重护栏——只收自起 VM + 盘在用即拒(见环境面 10))+ 取证三件(pcap_summary.py 抓包读法 / ppm2png.py 截图转换 / guest_run.py ssh/scp 探针,`--get` 下载,`HURD_GUEST_PORT` 换口)+ 诊断二件(qemon.py 监控套接字查询 / serial_probe.py 串口反应式探针:等模式·发文本·判锚·认死纹)+ **hurd_doctor.mbtx**(环境七件活证+三软项,moonxr 三项态范式,两岸同跑同判)。两岸同跑:37 上 `bash ~/kvm/scripts/hurd_vm_up.sh`;**dev 上必带对照径旋钮**(见 10) |
 | 参考源码树 | `.playground/{gnumach,hurd,netbsd-rump}`(只读参照,不入库——本仓 .gitignore `.playground/`;下载物不编不跑,量具走参数 + `python3 -I`):gnumach `52f226e` 50.3 万行 / hurd `49de97f` 35.0 万行 / NetBSD trunk `9bb4f1d9` 的 `sys/rump` 3.9 万行(**胶水层**——驱动本体在树外 `sys/dev/{pci,ic,usb,scsipi}`,未取);来源/复取/分层读数 = `.playground/README.md` |
 | 探针场 | 易失现场 `/tmp/hurd_probe/`(dev)/ `/tmp/`(37);**有价值的探针代码与实验证据已打捞入库 = `tmp/`**(掷数实验三件、护栏干跑件、devref wrapper、两次 panic 串口现场、10 掷 pcap、停摆态两例——清单见 `tmp/README.md`) |
-| **第二岸 37(THY-ZEN)** | ssh 别名 `37`(thy@REDACTED-LAN-IP);`~/kvm/` 同构布局(圣盘/工作盘/scripts/nightly/sysroot/qemu-10.2.4 树+qemu102 wrapper);内存 3.8G(free -m 实读)→ VM **-m 1536M**;LAN scp ~13MB/s(圣盘 45s,sysroot 56M) |
+| **第二岸 37(THY-ZEN,退役)** | ssh 别名 `37`(IP 已脱敏,LAN 面不入仓);`~/kvm/` 同构布局(圣盘/工作盘/scripts/nightly/sysroot/qemu-10.2.4 树+qemu102 wrapper);内存 3.8G(free -m 实读)→ VM **-m 1536M**;LAN scp ~13MB/s(圣盘 45s,sysroot 56M) |
 
 ## 坑账 · Hurd 环境面(判词;全展开 = .mingspace/ming_hurd.md §一)
 
@@ -145,9 +145,8 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    kill 进程重开。
 4. **键探门卫掷骰法**:boot 后 console 可能死(光标闪≠活);验活 =
    screendump 拍 a → sendkey x → 拍 b → 比对,变了才活。console
-   口令**按盘代取钥**:圣盘原件 = **`REDACTED-GUEST-PW-A`**(官方原文;旧账
-   转述 `REDACTED-GUEST-PW-A-TYPO` 是掉 u 的误抄,2026-12-05 勘误),guest 内跑过
-   `passwd` 的覆盖件才用 `REDACTED-GUEST-PW-B`(ssh 侧同此)。登录形 =
+   口令**按盘代取钥,见本地卷**(开源脱敏 2026-12-07:明文口令出仓+
+   全史换血+轮换;现役值住 .mingspace 本地卷,不进仓)。登录形 =
    提示符 `login>` 下打 `login root`(不是裸 `root`)。打字等
    `login>`/`Password:` 真现身,提前打字全进缓冲(37 岸复犯:打字
    竞窗提示出场=字落空,补打即过)。
