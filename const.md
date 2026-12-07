@@ -136,9 +136,12 @@
 4. **todo 回灌**(`todo.md` 卡勾/新卡;全程按 §4 即刀即账,收尾只清点)。
 5. commit 走商量制(候用户令;pathspec 文件级精确)。
 
-## 6. 两岸规格(dev / THY-ZEN 37)
+## 6. 两岸规格(dev / THY-ZEN 33)
 
-- **37 岸**:ssh 别名 `37`(thy@REDACTED-LAN-IP);**免密 sudo 在册**
+- **33 岸(THY-ZEN)**:ssh 别名 `33`(thy@REDACTED-LAN-IP);**静态座**
+  ——路由器 MAC↔IP 绑定,2026-12-08 定座;机史 37→173→184 全 DHCP
+  漂移(野 dhclient 与 NetworkManager 双客户端打架案,已清,判词:机上
+  手动 dhclient 用毕即杀,勿 daemon 化留堂);**免密 sudo 在册**
   (`sudo -n true` 静默过=可用);thy 在 kvm 组;`~/kvm/qemu102`
   wrapper;VM `-m 1536M`(3.8G RAM 实读);LAN scp ~13MB/s。
 - **两岸同构**:`~/kvm/` 布局同形(scripts/盘/sysroot),脚本两岸
