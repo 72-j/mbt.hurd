@@ -77,8 +77,9 @@ MoonBit 重写用户态服务器、实现 Hurd RPC 协议的现代类 Unix 操�
 
 - **四层名**:产品名 **Fengling Domain**(2026-12-06 演进定名,
   FenglingOS 为曾用名);项目代号 **FlyDomain**(仅是代号,内核是
-  GNU Mach);项目名 `thy1016/moonbit-hurd`;远程仓
-  `thy7/mbt.hurd`。并存不互替。
+  GNU Mach);项目名 `thy1016/moonbit-hurd`;远程仓默认
+  `72-j/mbt.hurd`(GitHub),镜像 `thy7/mbt.hurd`(gitlink),
+  双仓同步发布。并存不互替。
 - **定义句**:以 GNU Mach 为微内核、用 MoonBit 重写用户态服务器、实现
   Hurd RPC 协议的现代类 Unix 操作系统。简写:**Mach 内核 + Hurd 协议 +
   MoonBit 服务器**。定位句(英):A Unix-like Microkernel OS with
