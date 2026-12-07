@@ -10,7 +10,7 @@ MoonBit 重写用户态服务器、实现 Hurd RPC 协议的现代类 Unix 操�
 (依赖注入)让服务按声明接线、松耦合通信——落点在组合根
 (按 cluster.toml 起服务,三线之三,在途)。
 
-项目代号 **FlyLinux**:Fly 既取轻盈,又谐「风陵」之风——寓系统如风般
+项目代号 **FlyDomain**:Fly 既取轻盈,又谐「风陵」之风——寓系统如风般
 自由,如黄河大拐弯般灵动。
 
 名字取**风陵渡**:黄河在此急折向东,人称命运转折之渡。三重意象各有
@@ -29,7 +29,7 @@ MoonBit 重写用户态服务器、实现 Hurd RPC 协议的现代类 Unix 操�
 
 - **内核**:GNU Mach(GPLv2+),不改写,修补只走最小补丁。
 - **协议**:GNU Hurd 的 RPC 接口,定义在 MIG `.defs` 文件,是唯一真源。
-- **服务器**:用 MoonBit 逐簇重写;源自 Linux 的代码(GPLv2-only)不编入
+- **服务器**:用 MoonBit 逐簇重写;源自 FlyDomain 的代码(GPLv2-only)不编入
   MoonBit 程序。
 - **驱动**:NetBSD rump 层(BSD),经 rumpdisk / rumpnet 装配。
 - **语言**:MoonBit(Apache-2.0)。
@@ -72,8 +72,8 @@ MoonBit 重写用户态服务器、实现 Hurd RPC 协议的现代类 Unix 操�
 ## 官方用语
 
 - **四层名**:产品名 **Fengling Domain**(2026-12-06 演进定名,
-  FenglingOS 为曾用名);项目代号 **FlyLinux**(仅是代号,内核是
-  GNU Mach,不是 Linux);项目名 `thy1016/moonbit-hurd`;远程仓
+  FenglingOS 为曾用名);项目代号 **FlyDomain**(仅是代号,内核是
+  GNU Mach);项目名 `thy1016/moonbit-hurd`;远程仓
   `thy7/mbt.hurd`。并存不互替。
 - **定义句**:以 GNU Mach 为微内核、用 MoonBit 重写用户态服务器、实现
   Hurd RPC 协议的现代类 Unix 操作系统。简写:**Mach 内核 + Hurd 协议 +
@@ -97,4 +97,21 @@ a *port*, and every translator lives in its own protection *domain*.
 | contracts/ server-kit/ clusters/ tools/ | 契约 ← 基础库 ← 簇,三层(簇间只经命名空间与 .defs 契约相认) | 待建 |
 | .playground/vbench/ | virtio 运力实验 | 现役,随仓 |
 | .workspace/ | VM 运维工具 | 现役,不入仓 |
+| patches/ | 内核/服务器补丁队列(quilt 形制,红绿臂双证入库门,首件在册) | 现役 |
 | tmp/ | 实验证据留存 | 本地,不入仓 |
+
+## 许可
+
+- **仓面(自研)**:MoonBit 簇、脚本、文档 = **Apache-2.0**(LICENSE 全文,
+  `moon.mod` 同声明)。
+- **recon 派生件**(`.playground/vbench/` 的 `main.c`/`block-rump.c`/
+  `pci_user-gnu.c`)= **GPL-2.0+**:上游 Hurd/rumpdisk 版权头与许可
+  全文随文件在舱,归属不删;BSD 族(`ld_at_virtio.c` 等)头自带。
+- **`patches/` 队列随目标树许可**:`gnumach/*` = GPL-2.0+,逐件判词头
+  自含许可行;队列工文(README/series)= Apache-2.0。
+
+## 商标声明
+
+Linux® 是 Linus Torvalds 的注册商标。GNU、Mach、Hurd 及所涉上游
+项目各归其权利人。本项目内核为 GNU Mach,**非 Linux 发行版**,与
+上述各方无隶属或背书关系。
