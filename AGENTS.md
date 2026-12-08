@@ -635,10 +635,18 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    级,可能直接定谳)——3 panic/六腿配对+6000 靴 vs 静默靴
    mod_start/mod_end 对比=「加载不稳定」指纹(GRUB 内存区被
    Mach 早期 init 覆盖或 phystokv 路径差);LOG 不够再编 bs6000
-   印(周期省省法)。Gentoo gnumach 包通道候勘:173 归首查
-   mig/i686-gnu-mig//usr/src/gnumach* 三件——/usr/src 在=
-   configure+make 通;不在=distfiles/上游 git 拉源。173 掉线
-   中(现场全挂,B/ed 活)。
+   印(周期省省法)。**gnumach 编译通道已勘定(2026-12-08)**:
+   A 机(THY-ZEN,史称 173,静态定座 .33)=Ubuntu 面——mig/
+   i686-gnu-mig//usr/src/gnumach* 三件**不在**(仅 linux-headers
+   +产物件 gnumach.gz/elf),「Gentoo 通道」预期落空;**实通道=
+   B 盘 guest 原生**(/usr/bin/i686-gnu-mig wrapper+
+   /usr/libexec/i686-gnu-migcom+gcc/gmake/autoconf-2.73/
+   automake-1.18 全套,guest 内 autoreconf+configure
+   MIG=i686-gnu-mig+make,w14 链在跑)。**首刀已出**(LOG 配对
+   勘毕,10.6MB/64 靴):6000=#8-#23 连续 16 靴一纪元(host 链件
+   部署期确定性拒载,非 3 散点);死亡全形=模块表完好+pci-arbiter
+   /acpi 双过判定+唯独 rumpdisk 内存首 4 字节非魔数——悬案收窄
+   「mod_start 所指内存内容错=文件↔内存分叉」。
 
 ## 链路图(三段全通,2026-12-04 终形)
 

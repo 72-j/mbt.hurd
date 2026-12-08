@@ -139,8 +139,10 @@
 ## 6. 两岸规格(dev / THY-ZEN 33)
 
 - **33 岸(THY-ZEN)**:ssh 别名 `33`(thy@REDACTED-LAN-IP);**静态座**
-  ——路由器 MAC↔IP 绑定,2026-12-08 定座;机史 37→173→184 全 DHCP
-  漂移(野 dhclient 与 NetworkManager 双客户端打架案,已清,判词:机上
+  ——路由器 MAC↔IP 绑定,2026-12-08 定座;机史 37→173→184→**33 定座**
+  全 DHCP 漂移时代(史称 173=本机,统一口径:A 机=xen=.33;
+  B=43;ed=23 本地端口转发)(野 dhclient 与 NetworkManager 双客户端
+  打架案,已清,判词:机上
   手动 dhclient 用毕即杀,勿 daemon 化留堂);**免密 sudo 在册**
   (`sudo -n true` 静默过=可用);thy 在 kvm 组;`~/kvm/qemu102`
   wrapper;VM `-m 1536M`(3.8G RAM 实读);LAN scp ~13MB/s。
@@ -148,6 +150,22 @@
   同跑同判;dev 必带对照径旋钮(HURD_GUEST_PORT 等)。
 - **探针场**:易失现场 `/tmp/hurd_probe/`(dev)/ `/tmp/`(37)——
   价值件打捞 `tmp/` 后即可清。
+- **舰队机册律(2026-12-08 立项役立)**:机册全卷住本地 ops 卷
+  (`~/ops/fleet_register.md`,LAN 面与定座面永不进公开仓);主键
+  =machine-id 前 8 位(**MAC 不可作身份**:dev/ed 两 WSL 合成 MAC
+  撞号实证);四机角色定谳=dev 元仓/A 役机(裸机 KVM 宿主)/
+  B 判词靴战场/ed 金源库;盘谱系维=ed GOLD.md 世代账(圣盘律条
+  对应)。定座:A✓B✓(均 2026-12-08,路由器静态绑定)/ed 候(经
+  本地转发可达,优先级低)。
+- **圣盘金源律(2026-12-08 用户令立)**:标准镜像正座 **ed 侧
+  `~/kvm/gold/devref-gold.qcow2`**(异构硬件隔离+大固态)+金源卷
+  `~/kvm/gold/GOLD.md`(世代账/派生律/验证协议)。**圣盘永不直靴**
+  (qemu 持盘锁律);工作件=overlay 派生(`qemu-img create -b`)或
+  raw 手术件,用毕可弃;新金源候选过三关(md5 三闸+debugfs
+  in-image 勘验+靴验 login 控制腿)另立世代。G1=e469f216
+  (28092bc5+stock 内核,login-verified 血统;B/ed 双证同物);
+  A 工作代 d5cdb9ee(5a6317f7 在盘)非金源料。金源卷含 LAN 面
+  与盘位者不进公开仓(消毒律同款)。
 
 ## 7. 下载物与参考树
 
