@@ -204,4 +204,13 @@
   回灌):每役收尾除自动 commit 外,附一行**推送候令清单**——列
   commit 号 + 为什么该推(役次/判词一句话);推不推仍用户拍,商量制
   在推送面不破。
+- **合规门纪律**(2026-12-08 用户令,驳回案沉淀):**每次动许可面
+  文件后跑一遍合规门,COMPLIANCE:FAIL 即阻断**(不 commit 不推送,
+  修绿再走)。门 = `moon run moonbit-hurd/.workspace/scripts/
+  compliance_audit.mbtx`(bitbang6 根);审查面十项 = 许可全文在树
+  (Apache + COPYING.GPL-2.0)/声明=盘面(README 点名族表)/§2a
+  改件通报/派生件来源注/BSD 自含/零建造 blob/内部卷零跟踪/凭据
+  形状扫;WARN 两档(evidence-blobs 取证 blob + abspath 消毒建议)
+  不阻断,处置候拍。门本住 .workspace(量具卷,不入仓);改门判据
+  = 改数据面清单(改件/派生件登记),不改判级。重报前必绿。
 
