@@ -109,11 +109,16 @@ a *port*, and every translator lives in its own protection *domain*.
 
 - **仓面(自研)**:MoonBit 簇、脚本、文档 = **Apache-2.0**(LICENSE 全文,
   `moon.mod` 同声明)。
-- **recon 派生件**(`.playground/vbench/` 的 `main.c`/`block-rump.c`/
-  `pci_user-gnu.c`)= **GPL-2.0+**:上游 Hurd/rumpdisk 版权头与许可
-  全文随文件在舱,归属不删;BSD 族(`ld_at_virtio.c` 等)头自带。
-- **`patches/` 队列随目标树许可**:`gnumach/*` = GPL-2.0+,逐件判词头
-  自含许可行;队列工文(README/series)= Apache-2.0。
+- **recon 派生件**(`.playground/vbench/stage/` 的 `main.c`/
+  `block-rump.c`/`block-rump.h`/`libmachdev/machdev.h`/
+  `libshouldbeinlibc/wire.h` 五件)= **GPL-2.0+**:上游 Hurd/rumpdisk
+  版权头原样保留,归属不删;**GPL-2.0 全文见仓根 `COPYING.GPL-2.0`**
+  (GPLv2 §1 随附副本)。BSD 族(`ld_at_virtio.c`/
+  `vb-pciuser-gnu.c`/`subr_autoconf_pin_vbs.c`/`ioccom-rump.h` 四件)
+  头注自带条件全文。
+- **`patches/` 队列随目标树许可**:`gnumach/*` = GPL-2.0+(全文同
+  仓根 `COPYING.GPL-2.0`),逐件判词头自含许可行;队列工文
+  (README/series)= Apache-2.0。
 
 ## 商标声明
 

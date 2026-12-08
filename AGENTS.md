@@ -18,7 +18,12 @@ FFI 绑法评审 =
 此树已死)/ Linux 双森林 48.5 万行(gnumach/linux + pfinet/linux-src,
 后者用户态)/ rump 树杂 GPL 驱动 9 件逐驱动验 / Apache-2.0(MoonBit)
 × GPL 红线 = 分发时升选 GPLv3+,Linux 血统件永不入 MoonBit 二进制,
-2026-12-05);**产品定名评审** =
+2026-12-05);**开源驳回案(2026-12-08,黑客松初审)**:GPLv2 §1 随附
+副本缺位被驳——混许可树**每族许可全文必须在树(声明 ≠ 副本)**,
+`COPYING.GPL-2.0` 落仓根;README「许可全文随文件在舱」系未实勘的
+虚言,已改真话;派生件名单漂移同案修正(五 GPL 件 + 四 BSD 件实况,
+`pci_user-gnu.c` 旧名除名);审计盲区教训 = §1 副本义务要进核查项,
+许可承诺出口前逐句对盘面;**产品定名评审** =
 `.mingspace/fenglingos_naming_ming.md`(FenglingOS:名可立/意有主/典宜降/
 定义须改——Hurd 非微内核,正形 = Mach 内核 + Hurd 协议 + MoonBit 服务器;
 现代性 = 架构真/基线旧/后端真/无缝假(末层 = LLVM IR 非 C 子集);§六 =
