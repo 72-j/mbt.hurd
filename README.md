@@ -105,6 +105,11 @@ a *port*, and every translator lives in its own protection *domain*.
 | patches/ | 内核/服务器补丁队列(quilt 形制,红绿臂双证入库门,首件在册) | 现役 |
 | tmp/ | 实验证据留存 | 本地,不入仓 |
 
+**治理件地图**:纪律宪法 = `const.md`;工程契约与坑账 = `AGENTS.md`;
+接口契约 = `spec.md`;上游钉面 = `upstream.lock`;许可 = `LICENSE`/
+`COPYING.GPL-2.0`/README 许可节;补丁队列形制 = `patches/README`。
+各安其位,不设治理总卷;贡献指引候复现文档落仓随行(CONTRIBUTING)。
+
 ## 许可
 
 - **仓面(自研)**:MoonBit 簇、脚本、文档 = **Apache-2.0**(LICENSE 全文,
