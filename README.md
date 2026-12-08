@@ -112,10 +112,12 @@ a *port*, and every translator lives in its own protection *domain*.
 - **recon 派生件**(`.playground/vbench/stage/` 的 `main.c`/
   `block-rump.c`/`block-rump.h`/`libmachdev/machdev.h`/
   `libshouldbeinlibc/wire.h` 五件)= **GPL-2.0+**:上游 Hurd/rumpdisk
-  版权头原样保留,归属不删;**GPL-2.0 全文见仓根 `COPYING.GPL-2.0`**
-  (GPLv2 §1 随附副本)。BSD 族(`ld_at_virtio.c`/
-  `vb-pciuser-gnu.c`/`subr_autoconf_pin_vbs.c`/`ioccom-rump.h` 四件)
-  头注自带条件全文。
+  版权头原样保留,归属不删(block-rump.c 的 VBD 仪器化改动按 §2a 带
+  改件通报);**GPL-2.0 全文见仓根 `COPYING.GPL-2.0`**
+  (GPLv2 §1 随附副本)。BSD 族八件——`patches/ld_at_virtio.c`/
+  `vb-pciuser-gnu.c`/`subr_autoconf_pin_vbs.c`/`pci_user-64.h`、
+  `stage/ioccom-rump.h`、`templates/mkioconf.c`/`mkheaders.c`、
+  `build/comp-rumpdev/rump_dev.c`——头注(或补注)自带条件全文。
 - **`patches/` 队列随目标树许可**:`gnumach/*` = GPL-2.0+(全文同
   仓根 `COPYING.GPL-2.0`),逐件判词头自含许可行;队列工文
   (README/series)= Apache-2.0。

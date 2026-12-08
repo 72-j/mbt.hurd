@@ -18,6 +18,12 @@
  * Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+/*
+ * Modified in 2026 by Fengling Domain contributors (thy):
+ * added VBD instrumentation probes (OPEN/READ/GS/SSZ-MEDIASIZE arms,
+ * compile-gated via VB_PROBE_* macros).  See git log for details.
+ */
+
 #include <ctype.h>
 #include <stdio.h>
 #include <stdbool.h>
