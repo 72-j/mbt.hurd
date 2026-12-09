@@ -738,6 +738,57 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    2026-12-09 改 tmpfiles.d age 形(const §6 探针场行已录);
    串口证据 w20a~w20u 十四份入 `tmp/evidence/hurd64/`(add -f,
    b2c0791 先例形)。
+9. **②b 建制役(2026-12-09 w21a→w23f 三十余靴;用户拍 ②b 先
+   行)**:salsa git 通道直通(hurd-team/rumpkernel tag
+   `debian/0_20250111-6`;raw URL 被墙但 git smart-http 通);
+   **host 交叉路否决**(sid main amd64 有 mig-x86-64-gnu/
+   binutils-x86-64-gnu 但无 hurd-amd64 交叉 gcc;ports 档
+   Architectures 无 amd64 峰)=guest 原生建制正路;guest 盘
+   3G→7G(qemu-img resize+sfdisk 扩 p1+resize2fs;MBR eb 63/
+   UUID 不动 grub 无恙)+树 704MB 去 .git 入 /root/rump-src+
+   build64.sh(debian/rules 改编;正形档=`tmp/scripts/hurd64/
+   build64.sh`:HOST_CC=TARGET_CC=全路径 gcc-15/NETBSDSRCDIR/
+   -m amd64/-V 全套/MIG=mig)。
+   **补件链四条(缺件→咬→补)**:① /usr/local/bin 目录缺→gcc
+   裸名无处安链→mkdir+gcc/cc→gcc-15 链;② awk 缺→nbmake
+   bootstrap 的 config.status("awk: not found")→ports
+   pool-hurd-amd64 mawk deb `dpkg-deb -x` 入像+awk 链;③
+   zlib1g-dev 缺→tools/compat configure("zlib must be
+   installed in a compiler-visible path")→zlib1g+dev deb
+   入像;④ tooldir 布局缺→collect2("cannot find 'ld'")→
+   /usr/x86_64-gnu/bin/{ld,as,nm,ar,ranlib}→/usr/bin/* 链。
+   **posix_spawn ENOENT 大翻案(错误码归因范式,最小复现证伪
+   律)**:最小复现 `posix_spawn("/bin/ls")`=spawn=0 st=0
+   **活**→spawn 机制无罪→真因=**gcc 驱动 exec-prefix 解析**
+   (裸名调用 argv[0] 无路径→前缀解析败→回退裸 'cc1' 落
+   spawnp→PATH/CWD 查无=ENOENT);**全路径 /usr/bin/gcc-15
+   调用+tooldir 链=GC=0 R=42 全链治愈**——非 spawn bug,工具
+   链布局缺件;操作律=驱动一律全路径调用。
+   **tools/compat Hurd 宿主=上游空地判词(十六轮补件链定谳)**:
+   librump 包 hurd-amd64 **零**(ports 索引无 librump0 系;
+   hurd 包 Depends 写着 librump0=不可装依赖;buildd 从未走通
+   此路)→debian/rules 的 hurd 支=仅 hurd-i386 曾活;tools/
+   compat(nbtool 层)在 Hurd 宿主=未移植空地——补件迷宫:
+   util.h(raise_default_signal.c **无守卫 include**,NetBSD
+   专属头)/sys/featuretest.h/sys/endian.h(Hurd glibc 缺)/
+   machine/ansi.h 链→垫片法死路(**NetBSD 头遮系统头=类型
+   冲突层**:__mbstate_t/efopen conflicting types=真移植级
+   缺口);源上单行补丁(去 util.h include)可过一个文件但
+   rb.c/rbtree.h 链继续咬。**诊断操作法**:od 钉位双读/dash
+   printf '\0ddd' 只吃 ≤2 位八进制(两字节坑)→单字节用 dd
+   同文件抽;compat 陈旧 config.cache 拦 nbtool_config.h 再
+   生→清+手动 configure;guest FS pkill-9 后 RO 挂→
+   `fsysopts / --writable` 现场救转;mount 手术的 losetup
+   返回**必须接变量禁字面设备名**(loop0 snap squashfs RO 拒
+   写=虚报无伤实录);netbsd 树头寻位=src/include、src/sys/
+   sys、src/sys/arch/amd64/include(machine/ 别名)、src/
+   common/include 四位。**证据**:w21a~w23f 串口日志 57 份+
+   build64.sh 正形档入 `tmp/`。**候拍**:②b 路线重决策——
+   (a)Hurd 宿主 compat 移植续打(上游级移植工程)vs(b)交叉
+   gcc 自建(B 上建 x86_64-gnu cross gcc 对 guest libc0.3-dev
+   sysroot,tools 留 Linux 熟路=32 位 vbench 线架构映射)vs
+   (c)Guix 配方借力(Guix 有 proven hurd-amd64 rumpdisk 建
+   制)。
 
 ## 链路图(三段全通,2026-12-04 终形)
 
