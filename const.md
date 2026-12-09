@@ -148,11 +148,14 @@
   wrapper;VM `-m 1536M`(3.8G RAM 实读);LAN scp ~13MB/s。
 - **两岸同构**:`~/kvm/` 布局同形(scripts/盘/sysroot),脚本两岸
   同跑同判;dev 必带对照径旋钮(HURD_GUEST_PORT 等)。
-- **探针场**:易失现场 `/tmp/hurd_probe/`(dev)/ `/tmp/`(37)——
+- **探针场**:易失现场 `/tmp/hurd_probe/`(dev)/ `/tmp/`(43)——
   价值件打捞 `tmp/` 后即可清。**中转大件走盘位律(2026-12-08)**:
   盘镜像/装具包等大件中转一律 `~/kvm/stage/`(dev 根盘)——dev
   /tmp=16G tmpfs 零 swap(32G 扩容案否),tmpfs 烧内存+wsl
   shutdown 火化;分治=代码/证据→仓 tmp/,大件→stage/。
+  **B /tmp 政策(2026-12-09 硬重启后用户改)**:tmpfiles.d age 形
+  `d /tmp 1777 root root 30d`=30 天闲置才清,boot 不再全清(旧
+  D 旗退役);硬重启仍险,大件走 stage/ 纪律不变。
 - **舰队机册律(2026-12-08 立项役立)**:机册全卷住本地 ops 卷
   (`~/ops/fleet_register.md`,LAN 面与定座面永不进公开仓);主键
   =machine-id 前 8 位(**MAC 不可作身份**:dev/ed 两 WSL 合成 MAC

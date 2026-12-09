@@ -658,6 +658,87 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    /acpi 双过判定+唯独 rumpdisk 内存首 4 字节非魔数——悬案收窄
    「mod_start 所指内存内容错=文件↔内存分叉」。
 
+## 坑账 · 64 开卷役(2026-12-08/09;hurd64 组装活体+编译链收官
+## +静态件即死双层根因定谳)
+
+1. **源定谳+Guix 借鉴四点**:debian-ports sid hurd-amd64(port
+   首类架构实勘;gnumach-image-1-amd64 1.8+git20261028/
+   mig-x86-64-gnu/gcc-15 15.3.0/hurd 0.9.git20261028);Guix
+   先行线真金=rumpkernel Salsa `debian/0_20250111-6` 配方
+   (nbmake 宿主 CPU 名 **"amd64"** 非 x86_64+`MIG=mig` 替换)/
+   hurd64 头接线 `x86→amd64`+`asm-x86→amd64/asm-x86_64` 符号
+   链/`--enable-static-progs` 静态形/gnumach `make gnumach.gz`;
+   本地地面两钉=kv 基址 64=0xffffffff80000000+
+   rpc_phys_addr_t=uint64_t 原生宽(32 位头亦然,合并代已做)。
+2. **①组装活体达成**:hurd64.raw(3G,B stage)=`GNU hurd64 0.9
+   GNU-Mach 1.8+git20261028-up-amd64/Hurd-0.9 x86_64 GNU` root
+   壳可写(debootstrap --foreign Linux 侧解包+手工收尾+
+   grub-install 自建 i386-pc 串口终端线+sysvinit 正典链)。
+   组装坑谱七条:556 MBR 复用带旧表(3G 盘驮 8G 表=sfdisk 重写,
+   boot code eb 63 完好保留)/bootstrap 引擎严格顺序求值
+   (exec-task 创建先于引用=**exec 模块行前置**)/Debian amd64
+   无 /lib/ld.so.1(真径 /lib/x86_64-gnu/ld-x86-64.so.1)/
+   /servers 七节点手建(exec/startup/crash 族/password/pflocal)/
+   Linux loop 挂后脏旗=Hurd RO 挂(e2fsck 律镜像版)/
+   runsystem.hurd 链=/usr/libexec→/etc/hurd 层(postinst 缺位
+   手补)/ext2fs 模块 `-w` 可写旗。
+3. **②a 编译链收官三修正**(buildd 对照路胜:postinst/setup-
+   translators 对照立功):① **setup-translators 必须步**——
+   --foreign 树 /dev 与 /servers 全空,guest 内
+   `sh /usr/lib/hurd/setup-translators -K` 一次落地(-snapshot
+   靴每次重跑;host 不可代=passive translator 记录 Linux 写不
+   进);② **loader 符号链剥除**(/lib/ld-x86-64.so.1 双层链→
+   cp 实文件,cc1 类大件偶发死面);③ **libgcc 组序律**(libgcc.a
+   入 --start-group 内,组外前置=archive-order undefined)。
+   手动三段编译全通(cc1→as→ld)+readelf 文件闸过(ELF64/
+   X86-64/UNIX-GNU/EXEC)。
+4. **②阻塞三实缺(非组装错)=64 位 port 真问题**:console-run
+   `/dev/console` EACCES(**手修成**:setup-translators 后
+   `settrans -c /dev/console /hurd/term /dev/console device
+   console` 单发即通;**与 setup-translators 同行连发=Device
+   busy,分令单发=成**;/dev/zero EACCES 同族第三成员=chrdev
+   活挂即拒)/posix_spawn ENOENT(gcc spawn cc1 特异,dash
+   fork+exec 全活=spawn 路径面,候刀)/cc1 偶发抖(boot 间)。
+   降级壳子进程输出断=**文件中继术**正形(输出重定向文件+
+   cat 回读);guest 内 heredoc 必引号防 `$()` 本地展开假绿。
+5. **137 静态件即死=双层根因十四靴定谳**(分钟级假设证伪节奏):
+   排除链=RWE 栈双向夹逼证伪(-z execstack/noexecstack 四件,
+   GNU_STACK flags 随 -z 翻转而生死只随 -static)/exec 无 interp
+   路径无罪(freestanding 三活)/高址无罪/TLS 终审无罪(phdr
+   手术真 PT_NULL)/RW LOAD 无罪/GNU_PROPERTY 无罪(Debian
+   ld.so 无此 phdr=paradox 破案)/镜像形状假设全灭(phdr 同形
+   生死分)→**crt1.o 输入级定罪**(最小对偶:stub2+crt1=死,
+   stub2+crti/crtn 无 crt1=活)→手写汇编指令级(**pop [rsp] 单
+   离=死**/addr32 call 单离=活/hlt 首指令=死)。**L1 根因=
+   gnumach x86_64 初始 rsp 指栈映射 exclusive 上边**(读
+   [rsp-8] 活/[rsp]/[rsp+8] 死/`lea -16(%rsp),%rsp` 降址后
+   pop 活=修补原语);**L2 层=真 libc x86_64-Hurd 静态 init 内
+   再一处早期 fault**(crt1 pop 字节手术 push 置换重链全通后
+   仍 137;落点 exception port 设立前,crash 横幅仪器不可见,
+   stub-ladder 法候)。两层皆上游真问题(buildd 全动态永不踩)。
+6. **死亡形态两族=崩溃取证仪器**:libc init 后 fault=
+   `/hurd/crash` 横幅+EXIT 139(**横幅带 PC 链全打=新仪器**);
+   init 前 fault=异常端口未设窗→内核默认 task terminate=静默
+   "Killed"137(exec.c 1481-1496 task_terminate;旧址空间
+   vm_deallocate 点-of-no-return 于 1246)。**操作面律:guest
+   自建探针一律动态链接形,-static 治愈前禁用;②b 活体验收走
+   bootstrap 直启路**(grub module 行=gnumach 内核侧装载,
+   acpi/ext2fs/rumpdisk 三 static 件全 boot 活,免 exec 服务器
+   双 bug 零干扰)。
+7. **手术操作法四笔**:od 钉位双读(-N16+-j5)先行,crt1 pop 在
+   .text[5](31 ed|49 89 d1|5e);**dash printf '\0ddd' 只吃 ≤2
+   位八进制**('\0220'=0x12 0x30 两字节坑)→单字节生成用 dd 从
+   同文件抽(byte[13]=50 push %rax 实战,写 [rsp-8] 已证可读,
+   rsi 垃圾值 Hurd libc 忽略);无 crt1.o 链接=hidden `_DYNAMIC`
+   undefined(crt1.o 背后供此定义,whole-archive 强拉 dl-support.o
+   同病=whole-archive 路线退役);objcopy --update-section 原位
+   手术保 relocs。
+8. **misc**:console 手修正形=setup-translators 与 settrans
+   分令单发;陈旧 watcher(硬重启遗物)清场纪律;B /tmp 政策
+   2026-12-09 改 tmpfiles.d age 形(const §6 探针场行已录);
+   串口证据 w20a~w20u 十四份入 `tmp/evidence/hurd64/`(add -f,
+   b2c0791 先例形)。
+
 ## 链路图(三段全通,2026-12-04 终形)
 
 ```
