@@ -99,8 +99,7 @@ a *port*, and every translator lives in its own protection *domain*.
 
 | 目录 | 定位 | 状态 |
 |---|---|---|
-| contracts/ server-kit/ clusters/ | 契约 ← 基础库 ← 簇,三层(簇间只经命名空间与 .defs 契约相认) | 待建 |
-| tools/ | 工具位;现役件 = compliance_audit.mbtx(合规审查门,十项,COMPLIANCE:FAIL 即阻断) | 现役 |
+| contracts/ server-kit/ clusters/ tools/ | 契约 ← 基础库 ← 簇,三层(簇间只经命名空间与 .defs 契约相认) | 待建 |
 | .playground/vbench/ | virtio 运力实验 | 现役,随仓 |
 | .workspace/ | VM 运维工具 | 现役,不入仓 |
 | patches/ | 内核/服务器补丁队列(quilt 形制,红绿臂双证入库门,首件在册) | 现役 |
