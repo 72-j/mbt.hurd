@@ -107,7 +107,8 @@ a *port*, and every translator lives in its own protection *domain*.
 
 **治理件地图**:纪律宪法 = `const.md`;工程契约与坑账 = `AGENTS.md`;
 接口契约 = `spec.md`;上游钉面 = `upstream.lock`;许可 = `LICENSE`/
-`COPYING.GPL-2.0`/README 许可节;补丁队列形制 = `patches/README`。
+`COPYING.GPL-2.0`/README 许可节;补丁队列形制 = `patches/README`;
+变更纪事 = `CHANGELOG.md`。
 各安其位,不设治理总卷;贡献指引候复现文档落仓随行(CONTRIBUTING)。
 
 ## 许可

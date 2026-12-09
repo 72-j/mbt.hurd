@@ -11,7 +11,7 @@ version = "0.0.1"
 
 readme = "README.md"
 
-repository = "https://gitlink.org.cn/thy7/mbt.hurd"
+repository = "https://github.com/72-j/mbt.hurd"
 
 license = "Apache-2.0"
 
