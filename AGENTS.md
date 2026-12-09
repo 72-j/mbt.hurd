@@ -28,7 +28,18 @@ FFI 绑法评审 =
 无头派生件(pci_user-64.h = NetBSD 原件本无头,再分发即应带——
 已前置来源+2-clause 头+适配注)+ 名单深扫漏件(BSD 四→八件;
 **头 12 行扫描是盲区,许可族识别必须全文件深扫**)——三刀齐补,
-重报前口径 = 扫全/声明真/改有注;**产品定名评审** =
+重报前口径 = 扫全/声明真/改有注;**官方二审驳回(2026-12-10)**:
+随仓静态 ELF(`b13-virtio-556.static`)内嵌 NetBSD virtio.c v1.85
+(RCSID+函数/诊断串),BSD 条件 2 要求二进制随版权+条件+免责,全树
+零 Fritsch/Fiveg/Minoura 声明 → 独立失败;b13heads.tgz 成员(上游
+头文件包)同查。根因 = 打捞役 force-add 越过 `.gitignore` 的
+`tmp/` 入库取证件,与结构表「tmp 本地不入仓」「零二进制 blob」
+两声明打架;合规门 12-08 已 WARN「取证 blob 候拍」——**WARN 不
+处置,官方替拍**。拍 A 处置:tmp/ 88 件全出树(判词/坑账留
+AGENTS/todo,raw 证据留本地盘,零损失);律 = **证据件本地律**
+(取证 blob 零容忍升 FAIL,tmp/ 入 internal_prefixes;打捞入库
+一律 force-add 越 ignore = 违宪动作,证据面入库须先改律后动刀);
+史面 blob 仍在 git 史(候令重操作 filter-repo,不与本役捆绑);
 `.mingspace/fenglingos_naming_ming.md`(FenglingOS:名可立/意有主/典宜降/
 定义须改——Hurd 非微内核,正形 = Mach 内核 + Hurd 协议 + MoonBit 服务器;
 现代性 = 架构真/基线旧/后端真/无缝假(末层 = LLVM IR 非 C 子集);§六 =
