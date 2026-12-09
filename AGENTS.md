@@ -99,6 +99,7 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
 | .workspace/ | VM 运维(hurd_vm_up/serial_probe/qemon/guest_run/pcap_summary…)与盘引用;两岸同构,37 岸 md5 对拍 | ✗(收编候令 ⑫e) |
 | .playground/{gnumach,hurd,netbsd-rump}/ | 上游参考树 | ✗ 不可信下载物 |
 | .mingspace/ tmp/ | 茗篇卷/打捞证据 | ✗ 本地 |
+| tools/ | 本地工具区(compliance_audit 合规门/push_ledger 推送账/docs_audit 文档门/salvage_tmp 打捞器);与三层骨架 tools/ 位**同名不同物**(骨架位候立,本行 = 现役本地工具区) | ✗ 本地(2026-12-10 用户令,git 忽略) |
 
 ## 门控纪律
 
@@ -132,7 +133,7 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
 | Hurd sysroot | `~/kvm/hurd-sysroot/root`(Debian ports 五件解包;组装器 = scripts/fetch_hurd_sysroot.sh) |
 | 脚本十件 | `.workspace/scripts/`:交叉链四件(fetch_hurd_sysroot / moonc_link_i686 / build_runtime_i686 / moonbit_hurd_deploy 全链一键)+ **hurd_vm_up.sh**(圣盘拷贝 → 起 VM → 判活取证 → 探横幅,终判 `HURDVM:PASS/FAIL`;两条路——缺省 vga:console 一口气 burst(登录/修网/ping 填 ARP 表/sshd)+ inbound_probe.py 入向判决;`HURD_CONSOLE=serial`:GRUB 第 2 项 + 串口反应式探针登录取证,`HURD_NET=1` 才配网(现内核必红在 ping = 补丁回归门);FAIL 换新拷重掷 `HURD_RETRY` 缺省 2 次;双重护栏——只收自起 VM + 盘在用即拒(见环境面 10))+ 取证三件(pcap_summary.py 抓包读法 / ppm2png.py 截图转换 / guest_run.py ssh/scp 探针,`--get` 下载,`HURD_GUEST_PORT` 换口)+ 诊断二件(qemon.py 监控套接字查询 / serial_probe.py 串口反应式探针:等模式·发文本·判锚·认死纹)+ **hurd_doctor.mbtx**(环境七件活证+三软项,moonxr 三项态范式,两岸同跑同判)。两岸同跑:37 上 `bash ~/kvm/scripts/hurd_vm_up.sh`;**dev 上必带对照径旋钮**(见 10) |
 | 参考源码树 | `.playground/{gnumach,hurd,netbsd-rump}`(只读参照,不入库——本仓 .gitignore `.playground/`;下载物不编不跑,量具走参数 + `python3 -I`):gnumach `52f226e` 50.3 万行 / hurd `49de97f` 35.0 万行 / NetBSD trunk `9bb4f1d9` 的 `sys/rump` 3.9 万行(**胶水层**——驱动本体在树外 `sys/dev/{pci,ic,usb,scsipi}`,未取);来源/复取/分层读数 = `.playground/README.md` |
-| 探针场 | 易失现场 `/tmp/hurd_probe/`(dev)/ `/tmp/`(37);**有价值的探针代码与实验证据已打捞入库 = `tmp/`**(掷数实验三件、护栏干跑件、devref wrapper、两次 panic 串口现场、10 掷 pcap、停摆态两例——清单见 `tmp/README.md`) |
+| 探针场 | 易失现场 `/tmp/hurd_probe/`(dev)/ `/tmp/`(37);打捞器 = `tools/salvage_tmp.sh`(三档:全量/代码/散件,逐件 md5 对拍+还原说明,先归后清只拷不删;2026-12-10 两批全等:代码 279 件+散件 1260 件),打捞批住 `~/kvm/stage/salvage/<时戳>/`;旧批证据正本住 `tmp/`(本地,清单 `tmp/README.md`) |
 | **第二岸 37(THY-ZEN,退役)** | ssh 别名 `37`(IP 已脱敏,LAN 面不入仓);`~/kvm/` 同构布局(圣盘/工作盘/scripts/nightly/sysroot/qemu-10.2.4 树+qemu102 wrapper);内存 3.8G(free -m 实读)→ VM **-m 1536M**;LAN scp ~13MB/s(圣盘 45s,sysroot 56M) |
 
 ## 坑账 · Hurd 环境面(判词;全展开 = .mingspace/ming_hurd.md §一)

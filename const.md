@@ -149,10 +149,15 @@
 - **两岸同构**:`~/kvm/` 布局同形(scripts/盘/sysroot),脚本两岸
   同跑同判;dev 必带对照径旋钮(HURD_GUEST_PORT 等)。
 - **探针场**:易失现场 `/tmp/hurd_probe/`(dev)/ `/tmp/`(43)——
-  价值件打捞 `tmp/` 后即可清。**中转大件走盘位律(2026-12-08)**:
+  价值件打捞后即可清。**打捞律(2026-12-10 工具化)**:打捞器 =
+  `tools/salvage_tmp.sh`(三档:全量/`--code` 手写代码/`--loose`
+  散件全谱;逐件 md5 双面对拍+MANIFEST+还原说明;先归后清,只拷
+  不删,清源另令),打捞批归宿 = `~/kvm/stage/salvage/<时戳>/`。
+  **中转大件走盘位律(2026-12-08)**:
   盘镜像/装具包等大件中转一律 `~/kvm/stage/`(dev 根盘)——dev
   /tmp=16G tmpfs 零 swap(32G 扩容案否),tmpfs 烧内存+wsl
-  shutdown 火化;分治=代码/证据→仓 tmp/,大件→stage/。
+  shutdown 火化;分治=价值散件→打捞批,役证据正本→仓 tmp/(本地),
+  大件→stage/。
   **B /tmp 政策(2026-12-09 硬重启后用户改)**:tmpfiles.d age 形
   `d /tmp 1777 root root 30d`=30 天闲置才清,boot 不再全清(旧
   D 旗退役);硬重启仍险,大件走 stage/ 纪律不变。
