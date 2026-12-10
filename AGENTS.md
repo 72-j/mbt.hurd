@@ -757,7 +757,7 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    分令单发;陈旧 watcher(硬重启遗物)清场纪律;B /tmp 政策
    2026-12-09 改 tmpfiles.d age 形(const §6 探针场行已录);
    串口证据 w20a~w20u 十四份入 `tmp/evidence/hurd64/`(add -f,
-   b2c0791 先例形)。
+   571ec38 先例形)。
 9. **②b 建制役(2026-12-09 w21a→w23f 三十余靴;用户拍 ②b 先
    行)**:salsa git 通道直通(hurd-team/rumpkernel tag
    `debian/0_20250111-6`;raw URL 被墙但 git smart-http 通);
