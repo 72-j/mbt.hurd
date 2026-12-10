@@ -106,7 +106,8 @@ a *port*, and every translator lives in its own protection *domain*.
 | tmp/ | 实验证据留存 | 本地,不入仓 |
 
 **治理件地图**:纪律宪法 = `const.md`;工程契约与坑账 = `AGENTS.md`;
-接口契约 = `spec.md`;上游钉面 = `upstream.lock`;许可 = `LICENSE`/
+接口契约 = `spec.md`;上游钉面 = `upstream.lock`;构建指南 =
+`BUILDING.md`;许可 = `LICENSE`/
 `COPYING.GPL-2.0`/README 许可节;补丁队列形制 = `patches/README`;
 变更纪事 = `CHANGELOG.md`。
 各安其位,不设治理总卷;贡献指引候复现文档落仓随行(CONTRIBUTING)。
@@ -131,7 +132,8 @@ a *port*, and every translator lives in its own protection *domain*.
 ## 二进制分发
 
 - **现状**:本仓仅分发源码,不随仓分发任何预编译二进制(可执行件、
-  静态库、磁盘镜像);构建产物由使用者从源码自行构建生成。
+  静态库、磁盘镜像);构建产物由使用者从源码自行构建生成
+  (构建步骤 = `BUILDING.md`)。
 - **构建形态**:以 hello 示例为例,支持静态链接(于目标环境内完成
   链接,开箱即运行)与动态链接(依赖目标系统运行库)两种形态。
 - **再分发义务**:静态链接产物视目标不同,包含第三方组件——glibc
