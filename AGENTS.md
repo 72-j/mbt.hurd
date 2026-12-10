@@ -122,6 +122,14 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
   役次笔 `fix:… 役N:…`。
 - remote:origin = gitlink `thy7/mbt.hurd`(仓库名与模块名双名并存,
   用户勘正模块名 thy1016/moonbit-hurd 为准)。
+- **史面手术史(2026-12-07/12-10 两刀 filter-repo)**:12-07 literal
+  消毒换血 + 12-10 tmp/ 史域剥除——两刀之前与两刀之间的旧 commit 号
+  = 死标签,考据以 git 实录为准;回滚底 = 仓外 bundle
+  (`../moonbit-hurd-pre-filter-20261210.bundle`)。
+- **史面/对象流扫描工具坑(2026-12-10 终验实证)**:本机 grep = ugrep
+  皮,二进制对象流(tree/commit 混流)`-c` **静默空读**(空 ≠ 零)——
+  扫对象流必 `-a` 文本化 + **正控先行**(必在词先扫,>0 证扫描器活,
+  负读数方作数;实证:正控 NetBSD=181 立住,口令/LAN-IP/私钥三零才可信)。
 
 ## 现役装备面(2026-12-04)
 
