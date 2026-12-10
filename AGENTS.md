@@ -305,6 +305,30 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    syscall)不可用于 Hurd;Ubuntu 无 hurd 包。正形 = clang
    `-target i686-pc-gnu` + Debian ports 的 libc0.3-dev/hurd-dev
    sysroot,或源码自编 cross gcc(triple `i686-pc-gnu`)。
+10. **装法现径律**(U22SEV-PROD 复现首走,2026-12-10):装器旧径
+   `/install/unix/install.sh` = **403**(UA/range/plain 全拒,全网
+   性非 HEAD 病);现径 = **`/install/unix.sh`**——位置参直收
+   `nightly`,**`MOON_HOME` 环境变量控安装径**(专径装法,不落
+   ~/.moon);`.cn` 域同径 200 备用。核版正身 = `moon version` +
+   `moonc -v`(**`--version` 不存在**),moonc 裸调必带
+   `LD_LIBRARY_PATH=$MN/lib`。
+11. **sysroot 滚动漂移律**(同役实测):unstable 索引只存现值——
+   lock 钉 2.43-8 时索引已滚 **2.43-9**(libgcc-14-dev 14.4.0-4→
+   -6);真用户拿不到钉值,拿到什么跑什么,验收判据(crt1.o+
+   libgcc.a 在堂)兜底;**floatn 谎言旗 2.43-8→2.43-9 韧性实测
+   过**(19/26 不掉)。改钉 = 役次 commit 注明为什么。
+12. **夜版漂移韧性首证**(同役):0.1.20261204/rc1(钉)→
+   0.1.20261209/**rc2**(网装现值)全链照走——dry-run 仍回显
+   `$MOON_HOME` 占位形,link-core 重放绿,i686.o = Intel 80386;
+   re-test 律的一次正例(漂移 ≠ 必炸,但每漂必重走)。
+13. **runtime 缺口谱勘误**(同役):19/26 的缺口 = **7 件非 6 件**——
+   dir/fs/tty/thread_pool/**socket**(socket.c 咬 `TCP_KEEPALIVE`
+   未声明 = Linux 专宏,Hurd glibc 无之,`__GNU__` POSIX 臂族)
+   + kqueue/watch_kqueue(BSD 专件);钉/新两树同挂 = 旧谱漏计,
+   非漂移咬。
+14. **WSL 代打场运维注**(同役):sshd 连接**不算 WSL 会话**——无
+   wsl 会话挂靠时发行版按闲置掐机(实测掐死进行中的 apt);保活
+   = `wsl.exe -d <名> -e sleep 3600` 后台挂一个。
 
 ## 坑账 · 目标侧工具链面(2026-12-04 下午勘定)
 

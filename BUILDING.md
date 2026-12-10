@@ -8,19 +8,31 @@
 
 ## 0. 前置
 
-宿主需要:bash、curl、dpkg-deb(dpkg 工具面)、clang 14。
+宿主需要:bash、curl、dpkg-deb(dpkg 工具面)、clang 14(Ubuntu
+22.04 缺省 `apt install clang` 即 14,与 `upstream.lock`
+host_clang 同源)。
 
 **MoonBit 工具链(夜版,专径安装)**——交叉链只认夜版:stable/dev
-版 LLVM 靶焊死,不收 `-llvm-target`。安装到专径(本链约定
-`~/kvm/moon-nightly`):
+版 LLVM 靶焊死,不收 `-llvm-target`。装器两件套(现径
+`/install/unix.sh`;旧径 `/install/unix/install.sh` 已 403 失效;
+`.cn` 域同径可作备用通道):
 
 ```sh
-curl -fsSL https://cli.moonbitlang.com/install/unix/install.sh | bash -s -- nightly
+curl -fsS -o install-unix.sh https://cli.moonbitlang.com/install/unix.sh
+MOON_HOME=~/kvm/moon-nightly bash install-unix.sh nightly
 ```
 
-装毕对 `upstream.lock` [toolchain] 节核版(`moon version` /
-`moonc --version`)。夜版是滚动通道:取到非钉版 = 按 re-test 律
-处理(全链重验;升钉 = 役次 commit 注明为什么),不静默续用。
+`MOON_HOME` 控安装径(专径装法,不落 `~/.moon`)。装毕对
+`upstream.lock` [toolchain] 节核版:
+
+```sh
+~/kvm/moon-nightly/bin/moon version
+LD_LIBRARY_PATH=~/kvm/moon-nightly/lib ~/kvm/moon-nightly/bin/moonc -v
+```
+
+(`moonc -v` 是版本旗正身,`--version` 不存在。)夜版是滚动通道:
+取到非钉版 = 按 re-test 律处理(全链重验;升钉 = 役次 commit 注明
+为什么),不静默续用——rc1→rc2 漂移下全链实测照走,属正例非豁免。
 
 ## 1. sysroot 组装(Debian ports 五件 deb)
 
@@ -28,6 +40,11 @@ curl -fsSL https://cli.moonbitlang.com/install/unix/install.sh | bash -s -- nigh
 binary-hurd-i386。五件清单(缺一不可)以 `upstream.lock`
 [sysroot].debs 为准:libc0.3-dev / libc0.3 / hurd-dev /
 libgcc-14-dev / gnumach-dev。
+
+**滚动漂移注**:unstable 索引只存现值——文件名戳可能新于 lock
+钉值(实测钉 2.43-8 时索引已滚 2.43-9)。拿到什么跑什么,以本节
+验收判据兜底;floatn 过门旗(第 3 节)挂在该版 glibc 上,版本跨
+大动即重勘。
 
 ```sh
 mkdir -p ~/kvm/hurd-sysroot/_debs ~/kvm/hurd-sysroot/root
@@ -87,10 +104,11 @@ ar rcs libmoonbitrun686.a *.o
 
 实测判词:①`-D__clang_major__=3 -D__clang_minor__=8` = floatn
 过门旗——挂在该版 glibc 上,glibc 动即重勘(upstream.lock 关联
-注记);②期望 **PASS = 19/26**:缺口 = dir/fs/tty/thread_pool
-(需 `__GNU__` POSIX 臂,runtime 补齐 = 架构线在途项)+ kqueue×2
-(BSD 专件,永不适用);③archive 成员按需拉取——未被引用的缺位
-件不挡链接,故 19 件成军即可用。
+注记);②期望 **PASS = 19/26**:缺口 = **7 件**——dir/fs/tty/
+thread_pool/socket(需 `__GNU__` POSIX 臂,runtime 补齐 = 架构线
+在途项;socket 咬 Linux 专宏 `TCP_KEEPALIVE`,Hurd glibc 无之)
++ kqueue/watch_kqueue(BSD 专件,永不适用);③archive 成员按需
+拉取——未被引用的缺位件不挡链接,故 19 件成军即可用。
 
 ## 4. 目标侧(GNU/Hurd 系统内)静态链接 + 运行
 
