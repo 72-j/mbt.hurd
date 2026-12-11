@@ -163,6 +163,12 @@ scripts/moonbit_hurd_deploy.sh "$PWD/examples/hello"
 PASS (exit=0)`**——runtime 19/26(缺口谱 = §3 实测注),guest
 `gcc -static` 对代链接,executable-stack 告警 = 已知良性。
 
+冷链第二证(2026-12-11,U22SEV 纯净根):**`REPRO-GATE: 2026-12-11
+U22SEV third-party cold-chain PASS (exit=0)`**——第三方机器克隆
+本仓 + 按 §0-§5 从零走到 `hi`,全链读数与暖环境证逐字同谱(i686.o
+ELF 80386 / PASS=19 FAIL=7 同缺口谱 / guest gcc 15 对代链接)。
+两证 = 暖环境(dba 在役 VM)与冷环境(纯净根第三方场)各一。
+
 ## 验收判据(四验)
 
 1. sysroot:`crt1.o` + `libgcc.a` 在堂;
