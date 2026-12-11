@@ -114,8 +114,11 @@ a *port*, and every translator lives in its own protection *domain*.
 
 ## 许可
 
-- **仓面(自研)**:MoonBit 簇、脚本、文档 = **Apache-2.0**(LICENSE 全文,
-  `moon.mod` 同声明)。
+- **仓面(自研)**:MoonBit 簇、文档 = **Apache-2.0**(LICENSE 全文,
+  `moon.mod` 同声明);`scripts/` 交叉构建四件(`moonc_link_i686.sh`/
+  `build_runtime_i686.sh`/`moonbit_hurd_deploy.sh`/`guest_run.py`,
+  2026-12-11 自 `.workspace` 运维位公开誊真收编——`guest_run.py` 脱钥形:
+  口令必经 `HURD_GUEST_PW` 环境变量注入,仓内零凭据)= **Apache-2.0**。
 - **recon 派生件**(`.playground/vbench/stage/` 的 `main.c`/
   `block-rump.c`/`block-rump.h`/`libmachdev/machdev.h`/
   `libshouldbeinlibc/wire.h` 五件)= **GPL-2.0+**:上游 Hurd/rumpdisk
