@@ -1137,6 +1137,16 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
   非 gdb 写。**monitor-stop 与断点咬停是两套停止机制**——外部
   stop 后 gdb 须 SIGINT 同步（rd89 家法缺步实录）且 stub 读仍
   失效（rd96 同现象），断点咬停态读才可信。
+- **多路并存信号**（rd105/107 实证）——「端到端印」与「中途读数」
+  矛盾（中途刀已验证生效，端到端读数不变）=**存在第二条路**的
+  信号：同语义多路径并存时（tag 函数面 vs 符号函数面、machdep 钩
+  vs 普通路径），修一路不动他路——**矛盾即路普查令**：grep 调用
+  拓扑（call 清单）+tag override 表考古（.ov_* 表项），两路面全
+  修才算修完。rd105 实录：pci_intr_map 刀 stepi 双证生效但
+  install 印不变→IDE 走 tag rd_intr_map 直传 9（第二条路现形）。
+- **锁内 printf 引导崩**（rd104 实证）——simple_lock_irq 持锁中
+  printf（debug 印轮）=引导黑屏（二分定谳：含印崩/撤印通）——
+  debug 印的落点禁入锁区间，印在锁外（unlock 后）或改用计数器面。
 
 ## 链路图(三段全通,2026-12-04 终形)
 
