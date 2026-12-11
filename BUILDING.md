@@ -139,10 +139,21 @@ gcc -static -o mb-hurd i686.o libmoonbitrun686.a -lm
      -net user,hostfwd=tcp:127.0.0.1:2222-:22 -net nic,model=e1000
    ```
 
-3. **配 ssh + 工具核验**——guest 内为常用账户 `passwd` 设口令、
-   确认 sshd 活(README 的 hostfwd 形即为此设计);顺核
+3. **配 ssh(ssh 不通先配网)+ 工具核验**——guest console(root
+   登录)依次手敲:
+
+   ```sh
+   passwd                                    # 设口令(ssh 密码认证用)
+   cd /dev && ./MAKEDEV eth0                 # 建网卡节点(缺时)
+   settrans -fgap /servers/socket/2 /hurd/pfinet \
+     -i /dev/eth0 -a 10.0.2.15 -g 10.0.2.2 -m 255.255.255.0
+   ping -c 1 10.0.2.2 && /etc/init.d/sshd restart
+   ```
+
+   (`10.0.2.x` = qemu user-net 缺省址;ping 网关回包 = 配网成,
+   同时填 slirp ARP 表让 hostfwd 的 ssh 可达。)顺核
    `gcc --version`,缺则 guest 内 `apt-get install gcc`(user-net
-   NAT 即通)——§5 对代链接需 guest 内 gcc;宿主侧
+   NAT 即通)——§5 对代链接需 guest gcc;宿主侧
    `export HURD_GUEST_PW=<口令> HURD_GUEST_PORT=2222`
    (`guest_run.py` 环境变量契约,口令不进任何仓件)。
 
