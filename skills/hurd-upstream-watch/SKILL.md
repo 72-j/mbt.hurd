@@ -57,6 +57,25 @@ compat 器件的读数;本家 install irq=9 的主人=引导链先行组件
 层(boot 期令牌律)。upstream 的 libirqhelp 迁移=本家 rd109+ 的
 架构级参照(不改钉,候令)。
 
+**2026-12 rd112 上游对拍评审加钉(2026-12-11 小役)**:
+
+| 封 | 人/日 | 要点 |
+|---|---|---|
+| `2026-12/msg00125` | Tristan,12-09 | **Subhurd on x86_64 hangs with boot's default exec.static**——x86_64 真机 T400(**同版内核 gnumach 1.8+git20261028!**):bootstrap 挂在 ext2fs 起完 exec 后「startup is never started」;**同一镜像走动态 `ld-x86-64.so.1 <hurd>/hurd/exec` 全通**(startup/proc/auth/shepherd 全链+网络登录);i586 QEMU 静态全通=**静态服务器×x86_64 bootstrap 相位挂死家族**(与本家 rd108-112 静态 rumpdisk/arbiter 枚举相位楔同族;ext2fs.static 在场正常=静态非全灭,判别子=程序×相位) |
+| `2026-12/msg00126` | Thibault,12-09 | 回询「x86_64-gnu QEMU 复试?」——线程未决(12-10 档无后续) |
+| `2026-12/msg00018` | ajrojas,12-01 | `[PATCH gnumach] sched: Avoid overflow in convert_ipc_timeout_to_ticks`——**32 位超时换算溢出上游已修**:millis*hz+999 ≥11.9h 溢出致长超时早回(42949663ms 实回 4m10s)+(mach_msg_timeout_t)-1 立返。**非本役冻结家族**(本役 mach_msg 恒 TIMEOUT_NONE=0);归「时间语义 32 位溢出」族 |
+| `2026-12/msg00004..` | Kelly+Thibault,12-02/03 | `[RFC PATCH gnumach] x86: PAT` 评审态=**本役钉 52f226e 本尊**(上游评审进行中) |
+| 12-07..10 线 | ajrojas+Thibault | surf/luakit abort→**vm_map_enforce_limit ~4GiB 天花板**(x86_64 vm_map 面上游活跃段;与本役 map 写锁候选同域不同层,勿混) |
+| 12-09 线 | 多人 | 「Booting hurd within qemu-system-x86_64 fails」=用户镜像/grub 面,非内核家族;「Failed assertion in gnumach AHCI driver」=驱动断言族,旁线 |
+
+**rd112 对拍判词**:Tristan 线=本役最强上游撞题钉——①同版内核
+(1.8+git20261028)②同静态服务器阵容(--enable-static-progs 族)
+③同 bootstrap 相位挂死④**静态↔动态判别子现成**:动态装载全通。
+**新探针轴=动态 rumpdisk 对照罐**(本家 libstage 的
+librumpdev_*_pic.a 即 PIC 档,动态形可拼;hurd64.raw 有全量
+lib/树可承载)——楔点若随静态↔动态移动=病在静态二进制专属机械
+(静态 TLS/自重定位/static-glibc 行为),不在内核 VM/IPC。
+
 ## 四 · 对拍归位律(上游信号 × 本家读数)
 
 - **撞题三问**:①上游症状与本家读数是同一机制层吗(寄存器/IRQ/
