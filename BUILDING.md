@@ -139,23 +139,36 @@ gcc -static -o mb-hurd i686.o libmoonbitrun686.a -lm
      -net user,hostfwd=tcp:127.0.0.1:2222-:22 -net nic,model=e1000
    ```
 
-3. **配 ssh(ssh 不通先配网)+ 工具核验**——guest console(root
-   登录)依次手敲:
+3. **配 ssh + 工具核验**——官方镜像**开机自动配网**(勘定
+   2026-12-11 离线解剖镜像本体):`/etc/network/interfaces` 声明
+   `auto /dev/eth0 inet dhcp`,rcS.d `S10networking` 开机跑
+   `ifup` → `/sbin/dhclient` 向 slirp 要址(DHCP 链焊死;镜像内
+   留证 = 构建期 dhclient 租约库与 syslog 全录,`10.0.2.15` 到手,
+   `resolv.conf` 焙烤 `10.0.2.3`);`/servers/socket/2` 节点烙有
+   被动翻译器 `/hurd/pfinet -6 /servers/socket/26`。sshd 开机自启
+   (rc2.d `S02ssh`);**root/demo 缺省空密码**(shadow 双空)——
+   guest console 免密登录后只敲一行,设了口令 ssh 才通(sshd 拒
+   空密):
 
    ```sh
-   passwd                                    # 设口令(ssh 密码认证用)
-   cd /dev && ./MAKEDEV eth0                 # 建网卡节点(缺时)
+   passwd    # root 或 demo 下皆可;设口令
+   ```
+
+   gcc 在堂(`/usr/bin/gcc` 符号链),核一眼即可,缺再
+   `apt-get install gcc`——§5 对代链接需 guest gcc;宿主侧
+   `export HURD_GUEST_PW=<口令> HURD_GUEST_PORT=2222`
+   (`guest_run.py` 环境变量契约,口令不进任何仓件)。
+
+   **备刀**(非官方镜像或 ssh 不通时,console 手敲配网连招;
+   `10.0.2.x` = qemu user-net 缺省址,ping 回包同时填 slirp ARP
+   表让 hostfwd 的 ssh 可达):
+
+   ```sh
+   cd /dev && ./MAKEDEV eth0
    settrans -fgap /servers/socket/2 /hurd/pfinet \
      -i /dev/eth0 -a 10.0.2.15 -g 10.0.2.2 -m 255.255.255.0
    ping -c 1 10.0.2.2 && /etc/init.d/sshd restart
    ```
-
-   (`10.0.2.x` = qemu user-net 缺省址;ping 网关回包 = 配网成,
-   同时填 slirp ARP 表让 hostfwd 的 ssh 可达。)顺核
-   `gcc --version`,缺则 guest 内 `apt-get install gcc`(user-net
-   NAT 即通)——§5 对代链接需 guest gcc;宿主侧
-   `export HURD_GUEST_PW=<口令> HURD_GUEST_PORT=2222`
-   (`guest_run.py` 环境变量契约,口令不进任何仓件)。
 
 ## 5. 一键复现(examples/hello)
 
