@@ -135,9 +135,14 @@ gcc -static -o mb-hurd i686.o libmoonbitrun686.a -lm
 
    ```sh
    qemu-system-i386 -enable-kvm -m 2G \
-     -drive file=debian-hurd*.img,cache=writeback \
+     -drive file=debian-hurd*.img,format=raw,cache=writeback \
      -net user,hostfwd=tcp:127.0.0.1:2222-:22 -net nic,model=e1000
    ```
+
+   console 在弹出的 QEMU 图形窗(WSL 下 = WSLg 窗;该镜像 grub 为
+   `gfxterm` 且内核无 `console=com0`,`-nographic` 下终端静默——
+   是输出在 VGA 上,不是死)。GRUB 默认项自动走,~1-2 分钟到
+   login。
 
 3. **配 ssh + 工具核验**——官方镜像**开机自动配网**(勘定
    2026-12-11 离线解剖镜像本体):`/etc/network/interfaces` 声明
@@ -147,14 +152,23 @@ gcc -static -o mb-hurd i686.o libmoonbitrun686.a -lm
    `resolv.conf` 焙烤 `10.0.2.3`);`/servers/socket/2` 节点烙有
    被动翻译器 `/hurd/pfinet -6 /servers/socket/26`。sshd 开机自启
    (rc2.d `S02ssh`);**root/demo 缺省空密码**(shadow 双空)——
-   guest console 免密登录后只敲一行,设了口令 ssh 才通(sshd 拒
-   空密):
+   guest console 免密登录后四行(实跑勘定 2026-12-11 U22SEV
+   官方像;口令自设,不进任何仓件):
 
    ```sh
-   passwd    # root 或 demo 下皆可;设口令
+   passwd                                                    # 设口令
+   echo 'PermitRootLogin yes' > /etc/ssh/sshd_config.d/root-pw.conf
+   /etc/init.d/ssh restart
+   reboot                                                    # 稳妥刀(见下)
    ```
 
-   gcc 在堂(`/usr/bin/gcc` 符号链),核一眼即可,缺再
+   **实跑缺口**:官方像 sshd 全缺省 → `PermitRootLogin
+   prohibit-password`——**root 密码登录被拒**,须显式放开;且
+   restart 在 Hurd 可能不真生效(改了配置、运行中 sshd 仍旧配置
+   = 密码怎么输都 Permission denied),**整机 reboot = 最便宜的
+   干净定谳刀**(重跑同命令即可,磁盘写入已持久)。
+
+   gcc 在堂(实跑读数 14.2.0),核一眼即可,缺再
    `apt-get install gcc`——§5 对代链接需 guest gcc;宿主侧
    `export HURD_GUEST_PW=<口令> HURD_GUEST_PORT=2222`
    (`guest_run.py` 环境变量契约,口令不进任何仓件)。
@@ -191,9 +205,14 @@ PASS (exit=0)`**——runtime 19/26(缺口谱 = §3 实测注),guest
 U22SEV third-party cold-chain PASS (exit=0)`**——第三方机器克隆
 本仓 + 按 §0-§5 从零走到 `hi`,全链读数与暖环境证逐字同谱(i686.o
 ELF 80386 / PASS=19 FAIL=7 同缺口谱 / guest gcc 15 对代链接)。
-注记:该轮起机以等价运维脚本代 §4 第 2 步(qemu 命令行同形:
-i386/KVM/hostfwd),不影响复现等价性。两证 = 暖环境(在役 VM)与
-冷环境(纯净根第三方场)各一。
+   注记:该轮起机以等价运维脚本代 §4 第 2 步(qemu 命令行同形:
+   i386/KVM/hostfwd),不影响复现等价性。两证 = 暖环境(在役 VM)与
+   冷环境(纯净根第三方场)各一。
+
+   官方镜像第三证(2026-12-11,U22SEV 同日):官方 debian-hurd
+   镜像走 §4 主径(自动配网 + PermitRootLogin 刀)→ 同谱全绿
+   (`hi` + `MOONBIT-ON-HURD=0`,guest gcc 14.2 对代链)。三证 =
+   暖环境 × preview 圣盘 × 官方镜像,复现面全闭环。
 
 ## 验收判据(四验)
 
