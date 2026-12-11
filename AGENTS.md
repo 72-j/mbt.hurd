@@ -1299,3 +1299,26 @@ Debian libc csu 与 guest 兼容问题解开后归位。
   **MVP 修正路径五步与验收判词 = 评审茗篇 §十一.5**(M0 装配量测
   → M1 串口自动化 → M2 内核补丁 → M3 叶翻译器(MoonBit)→ M4
   清单驱动软区装配;M1 已由串口路达成大半)。
+
+## 坑账 · 冻场内核栈取证面(rd112 验证轮 2026-12-11;全展开=.workspace/fengling_domain_manual.md rd112 块)
+
+- **幻锚律**:役间环境锚(summary/ctx 所记绝对径)接手必先勘真值
+  再依赖——前役 /root/kvm/stage 全岸落空(本机/A/61/B 四岸 find
+  一轮=分钟级),冻结箱真身靠全盘四类靶 find 现形;路径记忆≠
+  地面事实。
+- **源树船运正形**:浅克仓 `git bundle --all` 缺对象(clone 即
+  拒);正形=本地 autoreconf 生成 configure+tar 树运(4.5MB),
+  对岸免 git 免 autotools。
+- **瞬断机实验形**:KVM+2G guest=瞬断复位触发面(在册「瞬断无
+  痕」指纹=journalctl -b -1 sshd 断连戛然而止);幸存形=TCG 单
+  核+900s 窗+nohup 脱壳跑;盘面 /tmp 文件断电未刷盘不可作幸存
+  预期(serial log 蒸发实录取证=瞬断旁证)。
+- **qemu 6.2 HMP pmemsave 文件名须引号**(裸名被当表达式啃,
+  「invalid char 't'」);冻场 VM 活着=dump 可对活体重发,零重靴。
+- **内核栈走链 VA 全值律**:内核栈上存 VA 全值(8 字节原样)非
+  VA−KERNBASE 的 PA 形——用户态滑移搜索形(rd111)错套内核=全
+  零假读;objdump call 目标无 0x 前缀(正则须容裸 hex);判据
+  函数或被内联(t/static inline)——判据集先 nm 对表再扫。
+- **深帧鲜陈辨**:栈 grows down,低 PA=深帧;深于现停点的帧=陈
+  迹(epoch 层积);鲜链读法=从 syscall 外沿沿调用图下行至最深
+  连贯点;epoch 层积本身=行为史证据(重复过路指纹印栈)。
