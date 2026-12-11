@@ -30,6 +30,13 @@ hi
 MOONBIT-ON-HURD=0
 ```
 
+## 真机重验
+
+`DEPLOY-GATE: 2026-12-11 hello-rebuild guest PASS (exit=0)`——在役
+2222 生产 VM(GNU/Hurd)实跑判词;runtime 19/26(7 缺口谱=
+`BUILDING.md` 勘误值),guest `gcc -static` 对代链接,`hi` +
+`MOONBIT-ON-HURD=0`。前置:`HURD_GUEST_PW` 注入口令。
+
 ## 前置
 
 - nightly 工具链(缺省 `~/kvm/moon-nightly`)与 Debian Hurd sysroot
