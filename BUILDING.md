@@ -188,6 +188,12 @@ gcc -static -o mb-hurd i686.o libmoonbitrun686.a -lm
    ping -c 1 10.0.2.2 && /etc/init.d/sshd restart
    ```
 
+   > **注意(零仓外依赖)**:本链不依赖任何仓外件——`hurd_vm_up` /
+   > `serial_probe` / `inbound_probe` 等为本地 VM 运维位,不在
+   > `scripts/`、亦不在本链任何一步的依赖面。凡起机后 ssh 不通,
+   > 处置全部在上:主径四行(passwd/PermitRootLogin/reboot)+
+   > 本备刀配网连招,**勿寻仓外件**。
+
 ### 官方镜像从零到 hi:走通实录(2026-12-11,U22SEV 全程照抄)
 
 以下即本仓第三方复现的完整走通序列(上文的勘定注记在此收敛为
