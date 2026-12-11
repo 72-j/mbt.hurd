@@ -1,0 +1,272 @@
+diff --git a/device/chario.c b/device/chario.c
+index 9f00e24..2a77090 100644
+--- a/device/chario.c
++++ b/device/chario.c
+@@ -51,6 +51,18 @@
+ #include <device/device_reply.user.h>
+ #include <device/chario.h>
+ 
++/* rd76 kernel farm (campaign instrumentation, not upstream) */
++unsigned rd76_ctr[16];
++unsigned rd76_last_wrc, rd76_last_intr_rc, rd76_last_outq;
++unsigned long long rd76_magic = 0x4b4641524d3736ULL;
++unsigned long long rd76_last2913_dest;   /* 2913 回包 send_always 目标口指针 */
++unsigned long long rd76_last_recv_mq;    /* 最后一个进入 receive 的 mqueue 指针 */
++unsigned rd76_cnt_2913, rd76_cnt_recv;
++unsigned rd76_alloc_fail, rd76_fast_null;   /* rd82: 8KB reply kmsg 分配失败 / 快速路 NULL 回包 */
++unsigned rd76_fast_null_2813, rd76_fast_null_lastid;   /* rd83: NULL 分账 */
++extern unsigned rd76_ctr[];
++
++
+ #include <device/tty.h>
+ 
+ /* If you change these, check that tty_outq_size and tty_inq_size
+@@ -252,6 +264,7 @@ io_return_t char_write(
+ 
+ 	data  = ior->io_data;
+ 	count = ior->io_count;
++	rd76_ctr[0]++;
+ 	if (count == 0)
+ 	    return rc;
+ 
+@@ -297,6 +310,7 @@ io_return_t char_write(
+ 	 */
+ 
+ 	ior->io_residual = b_to_q(data, count, &tp->t_outq);
++	if (ior->io_residual) rd76_ctr[1]++;
+ 
+ 	/*
+ 	 * Start hardware output.
+@@ -312,6 +326,7 @@ io_return_t char_write(
+ 	     * Do not send reply until some characters have been sent.
+ 	     */
+ 	    ior->io_dev_ptr = (char *)tp;
++	    rd76_ctr[2]++;
+ 	    queue_delayed_reply(&tp->t_delayed_write, ior, char_write_done);
+ 
+ 	    rc = D_IO_QUEUED;
+@@ -335,10 +350,13 @@ boolean_t char_write_done(
+ 	struct tty *tp = (struct tty *)ior->io_dev_ptr;
+ 	spl_t s;
+ 
++	rd76_ctr[3]++;
++	rd76_last_outq = tp->t_outq.c_cc;
+ 	s = simple_lock_irq(&tp->t_lock);
+ 	if (tp->t_outq.c_cc > TTHIWAT(tp) ||
+ 	    (tp->t_state & TS_CARR_ON) == 0) {
+ 
++	    rd76_ctr[14]++;
+ 	    queue_delayed_reply(&tp->t_delayed_write, ior, char_write_done);
+ 	    simple_unlock_irq(s, &tp->t_lock);
+ 	    return FALSE;
+@@ -346,7 +364,8 @@ boolean_t char_write_done(
+ 	simple_unlock_irq(s, &tp->t_lock);
+ 
+ 	if (IP_VALID(ior->io_reply_port)) {
+-	  (void) (*((ior->io_op & IO_INBAND) ?
++	  rd76_ctr[4]++;
++	  rd76_last_wrc = (*((ior->io_op & IO_INBAND) ?
+ 		    ds_device_write_reply_inband :
+ 		    ds_device_write_reply))(ior->io_reply_port,
+ 					    ior->io_reply_port_type,
+diff --git a/device/ds_routines.c b/device/ds_routines.c
+index 0db4f8c..4176c38 100644
+--- a/device/ds_routines.c
++++ b/device/ds_routines.c
+@@ -334,6 +334,9 @@ io_return_t
+ ds_device_intr_register (device_t dev, int id,
+                          int flags, ipc_port_t receive_port)
+ {
++  extern unsigned rd76_ctr[];
++  extern unsigned rd76_last_intr_rc;
++  rd76_ctr[11]++;
+ #if defined(MACH_XEN)
+   return D_INVALID_OPERATION;
+ #else /* MACH_XEN */
+@@ -370,6 +373,7 @@ ds_device_intr_register (device_t dev, int id,
+        * Thus, the port won't be destroyed after its task is terminated. */
+       ip_reference (receive_port);
+     }
++  rd76_last_intr_rc = err;
+   return err;
+ #endif /* MACH_XEN */
+ }
+diff --git a/device/intr.c b/device/intr.c
+index ab27cba..e2338be 100644
+--- a/device/intr.c
++++ b/device/intr.c
+@@ -48,6 +48,33 @@ io_return_t irqgetstat(
+   return (result);
+ }
+ 
++/*ARGSUSED*/
++io_return_t irqsetstat(
++  dev_t        dev,
++  dev_flavor_t flavor,
++  dev_status_t data,			/* pointer to IN array */
++  mach_msg_type_number_t count)	/* size of IN array */
++{
++  io_return_t result = D_SUCCESS;
++
++  switch (flavor)
++    {
++#ifndef MACH_XEN
++      case IRQSETPICMODE:
++      case IRQGETPICMODE:	/* upstream acpi sends flavor 0 on some builds */
++        if (count < 1)
++          return D_INVALID_SIZE;
++        pic_mode = *data;
++        break;
++#endif
++      default:
++        result = D_INVALID_OPERATION;
++        break;
++    }
++
++  return (result);
++}
++
+ #ifndef MACH_XEN
+ 
+ def_simple_lock_irq_data(static, intr_lock)
+@@ -211,6 +238,8 @@ out:
+ static void
+ user_irq_handler (int id)
+ {
++  extern unsigned rd76_ctr[];
++  rd76_ctr[15]++;
+   struct intr_list *handler;
+   struct intr_list **prev = &user_intr_handlers[id];
+   user_intr_t *e;
+diff --git a/device/intr.h b/device/intr.h
+index efa7f75..d61d4ec 100644
+--- a/device/intr.h
++++ b/device/intr.h
+@@ -60,5 +60,6 @@ kern_return_t irq_acknowledge (ipc_port_t receive_port);
+ #endif /* MACH_XEN */
+ 
+ extern io_return_t irqgetstat(dev_t dev, dev_flavor_t flavor, dev_status_t data, mach_msg_type_number_t *count);
++extern io_return_t irqsetstat(dev_t dev, dev_flavor_t flavor, dev_status_t data, mach_msg_type_number_t count);
+ 
+ #endif
+diff --git a/i386/i386at/com.c b/i386/i386at/com.c
+index c30fb79..d299c3f 100644
+--- a/i386/i386at/com.c
++++ b/i386/i386at/com.c
+@@ -487,6 +487,8 @@ comsetstat(
+ void
+ comintr(int unit)
+ {
++	extern unsigned rd76_ctr[];
++	rd76_ctr[6]++;
+ 	struct tty		*tp = &com_tty[unit];
+ 	u_short			addr = cominfo[unit]->address;
+ 	static char 		comoverrun = 0;
+@@ -501,6 +503,7 @@ comintr(int unit)
+ 			break;
+ 
+ 		case TRAi:
++			rd76_ctr[7]++;
+ 			comtimer_state[unit] = 0;
+ 			tp->t_state &= ~(TS_BUSY|TS_FLUSH);
+ 			tt_write_wakeup(tp);
+@@ -611,6 +614,8 @@ int comst_1, comst_2, comst_3, comst_4, comst_5 = 14;
+ void
+ comstart(struct tty *tp)
+ {
++	extern unsigned rd76_ctr[];
++	rd76_ctr[8]++;
+ 	int nch;
+ #if 0
+ 	int i;
+diff --git a/i386/i386at/conf.c b/i386/i386at/conf.c
+index 9bdd837..c58d189 100644
+--- a/i386/i386at/conf.c
++++ b/i386/i386at/conf.c
+@@ -156,7 +156,7 @@ struct dev_ops	dev_name_list[] =
+ #endif	/* MACH_HYP */
+ 
+         { irqname,      nulldev_open,   nulldev_close,    nulldev_read,
+-          nulldev_write,irqgetstat,	nulldev_setstat,  nomap,
++          nulldev_write,irqgetstat,	irqsetstat,       nomap,
+           nodev_async_in,        nulldev_reset,        nulldev_portdeath,0,
+           nodev_info },
+ 
+diff --git a/include/device/irq_status.h b/include/device/irq_status.h
+index 1286dc5..3a5ac94 100644
+--- a/include/device/irq_status.h
++++ b/include/device/irq_status.h
+@@ -18,6 +18,7 @@
+ /* Flavor for device_get_status */
+ 
+ #define IRQGETPICMODE		0
++#define IRQSETPICMODE		1
+ # define ACPI_PICMODE_PIC	0
+ # define ACPI_PICMODE_APIC	1
+ # define ACPI_PICMODE_SAPIC	2
+diff --git a/ipc/ipc_mqueue.c b/ipc/ipc_mqueue.c
+index cfd72ca..783f119 100644
+--- a/ipc/ipc_mqueue.c
++++ b/ipc/ipc_mqueue.c
+@@ -197,9 +197,19 @@ ipc_mqueue_send(
+ 		assert(ip_active(port));
+ 		ip_unlock(port);
+ 
++		{ extern unsigned rd76_ctr[]; extern unsigned rd76_last_wrc;
++		  rd76_ctr[10]++; }
+ 		reply = ipc_kobject_server(kmsg);
+ 		if (reply != IKM_NULL)
+-			ipc_mqueue_send_always(reply);
++			{ ipc_mqueue_send_always(reply);
++			  if (reply->ikm_header.msgh_id == 2913)
++				  { extern unsigned rd76_cnt_2913; extern unsigned long long rd76_last2913_dest;
++				    rd76_cnt_2913++;
++				    rd76_last2913_dest = (unsigned long long)reply->ikm_header.msgh_remote_port; } }
++		else
++			{ extern unsigned rd76_ctr[]; extern unsigned rd76_last_wrc;
++			  rd76_ctr[9]++;
++			  rd76_last_wrc = kmsg->ikm_header.msgh_id; }
+ 
+ 		return MACH_MSG_SUCCESS;
+ 	}
+@@ -530,6 +540,9 @@ ipc_mqueue_receive(
+ 	ipc_kmsg_t kmsg;
+ 	mach_port_seqno_t seqno;
+ 
++	{ extern unsigned rd76_cnt_recv; extern unsigned long long rd76_last_recv_mq;
++	  rd76_cnt_recv++; rd76_last_recv_mq = (unsigned long long)mqueue; }
++
+     {
+ 	ipc_kmsg_queue_t kmsgs = &mqueue->imq_messages;
+ 	ipc_thread_t self = current_thread();
+diff --git a/ipc/mach_msg.c b/ipc/mach_msg.c
+index ff5e5b0..1dd4787 100644
+--- a/ipc/mach_msg.c
++++ b/ipc/mach_msg.c
+@@ -1307,8 +1307,14 @@ mach_msg_trap(
+ 		 * Perform the kernel function.
+ 		 */
+ 
++		{ extern unsigned rd76_fast_null_lastid;
++		  rd76_fast_null_lastid = kmsg->ikm_header.msgh_id; }
+ 		kmsg = ipc_kobject_server(kmsg);
+ 		if (kmsg == IKM_NULL) {
++			{ extern unsigned rd76_fast_null; extern unsigned rd76_fast_null_2813;
++			  extern unsigned rd76_fast_null_lastid;
++			  rd76_fast_null++;
++			  if (rd76_fast_null_lastid == 2813) rd76_fast_null_2813++; }
+ 			/*
+ 			 * No reply.  Take the
+ 			 * slow receive path.
+diff --git a/kern/ipc_kobject.c b/kern/ipc_kobject.c
+index b0554d6..dd4e8e4 100644
+--- a/kern/ipc_kobject.c
++++ b/kern/ipc_kobject.c
+@@ -89,6 +89,7 @@ ipc_kobject_server(ipc_kmsg_t request)
+ 
+ 	reply = ikm_alloc(reply_size);
+ 	if (unlikely(reply == IKM_NULL)) {
++		{ extern unsigned rd76_alloc_fail; rd76_alloc_fail++; }
+ 		printf("ipc_kobject_server: dropping request\n");
+ 		ipc_kmsg_destroy(request);
+ 		return IKM_NULL;
