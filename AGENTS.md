@@ -842,6 +842,206 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
    (c)Guix 配方借力(Guix 有 proven hurd-amd64 rumpdisk 建
    制)。
 
+## 坑账 · 通用 ops 面(远程/构建环境操作面;2026-12-10 bootstrap 攻坚
++内核农场取证;2026-12-11 用户令自根仓 AGENTS 迁居归卷)
+
+> 坑账归居律兑现:两波 ops 坑账原落根仓(bootstrap 15:58/农场 22:55
+> 两 commit),本卷为正位,根仓不再留副本。全展开方法论 =
+> `.mingspace/hurd_bootstrap_debug_ming.md`(17 节)+
+> `.mingspace/live_window_breakpoint_ming.md`(6 节);12-10 役账
+> 五笔见 todo 即时账。
+
+- **pgrep 对 15 字截断进程名恒不中**——进程 comm 截 15 字符
+  （qemu-system-x86_64 → comm 存 qemu-system-x86），`pgrep
+  qemu-system-x86_64` 永空、`pgrep -c` 零输出被误读成进程死——
+  误报「守护已死」实为活着持锁（下轮启动报 image lock 冲突才现形）。
+  查活正形 = `ps aux | grep [首字]emu` 括号技（防 grep 自咬）或
+  `pgrep -f` 全命令行匹配。
+- **pkill -f 自咬再犯（家法多次复犯实证）**——ssh 远端复合命令行
+  含模式串时，`pkill -f "模式"` 把宿主 bash 自身匹配进去 → 宿主
+  137、ssh exit 255、后续命令全不跑零输出。**pkill 单笔成令**家法
+  重申；批量清理正形 = `ps aux | grep [模]式 | awk '{print $2}' |
+  while read p; do kill -9 $p; done`（括号技防自咬）。
+- **远端长进程起法 = setsid nohup 全重定向 + 尾 sleep 1**——裸
+  `nohup cmd &` 后立即断 ssh：① nohup 只压 SIGHUP，sshd 会话清场
+  仍可连坐杀进程（后台跑一段后莫名死）；② 不重定向则子进程持
+  ssh 的 fd，ssh 永不返回（客户端超时假象）。正形：
+  `setsid nohup cmd </dev/null >log 2>&1 & echo UP; sleep 1`。
+- **多段锚 patch 的转义泥潭**——插桩/改码脚本经 ssh 多层引号 +
+  python heredoc 传递时转义逐层失真（python 源里的 `\n` 到远端
+  文件成字面 `\n` 或反），锚按记忆写必 miss、assert 炸且已写段
+  全飞。**正形 = 本地生成 patch 脚本文件 → scp 落地 → 远端
+  python3 执行**；落 patch 前 `grep -n` 锚现文（cat -A 验不可见
+  字符），锚按实文不按记忆。
+- **/tmp 重启即清，跨重启资产一律住 stage**——镜像/档案/工具
+  脚本/桩备份住 stage 专项目录；/tmp 只放单轮可丢件。开机后
+  第一件事清点 stage 资产清单（上役位图）再开工。
+- **系统区 444 权限预判**——sysroot/destdir 等构建系统目录默认
+  只读，`cp` 落位 Permission denied 后再补 sudo 是双跑浪费——
+  系统区落位直接 `sudo cp`（双机实证两轮）。
+- **zsh 两咬**：① `=word` 开头参数（`echo ===`）触发 =command
+  展开报 not found——`=` 开头参数一律引号包；② glob 无匹配直接
+  报 no matches found 中断整条链——`rm -f *.deb` 类先 ls 验在场。
+- **管道吞 exit**——`cmd | tail -1` 后 `$?` 是 tail 的，cmd 编译
+  失败被吞、后续 && 链照跑换错档（假读数源头）。判 cmd exit 用
+  `cmd > log 2>&1; echo EXIT=$?` 或 zsh `${pipestatus[1]}`；
+  && 链中 cmd 不套管道。
+- **档案落位双端验**——ar r 换成员后立即 `ar p 档 成员 | 提取 >
+  临时件 && nm 临时件` 双端验（档案侧+成员侧各 grep 一次）；
+  ar r 的成员文件用全径（cwd 错位时 ar 静默不吃、exit 0 假象，
+  实证：刀后档内符号仍是旧形，下一轮启动才现形）。
+- **gdb×qemu stub 协商毒源=宿主 ELF 的非主流 OS ABI**——载
+  GNU/Hurd ABI 的 exe 连 qemu gdbstub 报三连假象（g-packet
+  形长失配 "expected 308 got 608"+「No hardware breakpoint
+  support」+`set architecture i386:x86-64` 拒认——架构明明在
+  合法表里），真因=OS ABI 处理路径毒翻 XML 目标描述协商。
+  正形 = `gdb -iex "set osabi none"` 启动（-iex 先于 exe 加载
+  生效），连接落复位向量干净+hw 断点即刻可种（实证：修后
+  四 hw 断点全武装零假象）。
+- **hw 断点按线性地址咬所有任务**——qemu gdbstub 的 hw bp
+  无地址空间隔离，同基座静态 exe（0x400000）的其他任务
+  （arbiter/acpi）路过同址=假咬连发。正形 = 补丁字节做哨
+  条件 `condition N *(unsigned char *)ADDR == PATCHED`
+  （内存读走 m-packet 恒可信），一次解决任务判别+补丁活体
+  自证；停点上下文再核一遍（rsp 段位/内存哨字节）防 1/256
+  巧合。**寄存器读回双源律**：gdb info registers 偶发垃圾
+  （形错位，读到全错值），qemu HMP monitor `info registers`
+  布局自洽——断点流控用 gdb、寄存器快照用 monitor、内存读
+  x-exam 双侧可靠。
+- **二进制手术转义泥潭（dash printf 版）**——远端 /bin/sh=dash
+  时 `printf '\xeb'` 输出字面 4 字节 "\xeb"、`printf '\0353'`
+  八进制吞位只吃 2 位（写 0x1d 而非 0xEB）——多字节转义在
+  dash 双咬。正形 = **python3 直写**：
+  `python3 -c "f=open(p,'r+b'); f.seek(off); f.write(bytes([...]))"`
+  + 全锚 assert（旧字节序列校验）+ `cmp -l | wc -l` 差异计数
+  对账；手术完 objdump 反汇编双端验。
+- **印通道先验编译产物再信**——源码里的印可能编译期蒸发
+  （MACH_PRINT 宏展开为空：源码有印、反汇编零调用，全 log
+  零印误诊「通道坏」）——判印通道可靠性 = 反汇编核「产物里
+  有没有」；活通道也可能分块缓冲滞留（串口尾≠实际进度）。
+- **串口滞后误标律**——serial 日志分块缓冲，「最后可见印」≠
+  「实际卡点」（三标「X 处冻」实为 X 之后几个函数的死锁，
+  哨阵/CPU 态实锤后翻案）。判卡点三源互证：CPU 态（monitor
+  HLT/CPL）+ 哨阵咬合序（末咬址+未到哨）+ 串口（只作旁证）。
+- **grep -c 零匹配 exit 1 连坐 set -e**——`grep -c` 零匹配时
+  exit 1，脚本 set -e 即死（实证：统计零命中行杀掉手术脚本
+  后半段）。统计用途加 `|| true` 或改 `grep -q` 显式分支；
+  **姊妹条：`pkill -x` 零匹配同样 exit 1**（重启脚本首行
+  pkill 空杀即整脚本夭折）——set -e 脚本头部清理命令一律
+  `|| true` 垫底。
+- **冻场取证 CR3 语境墙 → pmemsave 快照法**——挂死停点落内核
+  idle 态时 gdb 用户态地址全不可译（Cannot access memory），
+  且全车停摆的死锁=哨阵零哨点（借语境换挡的路也封死）。正形 =
+  monitor `pmemsave 0 0x80000000 ram.bin` 全机物理内存落盘 +
+  本地内容签名扫描（已知部分内容的结构按字节锚定位物理副本，
+  32 字节上下文人筛）——翻译依赖清零，快照可携离线后补任意
+  字段取证。**HMP 文件名 `/` 开头撞表达式解析**（invalid char
+  in expression）——pmemsave/save 类命令一律相对路径（落
+  qemu cwd）。方法论全量：bootstrap_debug_ming §十三。
+- **大文件迁移术：单管塌速即分块并行**——双跳 ssh 管迁 7.5G
+  塌到 1.2MB/s（三腿瓶颈+握手抖动），正形 = `split -b 940m`
+  N 段 → N 路 `gzip -1 | ssh | gzip -d` 并行（聚合 3×+ 提速
+  实测 20MB/s）→ `cat` 拼装 → **字节数+md5 双端对账**收官；
+  部分 已传前缀不可续（gzip 流无偏移），弃传重走不心疼。
+- **watcher 反模式三连（压病机实录）**——① 远端命令恒 `exit 1`
+  → until 永循环；② watcher 内嵌 `pgrep -f "模式"` 自匹配自身
+  命令行永真 → 永循环（pkill -f 自咬姊妹）；③ 基线计数法漏
+  首咬（循环启动前已发生的命中作基线 → 首个停点没人喂
+  continue）。正形：终止条件显式可满足（grep -q 找到即
+  exit 0）+ 计数对账含启动前基线 + 有界窗（seq N 封顶）+
+  监工环（supervisor 自动续轮）；病机观察期先把存量孤儿
+  watcher 全清点再开新（二十余个无限 ssh 轮询曾轮番压脆弱
+  机器）。
+- **取证快照会被下轮跑制覆盖**——pmemsave 落盘文件（ramXX.bin）
+  是固定名，下一轮跑制脚本 `rm -f` 同名即清（实证：ram55 系被
+  rd57 覆盖，楔死态学证据只剩卷面文字）。判词落卷要快；关键态
+  学快照落盘即 `mv` 改名归档（stage 目录），跑制脚本 rm 名单不
+  触归档名。
+- **自研内核装载器的 ELF 接受域**——phdr 表迁移（e_phoff 改指
+  尾附段）被拒（头区表假设/AT_PHDR 公式出未映射址）；尾附新
+  PT_LOAD 可过但头表手术有装载面风险；**正形=征用 PT_GNU_
+  PROPERTY 条目原位改写**（CET 提示注记，内核类装载器不消费，
+  p_type=0x6474e553）——头表零手术=装载面零风险。手写 cave 机
+  器码后必 `objdump -b binary` 反汇编逐指令验码（REX.B/W 位错
+  一枚=写飞内存：`mov %r8,%r9` 发成 `4c 89 c1` 实录，B 位缺=写
+  rcx）；trampoline 每次 call 前 rsp%16 须归 0。
+- **跨 boot 常量互证破循环 + 约束法先验映射粒度**——内存签名
+  扫描定位结构时，"长得像"是循环论证；确定性分配下 mtx/cv 指针
+  三 boot 逐位同值=身份铁证，物理落点跨 boot 逐位复现=地址册值
+  终验。mod-2MB 约束仅对 2MB 页映射成立，4KB PTE 碎片映射下失效
+  （页内不变量只有低 12 位）——上约束前先证映射粒度。**长窗判
+  死稳：12min 零增长先行**——TCG 慢放下超时链=分钟级爬行，「冻
+  结」未满 12min 不得写死（rd64：13min 零爬行否决超时链假说）。
+- **探针印=双重污染，正形=零副作用计数器钩**——console 印每印
+  =一次 RPC（印钩打在被钩函数覆盖的调用面=无限自套递归）+时序
+  微移（竞态类冻结可被印「治好」=假阳性治愈）。正形=钩内仅
+  `incl [cave 数据区 dword]`，冻结后 pmemsave+页签名（计数器旁
+  埋 8B 唯一常量）定位读数。**jmp 钩位移必须整指令边界切**——
+  objdump 先验边界，多字节 imm 尾字节最易漏（12B 截断 7B 指令+
+  复刻缺尾字节=两次静默早崩实录；imm 尾 0x00 被后继 push 粘进
+  立即数=解码全移），复刻全量 objdump 逐指令对拍。**boot=竞态级
+  联**——自研内核 bootstrap 多任务链逐段竞态，「冻结位」=该轮竞
+  态落点，跨 binary 比对须同轮同位；探针「治愈」=时序移非修复
+  （rd65：三印=三次 RPC=老冻位自动化解，「ch1 回包之死」假闸现
+  形）；补丁 inert 判定用计数器（钩子从未执行=计数 0=早滞与本
+  补丁无关），环境漂移用基线 A/B 同窗对照。
+- **计数器钩的旗标雷与派生脚本改名律**——`incl` 毁 EFLAGS：位
+  移区尾接条件跳转（cmp→je 活链）时，inc 必须 pushfq/popfq 包
+  裹（实测锚：mig_get_reply_port 前序 `cmpb→je`）；mov 类存取
+  不涉旗标可在窗内顺手做（如末态捕获 kret/回包字段入 cave）。
+  **sed 派生跑制脚本改名必须全量覆盖资源名**（SER/MON/LOG/fifo
+  四件套）——只换主名漏 socket/fifo 名=与上轮残留相撞（rd68
+  mon65/gdbin65 实录，双 qemu 僵局一轮）；**开新跑前清旧跑制脚
+  本进程本身**（qemu 被杀后旧脚本循环空转，会再 spawn 新 qemu
+  污染下一轮）。**资源名与役名不同字面时 sed 锚按资源名不按役
+  名**（rd77 派生再犯：`s/rd75/rd77/` 只中注释行，SER= qemu-u75
+  的 `u75` 字面漏网——派生后必 `grep -nE "新名|旧名"` 逐行核）。
+- **等条件看门环的哨条件对准产物实态不对准包清单**——cross64
+  auto-fire 哨守 `/usr/include/gmp.h` 而 libgmp-dev 装完头文件住
+  multiarch 径（`/usr/include/x86_64-linux-gnu/gmp.h`），哨等到
+  天荒地老；且链早已完工（build-status 三 DONE）——**哨条件先查
+  产物在不在，再谈等什么**。
+- **objdump 窄窗取头尾字节用 head 不用 tail**——`tail -5` 剪掉的
+  恰是入口首指令（位移窗字节全谱靠头部），锚字节采集一律
+  `--start-address=入口 --stop-address=入口+N | head`；或 python
+  直读文件字节（vaddr−DELTA）免剪裁。
+- **glibc 符号别名族是钩位雷区**——`write`/`__write`/`__libc_write`
+  三别名同址但 **`__write_nocancel` 独立成桩**（stdio 内部写走它
+  不走别名族，rd75 WRITE 孔全零破案）；钩 stdio 下游前先
+  `objdump _IO_new_file_write` 核实调目标再选钩位。
+- **快照按内核符号直读**——自编内核带全符号（nm 地址−高端映射基
+  =物理址）+ DWARF 偏移（`gdb -batch -ex "ptype /o struct tty"`
+  一发精确布 offsets），快照=符号直读零搜索；配内容锚验真
+  （tty.t_start==comstart 才信读数）。**符号勘定值随内核重编
+  漂移**——读谱器/账本里的符号硬地址是勘定产物，内核每轮重编
+  .data 布局漂移（rd79 值在 rd83 内核错位 0x20：读数槽全错位
+  但 magic 碰巧对齐=假绿温床；错位读数还能与旧役战报数值「巧
+  合」吻合）——内核换版后符号必 nm 重勘随役入账本，读数怪异
+  先核符号坐标再核行为。
+- **活窗断点法（跨 CR3 语境墙的唯一刀）**（rd84/85 楔死取证
+  两役实证；全量=moonbit-hurd 茗篇 live_window_breakpoint_
+  ming.md）——楔死「谁卡在哪/谁没归/谁等谁」是过程性问题，
+  快照验尸只能看终态，**断点咬合次序本身就是执行流实证**（一次
+  咬合事件顶五轮推演）。正形：hbreak 一律（软断点 0xCC 在多副
+  本 text 竞态下可永不咬，rd84「bp3 永不咬=未归」判词被 rd85
+  hw 双咬翻案——**「不咬」缺席判存疑，「咬」才实证，证据地位
+  不对等）+ 哨字节条件（`*(unsigned char*)ADDR==补丁首字节`
+  防旧副本假咬）+ 咬停时 CR3=被咬任务 vaddr 直读可信 + HMP
+  旁路读 vCPU 终态（RIP/HLT 一句顶三推演）。**计数器恒零先问
+  测量点位置**——计数器排在卡点之后（如 inc 排在卡死的 call
+  后）=恒零测量假象非行为真相；取证钩双层布防（入口+中段），
+  单层链恒零无判读力。
+- **中断面三线对账（rc=0≠线对）**（rd85 实证）——注册返回
+  D_SUCCESS 只证内核按 id 忠实执行（ivect+unmask 全做了），不
+  证「该线是真中断线」；三线对账：①注册线（install 实参断点
+  直读）②真中断线（qemu 面读中断源：兼容模式 IDE=ISA 14/15
+  直连、PCI 设备=INTx line）③unmask 线（info ioapic pin
+  masked 位）——三线不一致=线错配，机制无罪、线号有缺，修复
+  谱完全不同（机制未执行=修代码路径；执行了参数错=修数据/配
+  置面）。姊妹条：PCI 兼容模式设备中断不走 INTx（line 寄存器
+  空），cookie 链取线值先勘设备拓扑（info pci 的 IRQ 行在场
+  否）。
+
 ## 链路图(三段全通,2026-12-04 终形)
 
 ```
