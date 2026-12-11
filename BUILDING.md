@@ -139,8 +139,11 @@ gcc -static -o mb-hurd i686.o libmoonbitrun686.a -lm
      -net user,hostfwd=tcp:127.0.0.1:2222-:22 -net nic,model=e1000
    ```
 
-3. **配 ssh**——guest 内为常用账户 `passwd` 设口令、确认 sshd 活;
-   宿主侧 `export HURD_GUEST_PW=<口令> HURD_GUEST_PORT=2222`
+3. **配 ssh + 工具核验**——guest 内为常用账户 `passwd` 设口令、
+   确认 sshd 活(README 的 hostfwd 形即为此设计);顺核
+   `gcc --version`,缺则 guest 内 `apt-get install gcc`(user-net
+   NAT 即通)——§5 对代链接需 guest 内 gcc;宿主侧
+   `export HURD_GUEST_PW=<口令> HURD_GUEST_PORT=2222`
    (`guest_run.py` 环境变量契约,口令不进任何仓件)。
 
 ## 5. 一键复现(examples/hello)
