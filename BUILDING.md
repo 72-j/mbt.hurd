@@ -135,9 +135,13 @@ gcc -static -o mb-hurd i686.o libmoonbitrun686.a -lm
 
    ```sh
    qemu-system-i386 -enable-kvm -m 2G \
-     -drive file=debian-hurd*.img,format=raw,cache=writeback \
+     -drive file=debian-hurd-i386-20250807.img,format=raw,cache=writeback \
      -net user,hostfwd=tcp:127.0.0.1:2222-:22 -net nic,model=e1000
    ```
+
+   (文件名用 tar 解包出的**实名**,勿写 `*` 通配——qemu `-drive
+   file=` 不做 glob,字面 `*` 直接 Could not open;上游滚动时以
+   解包实名为准,勘定 2026-12-11 = `20250807`。)
 
    console 在弹出的 QEMU 图形窗(WSL 下 = WSLg 窗;该镜像 grub 为
    `gfxterm` 且内核无 `console=com0`,`-nographic` 下终端静默——
@@ -199,9 +203,9 @@ scripts/fetch_hurd_sysroot.sh                # 预期尾行:验证 crt1.o + libg
 # ── 2. 官方镜像取得 + 起机(§4 步骤1-2)──────────────────────
 mkdir -p ~/kvm/official && cd ~/kvm/official
 wget https://cdimage.debian.org/cdimage/ports/stable/hurd-i386/debian-hurd.img.tar.xz
-tar xJf debian-hurd.img.tar.xz               # → debian-hurd-i386-*.img(~3.9G)
+tar xJf debian-hurd.img.tar.xz               # → debian-hurd-i386-20250807.img(~3.9G)
 qemu-system-i386 -enable-kvm -m 2G \
-  -drive file=debian-hurd-i386-*.img,format=raw,cache=writeback \
+  -drive file=debian-hurd-i386-20250807.img,format=raw,cache=writeback \
   -net user,hostfwd=tcp:127.0.0.1:2222-:22 -net nic,model=e1000
 # console = 弹出的 QEMU 图形窗;GRUB 默认项自动走,~1-2 分钟到 login
 
