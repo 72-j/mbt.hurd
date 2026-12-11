@@ -184,6 +184,49 @@ gcc -static -o mb-hurd i686.o libmoonbitrun686.a -lm
    ping -c 1 10.0.2.2 && /etc/init.d/sshd restart
    ```
 
+### 官方镜像从零到 hi:走通实录(2026-12-11,U22SEV 全程照抄)
+
+以下即本仓第三方复现的完整走通序列(上文的勘定注记在此收敛为
+可照敲的顺序;每步预期见注释):
+
+```sh
+# ── 1. 宿主:仓 + 夜版工具链 + sysroot(§0/§1)────────────────
+git clone https://github.com/72-j/mbt.hurd && cd mbt.hurd
+curl -fsS -o install-unix.sh https://cli.moonbitlang.com/install/unix.sh
+MOON_HOME=~/kvm/moon-nightly bash install-unix.sh nightly
+scripts/fetch_hurd_sysroot.sh                # 预期尾行:验证 crt1.o + libgcc.a 在堂
+
+# ── 2. 官方镜像取得 + 起机(§4 步骤1-2)──────────────────────
+mkdir -p ~/kvm/official && cd ~/kvm/official
+wget https://cdimage.debian.org/cdimage/ports/stable/hurd-i386/debian-hurd.img.tar.xz
+tar xJf debian-hurd.img.tar.xz               # → debian-hurd-i386-*.img(~3.9G)
+qemu-system-i386 -enable-kvm -m 2G \
+  -drive file=debian-hurd-i386-*.img,format=raw,cache=writeback \
+  -net user,hostfwd=tcp:127.0.0.1:2222-:22 -net nic,model=e1000
+# console = 弹出的 QEMU 图形窗;GRUB 默认项自动走,~1-2 分钟到 login
+
+# ── 3. guest(在 QEMU 窗口里敲)────────────────────────────
+#    login: root   password: <直接回车,免密>
+passwd                                                    # 设口令(记住)
+echo 'PermitRootLogin yes' > /etc/ssh/sshd_config.d/root-pw.conf
+/etc/init.d/ssh restart
+reboot                                                    # 稳妥刀,必做
+#    重启后 login: root + 刚设的口令;选核:
+fsysopts /servers/socket/2                   # 预期:eth0 10.0.2.15(开机 DHCP 已配)
+gcc --version                                # 预期:14.2.0(在堂)
+
+# ── 4. 宿主:一键复现(§5)─────────────────────────────────
+cd ~/mbt.hurd
+HURD_GUEST_PW=<口令> HURD_GUEST_PORT=2222 \
+  scripts/moonbit_hurd_deploy.sh "$PWD/examples/hello"
+```
+
+预期尾四行:`i686.o: ELF 32-bit LSB relocatable, Intel 80386` /
+`PASS=19 FAIL=7`(+`FAILED: dir fs kqueue socket thread_pool tty
+watch_kqueue` 同谱)/ `hi` / `MOONBIT-ON-HURD=0`。实跑判词 =
+**`DEPLOY-GATE: 2026-12-11 official-image guest PASS (exit=0)`**
+(U22SEV 官方 debian-hurd-i386-20250807.img;scp 需输口令 3-4 次)。
+
 ## 5. 一键复现(examples/hello)
 
 §2-4 的脚本化全链 = `scripts/moonbit_hurd_deploy.sh`(§1 一键件
