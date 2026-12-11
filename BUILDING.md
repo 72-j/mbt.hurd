@@ -41,6 +41,9 @@ binary-hurd-i386。五件清单(缺一不可)以 `upstream.lock`
 [sysroot].debs 为准:libc0.3-dev / libc0.3 / hurd-dev /
 libgcc-14-dev / gnumach-dev。
 
+一键形:`scripts/fetch_hurd_sysroot.sh`(本节步骤的脚本化——索引
+探测/五件定位/解包/验收一条龙;判词同本节实测注)。
+
 **滚动漂移注**:unstable 索引只存现值——文件名戳可能新于 lock
 钉值(实测钉 2.43-8 时索引已滚 2.43-9)。拿到什么跑什么,以本节
 验收判据兜底;floatn 过门旗(第 3 节)挂在该版 glibc 上,版本跨
@@ -120,8 +123,42 @@ gcc -static -o mb-hurd i686.o libmoonbitrun686.a -lm
 ./mb-hurd; echo exit=$?
 ```
 
-预期 = 项目自身输出(如 hello)且 `exit=0`。Hurd 系统镜像取得与
-QEMU 启动 = 启动文档(M1 文档套件候立件,另卷)。
+预期 = 项目自身输出(如 hello)且 `exit=0`。
+
+### guest 系统取得(最小三步;完整启动文档 = M1 候立件,另卷)
+
+1. **取镜像**——官方预装 QEMU 像:
+   `https://cdimage.debian.org/cdimage/ports/stable/hurd-i386/`
+   下 `debian-hurd.img.tar.xz`,`tar xJf` 解包(勘定 2026-12-11:
+   README 示 13.0 版径;本地控制台以 demo/root 免密登录);
+2. **起机**(README 官方形,hostfwd 对 2222):
+
+   ```sh
+   qemu-system-i386 -enable-kvm -m 2G \
+     -drive file=debian-hurd*.img,cache=writeback \
+     -net user,hostfwd=tcp:127.0.0.1:2222-:22 -net nic,model=e1000
+   ```
+
+3. **配 ssh**——guest 内为常用账户 `passwd` 设口令、确认 sshd 活;
+   宿主侧 `export HURD_GUEST_PW=<口令> HURD_GUEST_PORT=2222`
+   (`guest_run.py` 环境变量契约,口令不进任何仓件)。
+
+## 5. 一键复现(examples/hello)
+
+§2-4 的脚本化全链 = `scripts/moonbit_hurd_deploy.sh`(§1 一键件
++ 件级 .pre 留档/滚回律内建;工作区父目录自建——/tmp 易失清场后
+首跑曾咬 link-core ICE `Llvm_target.Error`,真因 = 写 .o 缺父目录
+非夜版漂移,已修入脚本,2026-12-11 实录):
+
+```sh
+export HURD_GUEST_PW=<guest 口令>
+scripts/moonbit_hurd_deploy.sh "$PWD/examples/hello"
+```
+
+预期尾两行 = `hi` + `MOONBIT-ON-HURD=0`。实机判词(2026-12-11,
+在役生产 VM):**`DEPLOY-GATE: 2026-12-11 hello-rebuild guest
+PASS (exit=0)`**——runtime 19/26(缺口谱 = §3 实测注),guest
+`gcc -static` 对代链接,executable-stack 告警 = 已知良性。
 
 ## 验收判据(四验)
 
@@ -135,7 +172,8 @@ QEMU 启动 = 启动文档(M1 文档套件候立件,另卷)。
 - 一切上游版本(三树 commit / 夜版工具链 / sysroot 五 deb)唯一
   真源 = `upstream.lock`;本指南与脚本面一律读 lock,不读记忆。
 - 夜版工具链滚动:取到非钉版 = re-test 全链,升钉 = 役次 commit。
-- 全链另有本地运维脚本(`.workspace/`,现役不入仓)——本指南即
-  其步骤的公开誊真,步骤漂移以脚本实跑为准、勘定后回灌本指南。
+- 核心链脚本已收编 `scripts/`(五件:sysroot 组装/交叉编三段/
+  投喂对代链接);`.workspace/` 仍是其正本区与运维扩展件(现役
+  不入仓)——步骤漂移以脚本实跑为准、勘定后回灌本指南。
 - 许可与再分发义务见 README「二进制分发」节:本仓仅分发源码,
   预编译工件计划亦见该节。
