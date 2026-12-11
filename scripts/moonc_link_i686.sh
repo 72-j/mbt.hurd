@@ -11,6 +11,7 @@ OUT="${2:?}"
 TRIPLE="${3:-i686-pc-gnu}"
 PROJ=$(cd "$PROJ" && pwd)
 MOON="$MN/bin/moon"; MOONC="$MN/bin/moonc"
+mkdir -p "$(dirname "$OUT")"   # OUT 父目录自建(/tmp 易失清场后首跑必咬,2026-12-11 hello 笔4 实录)
 
 cd "$PROJ"
 # 1) 真构建(src.core 必须在堂;成功后 mooncakes 中间件被清,src.core 幸存)
