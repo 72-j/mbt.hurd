@@ -1147,6 +1147,34 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
 - **锁内 printf 引导崩**（rd104 实证）——simple_lock_irq 持锁中
   printf（debug 印轮）=引导黑屏（二分定谳：含印崩/撤印通）——
   debug 印的落点禁入锁区间，印在锁外（unlock 后）或改用计数器面。
+- **旧手术考古律**（rd108 实证）——现役二进制里的每一处 NOP/补丁
+  必须**考古出身**（哪轮打的/当时动机/前提是否仍成立）：前提消失
+  的旧手术=过时伤，继续背着=行为不可解的暗账。rd108 实录：intrthread
+  四发 NOP 是 Gate2/3 时代打的（当年内核 device_intr_register 服务端
+  缺失返 D_INVALID_OPERATION），rd104 内核服务端已活后旧 NOP 反成
+  伤——撤之恢复 register 面。判据：diff 三份代际二进制同地址字节+
+  手册勘该轮判词。
+- **源码真值律**（rd108 实证）——二进制手术前**先读 stage 上对应
+  C 源**（rumpkernel-src 树在盘）：struct 布偏/调用约定/语义裁决
+  全部免费拿，反汇编只证「现状」不证「意图」；malloc 尺寸+movups
+  打包序可交叉实证布偏（rd108 实录：struct irq malloc 0x50 定谳
+  intrline@0x20/sema@0x28，todo 旧猜免考古）。**修语义照源码抄，
+  修位置照反汇编勘**。
+- **boot 期令牌律**（rd108 三形迭代定谳）——rump_init autoconf 期
+  内组件侧只有**单执行上下文**：①`unschedule`=boot-interlock 循环
+  等待（attach 未完 boot 不推进/unsched 等 boot 推进=互等，「不归」
+  机制根）；②持上下文阻塞等待（sem_wait 等 intrthread）=协作者
+  `kthread()→hyp_schedule` 取不到令牌饿死环。**boot 期跨上下文
+  等待的唯一活形=fire-and-forget**（查/填/建线程后立即返回，
+  attach 完成→上下文释放→协作线程异步续跑）——rd108 v3 实录：
+  establish 贯通+双通道 attach 首次达成。判据：HMP stop 读
+  RIP=machine_idle+HLT=全员阻塞死锁形；四站咬序+后站零咬=饿死
+  链定位。
+- **HMP xp 物理读不适用模块 VA**（rd108 实证）——qemu monitor
+  `xp` 走**物理地址**不吃当前 CR3，模块（用户任务）VA 有独立映射
+  时直读=错位读数（0x774004 物理≠ctrA）——读用户任务内存正形=
+  gdb 断点咬停语境（stub 例外面）或 pmemsave+页表手走；HMP 寄存
+  器/stop/系统态读不受此限。
 
 ## 链路图(三段全通,2026-12-04 终形)
 

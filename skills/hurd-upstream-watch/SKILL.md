@@ -42,9 +42,20 @@ description: 获取 GNU Hurd 上游最新进展——bug-hurd 邮件列表归档
 | 同线程 | Damien Zammit,09-26 | NetBSD 用 `-M q35` 绕 piix3;QEMU 缺 IRQ 14/15 的 MADT override |
 | 2025-06 | Damien Zammit | `[PATCH hurd] acpi: Ignore irq 9 requests because PIIX3 ACPI is wrong` + 同名 pc_piix.c 补丁(qemu-devel) |
 
-**对拍判词**:社区两向(真机/QEMU 模拟)与本家 rd104(install unmask
-irq=9 ×2 活体读数)三方同 mechanism——rump 的 compat 路径丢 legacy
-上下文。本家读数补上了他们讨论缺的活体证据环节。
+**2026-12 新帖(rump 中断面换械信号)**:
+
+| 封 | 人/日 | 要点 |
+|---|---|---|
+| `2026-12/msg00037` | Tristan,12-04 | **x86_64 Hurd 真机(ThinkPad T400) rump hdaudio 声音跑通**——Guix rumpkernel 0-20250111;关键句:「rump's PCI code on the Hurd needs **libirqhelp**」——upstream Hurd 侧 rump PCI 中断建立已迁 **libirqhelp**(irqhelp_setup_interrupt 形,Mach 端口通知线程),本家正在动刀的 irqs 链+intrthread+sem 结构=旧世代形态 |
+
+**对拍判词**(rd108 后修正):社区两向(真机/QEMU 模拟)与本家
+rd104(install unmask irq=9 活体读数)三方同 mechanism——rump 的
+compat 路径丢 legacy 上下文。本家 rd108 咬停实证:**compat 路传
+下来的线号=14**(非 9)——qemu 填 9 的 PCI conf 0x3C 直读是非
+compat 器件的读数;本家 install irq=9 的主人=引导链先行组件
+(pci-arbiter/acpi,SCI=9 特征)。真伤在 establish 流的 arg/令牌
+层(boot 期令牌律)。upstream 的 libirqhelp 迁移=本家 rd109+ 的
+架构级参照(不改钉,候令)。
 
 ## 四 · 对拍归位律(上游信号 × 本家读数)
 
