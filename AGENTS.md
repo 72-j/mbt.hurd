@@ -1127,6 +1127,16 @@ server-kit/ clusters/`,候立)、C/rump 装配面(`.playground/vbench/`
   ≤2 枚**；畸形指纹=「下游站咬次>上游站」+「计数器/内存读数与
   指令轨迹矛盾」双征现形即弃读数换单枚重打。单步形（单枚布防+
   stepi batch+逐步读数）=咬面可疑时的终验刀。
+- **stub 旁路律**（rd103/rd96 并档定谳）——qemu gdb stub 对
+  **特殊内存域**（MMIO/设备模拟区）的读写皆**旁路 MemoryRegion
+  模拟**（RAM 直写语义，不触发设备层）：四形写全死实录（set {}/
+  set variable/字节/字，window 恒值 select 写不生效）；读半通但
+  select 写失效则寄存器身份对不上格，读数全挂疑。**例外=断点
+  咬停态的普通 RAM 域**（rd95 咬停走查全正常）。活窗改硬件状态
+  的路=**内核 debug 印轮**（内核侧正形读法 printf 面一次全揭开），
+  非 gdb 写。**monitor-stop 与断点咬停是两套停止机制**——外部
+  stop 后 gdb 须 SIGINT 同步（rd89 家法缺步实录）且 stub 读仍
+  失效（rd96 同现象），断点咬停态读才可信。
 
 ## 链路图(三段全通,2026-12-04 终形)
 
