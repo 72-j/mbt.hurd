@@ -7,3 +7,9 @@ gnumach/0001-rtl8139-netif_rx-short-frame.patch
 # ↑ 0001 短帧下溢三修(2026-12-07 立,dc44e18 后续役):红臂判词在案
 #   (panic 法医,评审茗篇 §十一.3);绿臂编译证候内核交叉工具链勘实
 #   (前置在册),证后转正。
+rump/0001-establish-schedule-before-create.patch
+# ↑ rd87 B1' 刀(2026-12-11 定谳):establish 的 pthread_create 移出 unsched
+#   态(Hurd 单核组件握手窗,rd87 三站断实证);源码形在册——二进制手术等价
+#   形(rd88 三孔)已出役但孔位在卡点下游(rd88 孔自证 SCHEDB4=0),真卡点=
+#   unsched call 内部 interlock 层(rd88 判词自纠 rd87)——本 patch 语义候
+#   rd89 interlock 定谳后重定位;patch 先入库作勘定锚。

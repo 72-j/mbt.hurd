@@ -1,0 +1,24 @@
+--- pci_user-gnu.c.orig-rd87	2026-12-10 09:10:14.219039876 +0800
++++ pci_user-gnu.c	2026-12-11 08:57:06.917913631 +0800
+@@ -375,13 +375,20 @@
+ 
+ 	sem_init(&irq->sema, 0, 0);
+ 
++	/* rd87 fix: pthread_create under rump unschedule wedges the
++	 * Hurd single-cpu component handshake (intrthread never runs,
++	 * sem_wait never returns).  Restore component context for the
++	 * thread creation, then re-unschedule for the sema wait. */
++	rumpuser_component_schedule(cookie2);
++
+ 	if (pthread_create(&pt, NULL, intrthread, irq) != 0) {
+ 		MACH_PRINT("interrupt thread create");
+ 		free(irq);
+-		rumpuser_component_schedule(cookie2);
+ 		return NULL;
+ 	}
+ 
++	cookie2 = rumpuser_component_unschedule();
++
+ 	sem_wait(&irq->sema);
+ 
+ 	MACH_PRINT("returning from establish\n");
