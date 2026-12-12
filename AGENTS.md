@@ -1322,3 +1322,39 @@ Debian libc csu 与 guest 兼容问题解开后归位。
 - **深帧鲜陈辨**:栈 grows down,低 PA=深帧;深于现停点的帧=陈
   迹(epoch 层积);鲜链读法=从 syscall 外沿沿调用图下行至最深
   连贯点;epoch 层积本身=行为史证据(重复过路指纹印栈)。
+
+## 坑账 · 冻场结构直读与线程态取证面(rd113 2026-12-11;全展开=.workspace/fengling_domain_manual.md rd113 块)
+
+- **锁结构直读律**:判锁楔最硬一招=锁结构 raw 直读,先于「找持锁
+  者」——静态结构 nm 址−KERNBASE 即 PA,`struct lock` flags=u32(+8):
+  read_count:16|want_upgrade:1|want_write:1|waiting:1|can_sleep:1|
+  recursion:12;全零+can_sleep=锁自由铁证(rd113 实证:「持写者」
+  楔死判词被锁旗全零直推翻——找谁持之前先验是否真有人持)。
+- **容器基差一改全字段语义**:队列元素=链字段地址(links@0/
+  thread_list@0x20/pset_threads@0x38 各司其职),基取错链=全字段
+  混读(字符串/邻结构字节当字段值);δ 扫描打印多候选对拍+gdb 符号
+  面 raw 读交叉验证(两边吻合才信 offset 考古)。
+- **自由栈幻影律**:内核栈走链命中≠活线——freed 栈缓存旧帧,
+  「七个停车点」可以是自由栈陈迹(rd113 实证:等待桶普查全系统仅
+  6 排队者无一在读者栈区=读者栈全幻影);活线判定以等待桶普查+
+  runq 为准,不走链命中所惑。
+- **等待桶普查法**:全 1031 桶(wait_queue[],hash=~event%1031)走
+  队=全系统睡者画像一张;守护线程睡己队(intr/io_done/net/reaper/
+  swapin)=常态,非守护事件+异常旗组合(WAIT|SUSP|UNINT+sc>0)=线索
+  正身。
+- **TH_SUSP 舞步律**:bootstrap 起服=task_suspend(current_task())
+  (bootstrap.c:822)+boot script task-resume 的舞步;挂起中睡者被
+  唤醒=thread_wakeup_prim 清 TH_WAIT 留 TH_SUSP(UNINT 臂 setrun
+  例外)=醒而不跑;sc>0 睡者=双重搁浅(等分配×等 resume),resume
+  依赖指挥线=指挥线自己卡分配=全剧本淤死。
+- **gdbserver 攻城锤**:冻场 VM=monitor `gdbserver tcp::N`+gdb 带
+  符号 python 走结构树=零偏移猜测(ptype /o 取偏移+parse_and_eval
+  容器换算);raw 偏移考古连撞四墙(wait_event 扫/栈基精确/栈基
+  范围/pset 指针误读)后的正路——活冻场 VM 永远先开桩再考古。
+
+- **重探针单飞律**:大文件读内存的探针(2GB dump 全读形)在低配机
+  必须**单飞+限时+自灭**——双发驻留=2×2GB 挤兑小内存宿主 thrash
+  楔死(init D 态/sshd 数据停/pong 分钟级,远程 pkill 也排 D 队够
+  不着,只能硬重启);跨 ssh 长任务一律 nohup 落盘+产物轮询,禁长
+  连挂等;重分析优先**拉料回岸本地跑**(rsync --inplace --append
+  续传环),不在弱机上跑重型读。
