@@ -1538,3 +1538,55 @@ Debian libc csu 与 guest 兼容问题解开后归位。
   (dirty 0/修形印/fsck 活链/login>)才判稳。
 - **固化评审边界条款**:QEMU piixide/IDE 面读数固化=限此面;换面
   (virtio/SCSI/真机)需重新勘定——固化判词必须带面别限定。
+
+- **rd133 四条坑谱**(2026-12-13;全展开=手册 §rd133 回灌段):①源缺
+  vs build 配置缺区分律(符号缺→先 find 源树(head 截断会漏)→再 nm
+  扫库——补链量级「船源」vs「改配置」定谳前置)②软链写穿雷(ln -sf
+  后 printf > 写目标本体——先 rm 软链再写真文件)③同名符号重复预扫
+  (补链前 nm 扫 multiple definition——链接时才发现=晚)④安全部署
+  双在律(备份群+回滚源验形双在才动 rm)。
+
+- **印面漏点审计律(纪律 24,插桩纪律)**(2026-12-13 rd136 实证)——
+  插桩后先枚举函数全部返点并验证每点有印再跑实验下判词;静默返点
+  藏真断点把勘向引假方向一轮(pci_mapreg_map 5 返点双印只盖 2,
+  EA 面静默 return 1 带偏一轮)——与软断点不作数/正形读法并列
+  插桩纪律三件。
+
+- **rd134-137 AHCI 深水段**(2026-12-13;全展开=手册 §rd134-§rd137):
+  BAR5 深水定性→配置读机制勘正(非 gnumach mechanism——hurd_pci.c.o
+  后端→arbiter RPC)→EA 面静默败定谳(pci_ea_find 败静默 return 1,
+  印面漏点带偏一轮→纪律 24 落册)→修形 c(match 级 mini-map 绕
+  pci_mapreg_map)落地,EA 断点解除。
+
+- **rd138-141 AHCI 链收官段**(2026-12-13;全展开=手册 §rd138-§rd141):
+  rd138 region 搜索面定谳(pciaccess regions[] 全空=pci_device_probe
+  从未被调——枚举面活 probe 面死);rd139 六刀六跑(probe 刀→修形 e
+  return ret(map_range 不回填 regions[].memory)→rump bus_space_unmap
+  panic 三处去除→g5 静态交接(match handle 存文件级静态 attach 复用,
+  **单控制器面别边界**)→h1 pmax 刀(vm_allocate_contiguous pmax=0=
+  上限 0 非「无上限」,DMA32 上限 0xffffffff)→控制器认领+attach 首达
+  +AHCI CAP 真值 0xc0141f05+**irq handler [11] PCI INTx 走
+  device_intr_register 通用路径**(与 legacy IRQ14/15 同构));
+  rd140 亲缘刀(ATA.ioconf `atabus* at ahcisata_pci?`——ioconf 亲缘名
+  错配=盘认领卡点=**T60 社区案「认领了控制器但不探盘」根因候选**;
+  cfdata 按父 cfdriver 名匹配,驱动改名不查亲缘表即同坑)→atabus2-7
+  全认领→wd0 <QEMU HARDDISK> 认领→Ultra-DMA+NCQ→ext2fs 挂载→
+  fsck clean→login> 多用户;rd141 交付态收官(写→sync→干净关机→
+  重启→**跨重启逐字读回**+df 块对账;**中断投递直接实证**=印落
+  device_intr_register handler 被调点,fired 印×28506/boot2 4735
+  次含电平重断言——计数=handler 调用次数非用户态 I/O 次数;
+  login> 面正形=`login USER` 两段式)。
+
+- **rd138-141 工具链坑账**(2026-12-13):①gcc15 对 sysroot 内 -I
+  路径静默丢弃(-v 搜索列表实证)——glibc 树用 -isystem,rump 头做
+  sysroot 外符号链接森林;②gcc15 C23 默认下隐式声明升错误——补
+  -std=gnu11 -Wno-implicit-function-declaration;③debugfs 落盘须
+  -w 旗(裸 -R 只读开,write 静默拒);④Mach 0x40000016=
+  KERN_INVALID_VALUE=同物理区间二次 map 拒(「无效值」非「权限拒」,
+  见码直指 double map);⑤destdir 影子库(-l:libX.a 按 -L 序解析,
+  destdir 旧件排前=修形件从未进二进制——cp 覆盖 destdir 副本+
+  chmod u+w,验印=二进制串数差);⑥nbmake 产物 obj/ 分居(组件库有
+  obj/ 子目录则产物落 obj/;「is up to date」而源目录无件=分居
+  指纹);⑦; 链未刹的陈货假绿(编译红后链续走,旧 .o 全流程假绿
+  ——&& 全链刹车+strings 验新印后才部署);⑧串印查 strings 非 nm
+  (串常量非符号);⑨boot 判词读毕立即收 qemu(4321 占口复现雷)。
