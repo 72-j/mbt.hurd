@@ -172,3 +172,20 @@
 - rd130 ERANGE 根因行级定谳:ext2fs `xattr_entry_replace` size_t
   下溢,缩短 translator 记录替换必 ERANGE——上游条件触发型真 bug,
   修形候选一行挂账不部署。纪律 19-23 落册。
+
+## 网络面交付与 ssh 自动化(2026-12-13,rd145-153 系)
+
+- rd145-152 USB booter 制盘线(wipefs/partprobe 三件套+grub-mkimage
+  prefix 硬编码根治盘序错位+GRUB console 输入损伤形=免打字绕形;
+  61 笔记本 BIOS USB boot 兼容性挂账,syslinux 路重启条件)。
+- rd153 系网络面全链交付:rumpnet settrans 路 wm0 全绿(64-bit DMA+
+  IRQ11 delivery port 直证=战略线②第二证);devnode 桥=缺件正主
+  (官方三连中间一刀);pfinet 官方四步 TCP-OK 实包;网络安装 ssh:
+  apt 验签绿(keyring 档案池正源)+dpkg 簿手术+dropbear 等值替换
+  (openssh-server sid libpam0g 缺=port 滞后)+passive 级联自举=
+  boot 自动起栈——ssh 终验 GNU 0.9 x86_64/SSH-DELIVERY-OK
+  (rd150 三问全落地)。
+- 纪律 25 判词改形律落册(判词随证据修正,改判三件齐落)+悬空门
+  首役立功(图账状态律实弹首拦);茗篇 hurd_net_delivery_ming.md
+  (主律+七律三读法)+工具化 .workspace/hurd_ssh_setup
+  (hurd_ssh_setup.mbtx,HURD-PROVISION 礼服跑 PASS,异机双隧道形)。

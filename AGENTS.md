@@ -1590,3 +1590,57 @@ Debian libc csu 与 guest 兼容问题解开后归位。
   指纹);⑦; 链未刹的陈货假绿(编译红后链续走,旧 .o 全流程假绿
   ——&& 全链刹车+strings 验新印后才部署);⑧串印查 strings 非 nm
   (串常量非符号);⑨boot 判词读毕立即收 qemu(4321 占口复现雷)。
+
+- **rd149-152 USB booter 制盘坑账**(2026-12-13;全展开=手册 §rd149-§rd151+ctx rd152):
+  ①**wipefs 前置律**(旧 iso9660 hybrid 残签坏 grub-install 嵌入——"多个分区标签"
+  警告+"无法嵌入/块列表不可靠"红;制可引导 USB 先 wipefs -a 清签再分区);
+  ②**partprobe 补刀前置**(parted 后内核分区重扫不保证,设备节点缺席即 mkfs 红
+  ——wipefs/partprobe/身份三验=制盘三件套);③**守门串对齐律**(归一化形与比较
+  串必须同形:tr -d 空格归一 CruzerFit vs 比较串写 Cruzer_Fit 下划线=守门误伤);
+  ④**prefix 错位律**(grub-install 嵌入前缀按装机时盘序,真机 BIOS 盘序不同即落
+  rescue 提示符——根治=grub-mkimage -p 硬编码 (hd0,msdos1)/boot/grub+dd 回
+  gap,USB 引导永远 hd0);⑤**GRUB console 输入损伤形**(全角字符/键映射=nsdosl
+  形咬字,rescue 手救四行链不可靠——免打字绕形=硬编码 core+脚本化,一切依赖
+  终端打字的路都当不可靠设计);⑥**/tmp 不持久**(暂存件重启即失——先救后格
+  要落持久位或从 stick 自取);⑦**笔记本 BIOS USB boot 兼容性挂账**(两机两版
+  grub 同症状=共因在 stick/BIOS USB 读形;menu 未现形真因未定谳——syslinux
+  路/异盘重测为重启条件)。
+
+- **rd153 系网络面交付段**(2026-12-13;全展开=手册 §rd153+纪律 25+ctx
+  rd153 系+茗篇 hurd_net_delivery_ming.md):①**缺件正主律**——官方
+  正形五件套(rumpnet 挂 /dev/rumpnet→devnode 桥 `-M /dev/rumpnet
+  wm0`→pfinet 挂 /servers/socket/2 `-i /dev/wm0`→配置面→真包验证),
+  devnode 桥=官方三连的中间一刀(漏桥=pfinet/lwip 都没有接口访问路径);
+  自造链两代判死(boot 链 ${} 插形 4G 验尸:rumpdisk/rumpnet 双分
+  device-master-port=1+next-task=2,task loaded 行可直读出;lwip
+  EHOSTUNREACH 改判「lwip 特有」非 post-boot 无解)。②**passive
+  两面律**——settrans -fg 只记被动记录,fsysopts 首触才起转;全链
+  passive 化=boot 自举(rc2 dropbear 一触级联拉响整栈:socket→pfinet
+  →devnode→rumpnet→wm0 认领+IRQ11,零手工排程;二度冷 boot 复现)。
+  ③**判词改形律**(纪律 25)——判词随证据修正,改判三件齐落(旧判词
+  承接注/新判词正卷/受影响挂账换 owner)。④**网络安装 ssh 交付**:
+  apt 全绿(InRelease 验签+Packages 14.8MB@1179kB/s;keyring 档案池
+  正源=池中 keyring 包解 .asc,串口 echo 直推 trusted.gpg.d;trusted
+  窄窗关窗走整行重写)/dpkg 簿手术(14 重复实例 awk -v RS= 段式去重
+  +login/passwd 幻影 pam 依赖段落域删,bak 托底)/openssh-server sid
+  装不了(硬 Depend libpam0g 不在 port+systemd 簇)→**dropbear 等值
+  替换**(libc6+zlib1g 即活)/拒因谱三连(authorized_keys 严 perms
+  700/600+/etc/shells 缺档=invalid shell rejected+login> 预认证
+  执行面吃命令=读通写拒「命令面能执行≠已认证」)/qemu hostfwd 重启
+  →**ssh 终验 GNU 0.9 x86_64/SSH-DELIVERY-OK**(rd150 三问全落地)。
+  ⑤**工具化**:.workspace/hurd_ssh_setup(hurd_ssh_setup.mbtx,六
+  stage,HURD-PROVISION 判词,异机双隧道礼服跑 PASS;幂等复跑零返工)
+  +茗篇七律三读法。
+- **rd153 系工具链坑账**:①python str+encode 双反斜杠把 \n 变字面=
+  命令无终结符挂续行(shell 静默等待——补发换行引爆;**bytes 字面量
+  直发为正形**);②sed 含 `[` 的正则经多层转易变字面字符类首符静默
+  失配(trusted=yes 关窗失手——含括号改写走整行重写);③dropbear
+  2026.95 废 -v 旗(-E stderr 仍活,invalid shell 一行直指 /etc/shells
+  缺档);④**发行版内嵌 async 面 ≠ registry @0.22.4 面**(peek 门/
+  read_until 收 String marker/write 收 io.Data/split 返 Iter/
+  trim→to_owned;勘 API 必对 registry 版 mbti,别读 ~/.moon/lib 内
+  嵌件);⑤MoonBit mbtx 编译坑:sync fn 调 async 色 [4149] 全链染
+  async/self 缺注 [4074]/Bool 无 .not() 方法(!(…)) /main 返注
+  E3003(async fn main{})/String 无 to_int(手写折叠)/「发行版内嵌
+  async 面≠registry@0.22.4 面」勘 API 必对 registry 版 mbti(勿读
+  ~/.moon/lib 内嵌件)。
