@@ -49,7 +49,13 @@ epoll/kqueue/IOCP,须补 `io_select` 臂;同步面先行);**评审日只评未�
 血统明示/缘起/架构/官方用语)并二次加工(去外链/去茗篇引用/去切口话;
 「测试门与演进位」节与「不作卖点」条为用户手删,不恢复)——产品名
 FenglingOS / 项目代号 FlyDomain(仅代号,内核非 Linux)/ 项目名
-`thy1016/moonbit-hurd` 三名并存,仓名不动,2026-12-06**);实验
+`thy1016/moonbit-hurd` 三名并存,仓名不动,2026-12-06**);图账使用体验
+评审 = `.mingspace/graphled_usage_review_ming.md`(rd120-121 两役落账
+实录:check 把守价值实证——拦「假设 established 直写」与「superseded
+缺收束边」两次体例错/摩擦五项全文档级(状态枚举无文档/ falsifies 名实
+差=收束语义/gen 手写双路径/check 单条截断/candidates 判读工具未成
+习惯)/账面结构哲学勘定(过程态三值与结论态分账、状态变迁役背书),
+2026-12-13);实验
 时序报告 =
 `.workspace/hurd_env_report.md`(环境战)+
 `.workspace/cross_chain_report.md`(交叉链战);脚本 =
@@ -1358,3 +1364,177 @@ Debian libc csu 与 guest 兼容问题解开后归位。
   不着,只能硬重启);跨 ssh 长任务一律 nohup 落盘+产物轮询,禁长
   连挂等;重分析优先**拉料回岸本地跑**(rsync --inplace --append
   续传环),不在弱机上跑重型读。
+- **pkill -f 自咬·ssh 远端变体**(2026-12-12 rd118 实录):远端复合命令
+  行含模式串照样自咬——ssh exit 255=远端 bash 被自家 pkill 杀,链中副
+  作用已发生部分不受控(VM 死了补丁没跑);括号技 `rd117-mo[n]` 正形=
+  括号必须落在**模式字面自身**,护不住同命令行他处字面(t5 役28 条的
+  远端扩面);标准动作=杀后台件 `pkill -f "keywor[d]"` 单笔成令,杀后
+  先 `pgrep -c` 核副作用再走下一步。
+
+## 坑账 · 图账判读面(graphled 2026-12-12;全展开=.workspace/fengling_domain_manual.md 图账役块)
+
+- **指针图零拷贝律**:图账(tools/graphled/,判读面与 farm 跑制面平级)
+  节点只带 home 指针+边+判读签名 tags,**定谳本体永远住手册/commit**——
+  图是 ctx 索引行的结构化升级;抄内容进图=第二本手册=分叉腐化之源
+  (四层写时定位律的图面引申)。
+- **判读双面律**:judge(签名 tag 子集匹配)恒返双面——适用律+
+  **死路勿重走**(证伪假设带 falsifier 役号);防复发只存适用面不存
+  证伪面=半张图(六次 K 滑教训的图面解)。
+- **状态律 check 把守**:open 假设须有 opens 边零 falsifies 边;
+  falsified/superseded 须有 falsifies;verdict 须有 establishes;refined
+  须有入向 refines;悬空边/重复 id=FAIL——账本与状态分叉在落图当拍
+  暴露,不过夜。
+- **词表=数据律**:vocab.toml 是唯一词汇源,加节点/边类型=加数据
+  graph_gen.mbtx 零改;发射器唯一硬编码面=边发射指令键集
+  (establishes/falsifies/opens/uses_tools/refines/applies_to/
+  concerns/blocked_by)——键集之外一切名字全是数据。
+- **REGEN≡账本 SKIP 语义**:热图 golden(bench/heatmap.txt)对拍;
+  账本演进≠红=SKIP(数据面正常生长),役毕 update-bench 重冻结;
+  渲染零时间戳=确定性前提。**字符数≠字节数**:中文 UTF-8 文件长度
+  印=字符数,按字节 truncate=腰斩行(2026-12-12 自伤实录)。
+- **役毕落图流程**:新役 `gen --campaign=rdNNN` 出骨架→役毕随 ctx
+  落卷**同笔**补边;新定谳先入 nodes/verdicts.toml 注册
+  (id+home+match_tags)再 establishes——图账不落=下轮判读盲区。
+
+## 坑账 · rd120-121 锤场段(2026-12-12/13;全展开=.workspace/fengling_domain_manual.md §rd120/§rd121+纪律表 15-18)
+
+- **IRQ 递达双层根因**:rd39 疤痕(注册被剔)之上第二层=device_intr_ack
+  传 COPY_SEND 而 delivery_port right=RECEIVE→MACH_SEND_INVALID_RIGHT
+  静默丢→遮蔽永锁;修=desctype 改 MAKE_SEND(register 同形已验)——
+  ack 任一环断=线永久遮蔽=每命令 3s 超时(intr.c queue_intr 状态机)。
+- **bufq MODULE 单刀**:bufq_alloc no strategy=bufq_disksort.o 未链接
+  (MODULE 走 link_set_modules 零强符号);整库化会全扰动组件序——单刀
+  解包显式进链接行=组件序零扰动。
+- **ENXIO 双层**:外层=fsys_getpriv 口源(trivfs_S_fsys_getpriv 强返
+  control);内层=/dev/rwd0d open errno78=RUMP_COMPONENT(SYSCALL) 缺席
+  (link_set 9→11 条补 rumpvfs/rumpkern_syscalls.o)——**修后引导链
+  贯通到 shell**(amd64 线 rd110 冻结以来首次)。
+- **哑锚 RC=0 假成功/编译失败删产物/sysroot root 属主 ar 败**——
+  三犯谱全文=手册纪律 15;**组成差家族第七例**(零强符号永不拉)=
+  纪律 16;**两线混记**(i386 验收≠amd64 线)=纪律 17;**负结论过判**
+  (零读数≠真阴性)=纪律 18。
+
+## 坑账 · rd122 根治线段(2026-12-13;全展开=.workspace/fengling_domain_manual.md §rd122+纪律 19)
+
+- **s_state 判读相反**:Hurd 缺 EXT2_VALID 位即强制 RO(hyper.c:154-163)
+  vs e2fsprogs 对 0 判 clean 零写位——**e2fsck -fy 全绿不置位**;
+  debugfs set_super_value 静默不落(哑锚 bin 工具变体);正刀=python
+  直写 superblock+0x438 u16+读回验。dirty boot 一次=挂载快照归 0,
+  之后干净关机也不写回(死循环,host 置位破一次)。
+- **干净关机自持环**:reboot-hurd→startup 四通知→libdiskfs dosync
+  写回 VALID 位→qemu -no-reboot 退;**自持环 CONFIRMED**(第二走位=1
+  保住)——杀前 sync 律=纪律 19;kill -9 破环需 e2fsck 重置。
+- **runsystem dangling symlink**=`#` shell 直出真因(launch_something
+  三连试 startup.c:1372;alternatives 未配)——ln -s runsystem.hurd
+  修复,login 横幅候 boot 验证;**console-run EACCES=boot 时序良性印**
+  (活面 echo >/dev/console RC=0 实证,term active 接管);
+  **proc priority no access=上游良性**(task.c:1168 max_priority 墙,
+  记录不修)。
+
+## 坑账 · rd123-124 多用户交付段(2026-12-13;全展开=手册 §rd123/§rd124)
+
+- **serial log 法器**:qemu `-chardev socket,...,logfile=<log> -serial
+  chardev:ser0`=交互+全印落盘双全——判据印 grep 直取(裸 telnet 形
+  印序不可回看的根治)。
+- **`#` 分支判据**:L359 `Starting runsystem` 印=try0 命中(runsystem.
+  hurd 在跑);`runsystem: N: /usr/libexec/rc: not found`=multi-user
+  分支缺件回落 singleuser——两种 `#` 语义差=离多用户差两件 vs 差整链。
+- **debugfs 命令级差异**:write 正常落盘,`set_super_value` 静默 no-op
+  (1.46.5)——同一工具命令级验,不能以一命令验全工具。
+- **交叉编 _GNU_SOURCE 一雷双咬**:program_invocation_name+strerror_r
+  GNU 签名——hurd 源单件手编旗谱=`-D_GNU_SOURCE -I<sysroot 头径组>
+  -I<源子包> -static`。
+- **多用户交付链终形**:runsystem.hurd→rc(→/etc/hurd/rc symlink)→
+  runttys(交叉编,依赖=libshouldbeinlibc+libutil 最轻 daemon)→
+  /etc/ttys→getty→`login>`——**横幅交付态达成**(rd124);认证链
+  活体验收=Invalid password 拒绝路径真走;inittab getty 行=死配置
+  (runsystem.hurd 替代 sysvinit,runttys 按 ttys 拉起)。
+
+## 坑账 · rd125 fsck 补件+认证登录段(2026-12-13;全展开=手册 §rd125)
+
+- **debian-ports 架构件径**:hurd-amd64 deb 住 pool-hurd-amd64/ 特有
+  布局,权威径=Packages.gz(binary-hurd-amd64) 的 Filename 字段;
+  root 属主缓存目录下载走 /tmp 转径不代改权限。
+- **补件反紧链效应**:fsck.ext2 缺=警告继续;在+设备链断=fatal 回落
+  ——**补件前勘失败语义谱**;容错正道=fstab fs_passno 0。
+- **fsck 设备链断点(挂账 rd126)**:storeio→@/dev/disk→/dev/rumpdisk
+  翻译器 died;直 typed store 被 settrans busy+RO 双拦;根疑=device
+  master 口传链。
+- **置位后盘写=位面嫌疑人**:debugfs 抹位论立破实录(rd125 首挂归罪
+  16 会话,rd125c 无 debugfs 仍 dirty 破论)——位面谜真身=读者侧
+  偏移/语义差(rd126 候);无实证不立论。
+- **认证正向活体终验(rd125d)**:login root→Password→bash root shell
+  →df 7.0G/21%→id uid=0——多用户认证登录全链闭环;root 密码重置
+  +tester 建=debugfs 三件套 dump→edit→rm→write 全 readback 验。
+
+## 坑账 · rd126 双深水面段(2026-12-13;全展开=手册 §rd126+纪律 20)
+
+- **位面标准刀判词**:clean 态只认**停机 e2fsck -fy 全量会话**(双例
+  复现);python 2 字节 s_state 置位=不可靠刀弃用(位字节=1 坐实仍判
+  dirty——e2fsck 重写整个 sb vs 补丁只动 2 字节的差,读者侧精确字段
+  深挖面)。
+- **fsck 设备链定性**:死点=@/dev/disk 文件节点链(rumpdisk passive
+  翻译器第二实例撞全局态=died);**绕开形=storeio 直 typed store
+  临时节点(open 成功实证)**;挂载中盘并发读挂死(rumpdisk 第二实例
+  面)——fstab pass0=运维正道,链修候拍。
+- **grep -c 零计数=exit 1**:后台探针判读正形(失败态≠探针病)。
+
+## 坑账 · rd127 fsck 链根治段(2026-12-13;全展开=手册 §rd127)
+
+- **settrans 替换写 ERANGE**:-g/-p 对既有 passive 记录替换都 ERANGE,
+  新建节点 passive-only 写活(touch+settrans -p 两步)——绕行正道=
+  新节点(/dev/wd0s1r);替换路径=ext2fs set_trans 深挖挂账。
+- **「挂死」判词审计**:fsck 五 Pass 全程跑通勘误 rd126 静默挂死判
+  ——静默 150s=Pass 1 扫 7G 慢+管道 head 不回串口;**判挂死前先勘
+  扫描时长与回显路径**(纪律 18 家族);源码面佐证=bd 复用+rdlock
+  无锁死候选。
+- **fsck 根治终态**:挂载态五 Pass 实证(root 盘恒挂=挂载态即唯一
+  态);运维链=e2fsck 刀+reboot-hurd 环+pass0+wd0s1r 节点四件套。
+
+## 坑账 · rd130 ERANGE 根因定谳段(2026-12-13;全展开=手册 §rd130)
+
+- **ERANGE 根因行级钉死**:ext2fs/xattr.c:383 xattr_entry_replace 的
+  `new_size - old_size > rest - 4`——size_t 无符号下溢(新记录比旧
+  短时负差变巨值恒真)→**缩短 translator 记录替换必 ERANGE**(Hurd
+  ext2 passive 记录=gnu.translator xattr,settrans 替换路径过此函数)。
+- **受控三连实证**(/tmp/xt1):新建 RC=0→加长替换 RC=0→缩短替换
+  ERANGE 必现——与 /dev/wd0s1 案(44B→34B)完全吻合。
+- **定性**:上游条件触发型真 bug;日常面无碍(新建/加长/新节点全通);
+  修形候选一行(new_size>old_size 前置)**挂账不部署**——勘定≠修形,
+  根因方向定谳即收。
+
+## 坑账 · rd128 日常面段(2026-12-13;全展开=手册 §rd128)
+
+- **procfs「已在」勘定法**:settrans busy+ls 出 PID 目录=active 已挂
+  正形——补缺前先勘「是否已在」;pass0 拆致命会连带放行下游挂载步
+  (纪律 20 涟漪面)。
+- **mtab=procfs 下游**:symlink /etc/mtab→/proc/mounts,procfs 活则
+  自动复通——非独立补件面。
+- **deb alternatives 形先勘**:ps.procps 本名+ps symlink;镜像原有
+  ps-hurd 并存不冲突。
+- **ps ax=架构判词活体复证器**:进程谱直读 bootstrap 链全参
+  (pci-arbiter 端口参/ext2fs -w/term active/pflocal)——判词勘证
+  优先 ps 而非考古(勘证工具升级)。
+
+## 坑账 · rd129 rd117-②③ 收口段(2026-12-13;全展开=手册 §rd129)
+
+- **死亡条件消解=取证任务消解**:连坐死条件(#GP)不在现役链,ps 活体
+  即收口——不追已消失条件的取证。
+- **修形最小影响面选型**:pset-empty 挂只免 kernel_task 直生
+  (parent_task != kernel_task 条件化),他 task 语义原样——真 bug
+  修形的兜底原则。
+- **mach_print 局部 extern 形**:include syscall_subr.h 拖
+  mach_msg_timeout_t 依赖链——印面用局部 extern 声明绕 include
+  图谱。
+- **debugfs 无 cp 命令**:备份先勘命令存在性;回滚源定谳前 gzip -t
+  验形。
+
+## 坑账 · rd131 三跑定稳段(2026-12-13;全展开=手册 §rd131)
+
+- **fsck 链语义升级谱**:pass0 容错刀(纪律 20)→设备链根治(rd127)
+  →**pass1+活链节点**(fstab 设备字段指 wd0s1r)——容错与根治是
+  两个阶段面,根治后容错应升级为真跑。
+- **N 跑定稳的 boot 链应用**:单 boot 不作数,三跑逐字节同谱
+  (dirty 0/修形印/fsck 活链/login>)才判稳。
+- **固化评审边界条款**:QEMU piixide/IDE 面读数固化=限此面;换面
+  (virtio/SCSI/真机)需重新勘定——固化判词必须带面别限定。
