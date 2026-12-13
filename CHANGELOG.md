@@ -131,3 +131,44 @@
   证旧谱漏计)。
 - 坑账五笔回灌 AGENTS 交叉链面(10-14);WSL 代打场闲置掐机
   运维注随册。
+
+## 复现面三证闭环与三审补齐(2026-12-11)
+
+- 三审驳回「无 hello 源码与交叉构建入口」当日补齐:examples/hello
+  入仓(`727733c`)+ scripts/ 交叉构建五件(`c88c8e4`/`db0ab3e`,
+  口令环境变量注入,仓内零凭据)+ BUILDING §1/§4/§5 复现章。
+- 官方镜像离线解剖勘定(debian-hurd-i386-20250807.img):开机
+  自动配网六证(interfaces dhcp / S10networking / dhclient / 构建期
+  租约与 syslog 全录 / resolv.conf / socket/2 被动翻译器烙印);
+  实跑缺口 = PermitRootLogin 缺省拒 root 密码 + sshd restart 不真
+  生效(整机 reboot = 定谳刀);§4 走通实录五段照抄形入卷。
+- 三环境判词同谱全绿:DEPLOY-GATE(暖环境)/ REPRO-GATE(U22SEV
+  第三方冷链)/ official-image(官方镜像第三证),均 `hi` +
+  exit=0——复现面全闭环;三轮审核处置录归卷申报书 §七。
+
+## 冻场取证八律与图账判读面(2026-12-12)
+
+- rd113 冻场取证八律沉淀(`8cd3914`,AGENTS 坑账段):锁结构直读 /
+  容器基差 / 自由栈幻影 / 等待桶普查 / TH_SUSP 舞步 / gdbserver
+  攻城锤 / 重探针单飞 / 分岸律——全展开住工程手册 rd113 块。
+- 图账 graphled 判读面落成(判读签名 30 词 + judge 双面律 + 状态律
+  check 把守);rd114 kmsg 解剖·丢失唤醒机制定谳;rd118-119 IRQ
+  递达双层根因(device_intr_ack COPY_SEND 静默丢)+ fsys_getpriv
+  链断定谳;rd120 重刀-lite 全链(ds_ 双卫兵 / IRQ 链通 / bufq 单刀)。
+- rd121 ENXIO 战役:**引导链贯通——amd64 自拼线自 rd110 冻结以来
+  首个到 shell 的靴**(ENXIO 双层根因;全展开住手册 §rd121)。
+
+## 持久化可靠与交付态(rd122-132,2026-12-13)
+
+- 拍令群十役(`6a3d073`,AGENTS 坑账段):rd122 根治线(s_state
+  判读相反定谳 + 干净关机自持环 CONFIRMED);rd123-124 多用户
+  交付链终形 runsystem→rc→runttys→ttys→getty→login>(serial
+  log 法器);rd125 认证正向活体终验(login root→bash→`id uid=0`,
+  amd64 线首例)。
+- rd126-127 fsck 链根治(位面标准刀 = clean 态只认停机 e2fsck 会话;
+  设备链死点定谳 + 绕开形);rd128 日常面(procfs / mtab / ps 复证
+  器);rd129 rd117-②③ 收口;rd131 三跑定稳——**固化判词限
+  QEMU IDE 面**。
+- rd130 ERANGE 根因行级定谳:ext2fs `xattr_entry_replace` size_t
+  下溢,缩短 translator 记录替换必 ERANGE——上游条件触发型真 bug,
+  修形候选一行挂账不部署。纪律 19-23 落册。
