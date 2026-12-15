@@ -1731,3 +1731,32 @@ Debian libc csu 与 guest 兼容问题解开后归位。
    for 循环,禁 `cat 四件|md5sum` 拼接对拍)——出向出口与入向罐
    对偶:入向罐=golden 对拍发射器,出向链=发射产物对拍参照片,
    两向同源即三方闭环成立。
+
+## 坑账 · 臂C 车验段(miggen machprobe 桩真机 PASS+勘定;
+2026-12-15;判据=PROBER: PASS 双轮 f1ff8065;全实录=
+.workspace/prober/README)
+
+1. **盘面勘验件 sudo 形+fallback 词两义分账**(NO-PROBER 假读数
+   案)——qemu-nbd 挂盘后 /dev/nbd0p1=root 属主,thy 的 debugfs
+   直跑 Permission denied **空输出**;`debugfs|grep X || echo
+   NO-X` 把「工具没跑成」与「证据不在」合并同词=假读数(注盘
+   丢失疑云一轮实案,真况=文件在盘、md5 三闸闭环)。正形=盘面
+   勘验件(debugfs/盘面 md5sum)一律 sudo 形;fallback 判据词
+   必须两义分账(工具没跑成≠不在)。
+2. **盘锁 && 链断连坐形**——挂盘链 `mount && cp && md5 && umount
+   && nbd -d`:中段权限咬(盘面 root home 0700,thy 读不了)断链
+   → umount/-d 不跑 → 下轮 qemu-nbd 写锁拒。判形=盘锁报错先勘
+   上轮残留挂载(`mount|grep nbd`+补 umount/-d);清场步骤独立
+   成笔,或验闸步骤全 sudo 形免断。
+3. **gnumach flavor 谱≠Darwin 谱**——mach flavor 常量跨内核
+   谱分叉:THREAD_BASIC_INFO gnumach=1(sysroot mach/thread_info.h
+   实证;Darwin=3),凭记忆写 flavor 即错——写前 grep sysroot
+   头家法再证;COUNT=sizeof 宏算形(thread_basic_info_data_t/
+   sizeof(natural_t))直用无虞。
+4. **get_state err=4 双探勘定形**——get_state 拒(KERN_INVALID_
+   ARGUMENT)时补发 thread_info(THREAD_BASIC_INFO):收+run_state
+   印 = 线程活,拒在内核状态导出面(gnumach x86_64 语义;车验
+   实录 THREAD 0 run=1 活线程同 flavor 被拒);也拒 = 线程/port
+   面真拒。附活证:主线程勘自己时 run=3(TH_UNINT)= 普查仪
+   自观测「等待者」实态——仪器自洽的活标本(run_state 值表
+   1=running 2=waiting 3=uninterruptible 4=halted 5=stopped)。
