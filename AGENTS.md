@@ -1760,3 +1760,35 @@ Debian libc csu 与 guest 兼容问题解开后归位。
    面真拒。附活证:主线程勘自己时 run=3(TH_UNINT)= 普查仪
    自观测「等待者」实态——仪器自洽的活标本(run_state 值表
    1=running 2=waiting 3=uninterruptible 4=halted 5=stopped)。
+
+## 坑账 · 真机四轮+rd170 链考古段(2026-12-15;判据=61 真机三轮死点定谳
++A 机两轮+rd170 链零 undefined;全实录=茗篇 §四 48 条七钉)
+
+1. **真机死点账(61=A 两谱)**:61 AMD FCH(AHCI)三轮=IDENTIFY
+   failed→几何零→root 挂不上;61 IDE 轮=盘不可见(piixide 对 FCH
+   IDE class 未认领,非驱动缺席——翻案:librumpdev_piixide.a 在
+   构形);A Intel 6 系 IDE 轮=piixide 认领+wd 活+**读 I/O lost
+   interrupt 死循环**;A AHCI 轮=IDENTIFY 半败(half valid BIOS
+   geometry+几何零)+第二口全败——三谱同咬 ATA 完成中断/IDENTIFY
+   数据面,硬件绕行死,内核面修=唯一主案。
+2. **DIOCG fail 行二义判**(真机 boot 判读):`DIOCGSECTORSIZE ioctl
+   fails`+`ext2fs part:N:device:wd0: No such device` 两行连出——
+   **基线活体不打这两行**(基线:wd0 认领→ext2fs 挂成→login,无
+   此二行);真机/rd170 件打=**真死点行**(非过路行)——单行判
+   前先跑基线对照定二义。
+3. **硬件老毛病机=车验噪声源**——b 机硬件随机重启(19:05 实录,
+   uptime 直证):重启后车验窗死形漂(基线四连死,死位 rd138 init
+   后静默)——**死窗死位漂移=非确定实锤,单发死形不作判读料**;
+   N 跑定稳先判「场噪声 vs 件面」(同 md5 产物死形恒=产物面),
+   异场对照刀(车场迁移健康机)=死因归属终判。
+4. **rd170 重链十一发收敛账**(全录茗篇 48 条七钉):undefined
+   832→475→40→31→4→0;交集法改名管道(U∩库集 3782 集)/纯
+   destdir 头树单编正形/ar 三雷(basename/索引过期/同名撞)/
+   MIG -x c+objcopy 用户侧改名/multi_stream stub 四件/libmachuser
+   回植(接管役摘净守卫幂等自洽);链红先看 multiple definition
+   再看 undefined(直对象与装配库同名件双定义=直引+手术摘净二选)。
+5. **报停存档**:rd170 件 boot 死(五刀二分+符号 diff 全排件面,
+   死形三变)——死因层=二分覆盖外;候选假说 H1(直写印=风暴节流
+   器)已破(刀 J 直写恢复仍死);段手术形=接刀候选(基线活体恢复
+   后);rd170 件面(b33e0189/455c224b/30288f45 三世代 .static)存
+   b 机 stage 备勘。
