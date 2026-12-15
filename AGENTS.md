@@ -1697,3 +1697,37 @@ Debian libc csu 与 guest 兼容问题解开后归位。
 7. **CORPUS-RUN=解析器改动回归门**——禁倒序律的执行形:解析器 edit
    后 119 件语料重跑 PASS 才收(ident 链扩后 119/119 复跑在案);
    只跑罐不跑语料=半门。
+
+## 坑账 · 接管役(miggen 自家桩接 mbt-reboot;出向出口+归档手术;
+2026-12-15;判据=QEMU REBOOT: PASS 78e0db31+f197b47)
+
+1. **真库桩反勘法(MIG_BAD_ID -304 教形)**——wire 对真基的基=
+   **真库编译面**非源树 .defs(版次差一位 skip:2636 发即拒;真
+   libmachuser 桩 `movabs $0xa4b`=2635 铁证)——消息号勘定以真库
+   桩反汇编常量为真源,白盒数 defs skip 仅作候选;proc 面 24004
+   运行时证同律。
+2. **归档手术在部署面**——gen 桩(每 RPC 一 .o,精颗粒)与
+   libhurduser/libmachuser 同名强符号必撞(weak alias 桩形:
+   `__name` 真体+`name` weak);手术=ar d 摘消费面 RPC 成员
+   (proc 两件+mach 一件);**getproc=libhurd helper 非 RPC**
+   (不在任何 .defs,`_hurd_ports` 初始端口面)零冲突;手术前
+   备份(`.pre-miggen`)+nm 摘净验两钉。
+3. **map 铁证律**——「桩被解析采用」判据=`-Wl,-M` 重链看 map:
+   符号地址段=链序对象名(procwireUser.o@0x403a20 直证);nm final
+   只见符号值不见归属,强引用被 weak 定义满足时(整 .o 拉取)更易
+   误判——归属勘定必走 map。
+4. **moon run 进程 cwd=包目录**——相对径参数从**包目录**起算非
+   shell cwd(`../tools/...` 即咬 READ-FAIL);出向工具收绝对径
+   正形(或 usage 印 cwd 教形)。
+5. **pkill 断 ssh && 链**——ssh 远端 `pkill && ...` 链:pkill
+   无匹配非零退=链断(exit 255)+后续全空;判读分两笔(pkill 单笔
+   +主令单笔),家法「单笔成令」的 ssh 面扩条。
+6. **ar d 需属主**——sysroot 库件 root 属:ar d 直跑 Permission
+   denied;sudo -n 形+备份先拷后 chown(免密 sudo 在册机器)。
+7. **jars 重指语义**——defs 改后 CORPUS 样本段撤重加(sample_fn
+   直转),**罐块不重加**(罐重指 sample fn 自动跟)——双份罐=
+   同窗二次 append 坑的家法防:改件面只动 CORPUS 不动 WBTEST。
+8. **出向链自证**——emit_run 产物 md5 对拍 b 机参照片(分件
+   for 循环,禁 `cat 四件|md5sum` 拼接对拍)——出向出口与入向罐
+   对偶:入向罐=golden 对拍发射器,出向链=发射产物对拍参照片,
+   两向同源即三方闭环成立。
