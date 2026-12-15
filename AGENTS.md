@@ -1668,3 +1668,32 @@ Debian libc csu 与 guest 兼容问题解开后归位。
    判读驱动 marker 匹配改**家族任中形**(`MOONBIT-MVP*`∪
    `MBT-POWEROFF` ∋ "-START"),否则改 marker=假 TIMEOUT(判据
    对产物版本耦合,ctx rd163 两笔同根条的正形落地)。
+
+## 坑账 · miggen 役(server 侧四切+布局引擎相1/相2;2026-12-15;
+## 全实录=ctx rd164-166+茗篇 ming_hurd §四(n)(o))
+
+1. **server 侧空行簿记三律**——出参 desc 组后随空行(末组此行兼 #if
+   前)/装填 desc 赋值间空行(末组无)/无出参段整体缺席(单空行形);
+   重写发射器丢失组间空行=旧罐回归(first_diff 1673/2034 实录),
+   **组自携空行正形**四罐同绿。
+2. **过滤后 sep 律**——过滤参后逗号位必错(尾逗号/断 sep),正形=
+   **先滤后算**:可见参清单先行(滤完再迭代),sep 对滤后长度算;
+   过滤循环四处统一此形实录。
+3. **限定符语义两脸**——waittime(user 签名+mach_msg 选项
+   `|MACH_RCV_TIMEOUT`+等待参替换 MACH_MSG_TIMEOUT_NONE;server 全弃)/
+   msgseqno(server call `Head.msgh_seqno`;user 全弃)——user/server
+   两侧镜像不对称常态,判序零两张新 kind 数据化。
+4. **POLYMORPHIC 脸**——send 族限定出参=desc 名 POLYMORPHIC+服务器
+   签名尾追加 `mach_msg_type_name_t *{name}Poly`(_S.h/前向/weak/call
+   四面同追)+PORT_ANY 运行时回填条件置 Complex;裸型/copy_send 出参
+   =COPY_SEND 简装填。desc 名=**限定符敏感**非全族一律。
+5. **解析器 ident 链捕获**——双 ident 限定符形(`waittime timeout:
+   natural_t`)白名单(in/out/inout)不收=幻影参(裸名空型三连实录);
+   正形=ident 链收集到冒号,链首=qualifier,链末=名;裸宏占位(无
+   冒号)原形保留。
+6. **数据行化等价证明法**——硬表直译为家族数据行+全罐回归绿=
+   「数据驱动≡硬表」byte-level 证明;新类型家族=加数据行,发射器
+   零代码改(Generator evolvability 合规形)。
+7. **CORPUS-RUN=解析器改动回归门**——禁倒序律的执行形:解析器 edit
+   后 119 件语料重跑 PASS 才收(ident 链扩后 119/119 复跑在案);
+   只跑罐不跑语料=半门。
