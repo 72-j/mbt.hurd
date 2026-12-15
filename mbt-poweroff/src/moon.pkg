@@ -1,0 +1,11 @@
+pkgtype(kind: "executable")
+options(
+  "native-stub": ["poweroff_shim.c"],
+  targets: {
+    // 真身件:extern "C"/mig 桩面仅 native+llvm(llvm=夜版 Hurd 出件靶)
+    "main.mbt": ["native", "llvm"],
+    // 诚实桩件:wasm 族无 mig 桩面(分件律,moonrdb/vector 先例;
+    // 不钉 supported_targets——全后端 check 保持可跑)
+    "main_wasm.mbt": ["wasm", "wasm-gc"],
+  },
+)
