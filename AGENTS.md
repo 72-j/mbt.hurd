@@ -1644,3 +1644,27 @@ Debian libc csu 与 guest 兼容问题解开后归位。
   E3003(async fn main{})/String 无 to_int(手写折叠)/「发行版内嵌
   async 面≠registry@0.22.4 面」勘 API 必对 registry 版 mbti(勿读
   ~/.moon/lib 内嵌件)。
+
+## 坑账 · moon.work workspace 形首役(2026-12-15;mbt-poweroff 孵化毕业;
+## 全实录 = ctx rd163 尾+茗篇 mbt_hurd_governance_ming §五)
+
+1. **moon.work 挤根模块**——workspace 立起后,同目录根 moon.mod
+   **不列 members = 静默出列**(check "ran 1 task" 空转假绿,根仓
+   包全部脱离构建计划,无报错);修 = members 必含 `"."`(根自指)
+   :`members = [".", "./mbt-poweroff"]` 形。判据:workspace 后
+   首轮 check 的任务数与根仓包面核数(任务数骤减 = 根被挤出)。
+2. **workspace 池化 `_build` 在仓根**——成员目录里跑 workspace
+   build,产物/artifact 路径全落 `<仓根>/_build/llvm/…/build/
+   <module>/<pkg>/`,成员相对 `./_build` 全落空(moonc_link_i686.sh
+   以成员目录为 PROJ 时,dry-run link-core 行的相对 src.core 路径
+   解析失败,假象=moonc 只吐 version 行);修 = **重放形
+   PROJ=workspace 根**(cd 仓根跑 clean/build/dry-run/重放)。
+3. **llvm 是 moon.pkg targets 门合法键**——`targets: {"main.mbt":
+   ["native","llvm"]}` 实测收(nightly llvm 靶出 Hurd 件的门位);
+   FFI 包全后端 check 保活的正形 = 真身件门 [native,llvm] + wasm
+   族诚实桩件门 [wasm,wasm-gc](不钉 supported_targets,既有条
+   moonrdb/vector 先例的 llvm 扩面)。
+4. **marker 毕业族宽容形**(仪器面)——工具孵化改输出 marker 时,
+   判读驱动 marker 匹配改**家族任中形**(`MOONBIT-MVP*`∪
+   `MBT-POWEROFF` ∋ "-START"),否则改 marker=假 TIMEOUT(判据
+   对产物版本耦合,ctx rd163 两笔同根条的正形落地)。
