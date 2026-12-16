@@ -1872,3 +1872,17 @@ Debian libc csu 与 guest 兼容问题解开后归位。
    rumpuser_* 不可 rumpns 化(U 管加 rump 排除);ata.c 编需
    dev/ata+rump/include+opt 三径;串口车验发车与捕获必须
    原子背靠背(server 无缓存字节全丢实录)。茗篇 §52。
+13. **R6-R8 仪器化三轮+V2MD 刀**(2026-12-16;QEMU 攒轮+login 达标口径):
+   IR 面=真机 intrline=10 注册成(reg-rc=0)交付死;V2M 面=A 上
+   found=1 而 pa=0x112411200(4.28G)>装机内存 4GB=构造性垃圾
+   (dmidecode 前提勘定);6G QEMU 轮高 pa(6.6GB)传输全通=通用
+   代码三面穷尽清白,病收窄至 gnumach-64 真机内核输入面。R7
+   DMA32 knob 刀(ata_get_params tb 换 vm_allocate_contiguous)
+   =理论检验刀;**CMD_ERR 门吃 memcpy**(TIMEOU 在 params 面恒
+   零,真值观测位不可选 params 面)。R8 V2MD 输入线(ri_s/ri_o/
+   vo/vpo/vpa 五输入原样亮出)=错项自指刀。链式 patch 纪律
+   (r5→r6→r8→r7,净版出发=前轮仪器静默丢失实录;函数内 extern
+   与文件域同步扩宽);串口 login 达标口径(印量翻倍拖 boot,
+   150s→300s)。修复刀设计:②DMA 面按 V2MD 错项分岔(算术修
+   vs bounce),①中断面=gnumach 侧交付印刀定位(注册成/交付
+   死分岔)。茗篇 §53。
