@@ -1886,3 +1886,12 @@ Debian libc csu 与 guest 兼容问题解开后归位。
    150s→300s)。修复刀设计:②DMA 面按 V2MD 错项分岔(算术修
    vs bounce),①中断面=gnumach 侧交付印刀定位(注册成/交付
    死分岔)。茗篇 §53。
+14. **R9 gnumach 印刀+芯片组面定谳**(2026-12-16):intr.c 四锚
+   (asserted/sent/FAIL null/FAIL nokm)重编(cross PATH,127 家法
+   再踩)→QEMU 300s login 达标(asserted 29898)→gz 注 A sda2
+   /boot(scar aa003ed6)→A 轮 rd171g 全静=**芯片组/路由面定谳**
+   (HBA 断言→PIRQ→gnumach 分发链断;注册 rc=0 已证;通知/
+   接收面排除)。同轮 R7 tb 面修复实证:dmalloc pap=V2M pa 逐位
+   合+V2MD 全零偏移(双源对拍形);tb pa 落 pmap 启发式洞区
+   (is_physmem=1=BIOS 表内,噪声概率大,e820 候勘)。boot 态
+   wd0 仍卡(TIMEOU 门,预期)。茗篇 §54。
