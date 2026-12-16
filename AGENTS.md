@@ -1830,3 +1830,19 @@ Debian libc csu 与 guest 兼容问题解开后归位。
 8. **修形方向**(候拍):rd170_put 挂点移出 ahcisata_core(RDI 印
    层移:is/ack/完成三点改挂 pci_user 层钩)=基线活体+RDI 数据面
    两全形;gdb 活体勘死点(vm_object_pages 后 PC 打转位)候二刀。
+9. **修形刀 R2 两全定谳**(活 N=2:login+wd0=9+ext2fs=3+DIOCG=0
+   同形):R2 件(df2d3951)=P2 构成+wd/wdc dump 挂点(ata 手术)
+   +stub——**wd/wdc 面重排不咬**(取证面比预期宽);RDI3-7(core
+   内部)退役重排死牢,取证面收敛=RDI1(fire)/RDI2a(ack)/wd
+   dump(完成/超时)三点(对照表 §三判读矩阵覆盖);双定义新雷
+   (stub 的 __proc_getprivports 钩子×procUser 正主=改名死名拆,
+   P4 备而未跑故首踩);-l: 不吃绝对径雷(R2 再踩,位置文件形修)。
+10. **注盘前自动门三件**(用户拍纪律 2026-12-16;rd171_gate.sh v2
+   +rd139_link.sh 清单块+boot 前置集成,三面自验过):**判据分层**
+   ——拒收面=ahci 符号【名+size】对(编译重排指纹:P3c 死件 43
+   内部符号新现);**地址漂=链接位差(R2 活件实证无害)降报告面**
+   (v1 教训:地址判据误拒活件);ata/wdc 漂=报告面(R2 活证手术
+   面安全);基线快照一次冻结(f51732b5 的 7 ahci 符号;基线符号
+   rumpns_ahci_ 化,grep 无前导空格)。执行环境=b 机 bash(nm/
+   readelf/diff 原生;mbtx 不行——b 机无 moon 工具链,装链不值,
+   ssh 编排层零增益)。
