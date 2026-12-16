@@ -1792,3 +1792,41 @@ Debian libc csu 与 guest 兼容问题解开后归位。
    器)已破(刀 J 直写恢复仍死);段手术形=接刀候选(基线活体恢复
    后);rd170 件面(b33e0189/455c224b/30288f45 三世代 .static)存
    b 机 stage 备勘。
+
+## 坑账 · rd171 段手术役(2026-12-16;判据=P 刀序列活/死翻转五刀闭环
++P3c 系死恒 N=5;链行考古=基线行在册(rd139_link.sh)与 rd170 自建行两谱系)
+
+1. **链行存档漏件雷**:rd139_link.sh 是精简存档版——重放咬
+   `__proc_getprivports` 一发(刀 M 注释自证当年真行带 procUser.o);
+   手工步骤(摘 scspi cd.o/atapi_base.o)不入脚本=存档即失真——
+   **链接行档案必须含全部手工前后件清单**,重放≠存档文本直跑。
+2. **destdir(D 面)库污染**:rd170 手术版 ata 库(nm rd170 计 2)
+   铺到了 destdir,-L$D 在前必被静默拉入(rumpns_rd170_dump×2 咬)——
+   **手术库写多面时先勘全 -L 序面**,F 面清了 D 面没清=假复原。
+3. **P 刀序列判据树**(基线行骨架单变量增量,serial 落世代档纪律):
+   P1(基线行+procUser)=活(procUser 无罪,刀 M 欠账补);P2(+RDI
+   pci_user,ahci=装配库)=活(put+ring 全量入产物无害);P3(+RDI
+   版 core 直对象化)=死(vm_object_pages 后静默);P3b(直对象化+
+   装配库版 core)=活;P3c(core_ref+put 体首 RET patch,rd118 家法)
+   =死恒 N=3;P3e1(core_ref 批A call NOP)=死恒——**五刀闭环唯一
+   自洽解:咬面=core_ref.o 编译重排静态面**(call 执行/实现体/符号
+   入产物三面全排除);死位=mach_vm_object_pages 后静默(N=5 同形),
+   与 rd170 死件死位(DIOCG)跨构成漂=48f 全景补全。
+4. **rd170「全排件面」判词翻案**:二分粒度停在「装配库 vs 直对象
+   谱系」没进「同函数重排版」粒度——插桩扰动(48a)的第三层=
+   **编译重排**(桩调用点→代码生成整体重排:寄存器分配/指令调度/
+   布局漂 56B),桩代码零执行(NOP 化)仍死。
+5. **硬地址刀 patch 对象文件正形**:符号 .text 内偏移+section 文件
+   偏移(0x40)定位,锚 assert 后 1 字节 patch(rd170_put@0x2A0 写
+   C3;call NOP=E8 位 5×90,NOP 尺寸同布局不变=「执行效应」隔离刀)。
+6. **单编环境混杂雷**:48c 参数集重建≠当年 buildrump 构建环境
+   (bus_dmamap_* 宏面走岔,370→157 undefined 显形)——单编重编版
+   与装配库成员差=RDI 桩+**编译环境差**双混杂,判读不可归因——
+   重编对照刀先验宏面齐再判桩。
+7. **车验取证纪律升级**(rd171 起):serial 落世代档(rd171_serial_
+   TAG.log,防单档覆盖毁旧判);拍屏判死形(monitor unix sock+
+   screendump;console=com0 下 VGA 非判读面,块图盲区实锤);
+   pkill 发车分笔(pkill 命令行含 drive 路径字样=自咬 255 家法再证)。
+8. **修形方向**(候拍):rd170_put 挂点移出 ahcisata_core(RDI 印
+   层移:is/ack/完成三点改挂 pci_user 层钩)=基线活体+RDI 数据面
+   两全形;gdb 活体勘死点(vm_object_pages 后 PC 打转位)候二刀。
