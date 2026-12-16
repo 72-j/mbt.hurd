@@ -1846,3 +1846,16 @@ Debian libc csu 与 guest 兼容问题解开后归位。
    rumpns_ahci_ 化,grep 无前导空格)。执行环境=b 机 bash(nm/
    readelf/diff 原生;mbtx 不行——b 机无 moon 工具链,装链不值,
    ssh 编排层零增益)。
+11. **R4 补刀+A 谱死因定谳**(2026-12-16;印刀四连收官):IDENTIFY
+   =CMD_ERR(ret=1)+错误寄存器 0x01 锁存(P4 TFD=0150)+COMRESET
+   不愈+params 全零——设备侧数据相错误(非 DMA 假完成非超时);
+   HBA 全绿(CI=0/SERR=0/IS=22 PIO Setup FIS 已收)。**stash+尾印
+   形**:早期探测印必滚出 VGA 终屏——值 stash 静态槽(wd 层
+   rd171_idq[4][9],槽=调用次重试覆写=终拍),由最后落印调用者
+   (abarsnap 尾)回印 IDQ0/IDQ1(终屏第 5-6 行,一次引导收双拍)。
+   **观测窗先行律**:爆发窗 3 秒 vs 抽帧 1.4s/帧——窗先行(180 帧
+   4 分钟)再发重启令,窗 4 次序颠倒=零捕获实录。**debugfs 注盘
+   五步**:dump 旧件 md5→scar 存档→rm→write→sif 0755,md5 回读
+   对拍放行 SYNCED(GRUB 模块径=/hurd/rumpdisk.static 非 /home
+   面,sda2 inode 131121);跨机旗重建以符号面对拍旧对象验收
+   (茗篇 §51)。
