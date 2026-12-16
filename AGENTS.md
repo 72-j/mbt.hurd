@@ -1859,3 +1859,16 @@ Debian libc csu 与 guest 兼容问题解开后归位。
    对拍放行 SYNCED(GRUB 模块径=/hurd/rumpdisk.static 非 /home
    面,sda2 inode 131121);跨机旗重建以符号面对拍旧对象验收
    (茗篇 §51)。
+12. **R5 GP 刀+QEMU 车验攒轮**(2026-12-16;用户拍 QEMU 先行):ata.c
+   三分支 GP 旗印(err-timeout/nodata/nodisk)+rd171_gf[4][2]
+   stash+abarsnap GF 尾印;QEMU 两轮全绿定稳(ret=0/零 GP/rd141
+   火)后上 A——**五试同指纹 fl=0169=TIMEOU+XFDONE 并置**:PRDBC
+   512 计数在、缓冲全零、完成中断 3s 恒不来(3.00 整双证)。
+   **真机双缺陷**:①中断面死(pci_intr_alloc=MSIX→MSI→INTx 序,
+   MSI/IOAPIC 交付链候选;QEMU id=11=INTx 径活对照)②DMA 错址
+   (dmamem_alloc 面对——命令 FIS 连贯;dmamap_load 面嫌——
+   mach_vm_object_pages 一族)。R4「设备侧数据相错误」翻案
+   (ret=1=超时分支;TFD 残渣=attach 探针所留误归因)。新雷:
+   rumpuser_* 不可 rumpns 化(U 管加 rump 排除);ata.c 编需
+   dev/ata+rump/include+opt 三径;串口车验发车与捕获必须
+   原子背靠背(server 无缓存字节全丢实录)。茗篇 §52。
