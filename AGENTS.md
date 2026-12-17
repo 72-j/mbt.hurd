@@ -1895,3 +1895,12 @@ Debian libc csu 与 guest 兼容问题解开后归位。
    合+V2MD 全零偏移(双源对拍形);tb pa 落 pmap 启发式洞区
    (is_physmem=1=BIOS 表内,噪声概率大,e820 候勘)。boot 态
    wd0 仍卡(TIMEOU 门,预期)。茗篇 §54。
+15. **R10 散弹形退役+R10c 设计**(2026-12-17):GSI shotgun 三轮
+   自伤(port 按 id 查重拒注/非阻塞轮询单 vCPU 饿场/越界
+   IOAPIC 写腐配置/裸 pthread 印丢失疑/搬移落点 ret 未初始化
+   即判)=形退役,换战场 **R10c=gnumach 内核态印**(ioapic.c
+   ioapic_irq_eoi 加 pin 印+ioapic init 路由表印;内核 printf
+   恒可见零语境坑;pic_mode=ACPI_PICMODE_APIC 默认实锤=
+   legacy line 语义错靶嫌疑坐实)。A 判读:eoi 印火=分发面,
+   全静=断言没到 CPU(芯片组面深)。R11=bounce(DMA32 池
+   load/sync 面)。茗篇 §55。
