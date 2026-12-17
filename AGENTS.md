@@ -1904,3 +1904,43 @@ Debian libc csu 与 guest 兼容问题解开后归位。
    legacy line 语义错靶嫌疑坐实)。A 判读:eoi 印火=分发面,
    全静=断言没到 CPU(芯片组面深)。R11=bounce(DMA32 池
    load/sync 面)。茗篇 §55。
+16. **R10c 二分大翻案:r10b 尸体二连毒杀**(2026-12-17;茗篇 §56):
+   B1/B2/B5 三轮 680 行同型死疑 R10c 锚→镜像 symbol diff(真差
+   仅 3 处:ioapic_configure+84/intr_thread+64/rd171k_cnt)+B3/B4
+   干净基座逐位复现(122B 差全落 .debug_*=DWARF 元数据,节表
+   定位法判良性)+B5 对照轮(纯 R9 核也死)=翻案:overlay rumpdisk
+   残件 efb7d294(作废 r10b 轮注盘残留,intrthread 提前退出=中断
+   注册成而永不被消费=伪装 fl=0169)毒杀四轮;复位 v5 复跑绿。
+   **换件双 md5 对拍律**(构建侧+注盘侧);**tmp 产物时代律**(R11d
+   对照链复现 efb7d294 本尊=/tmp/rd171_pci_user-gnu.o 系 07:59
+   r10b 时代编译,重链前必核 .o 世代 mtime+md5 对链谱);
+   **对照轮纪律**(env 显式随令:R11c 丢 R11_NOSWAP=对照轮变实弹轮)。
+17. **R11 bounce 定谳+load 快照 bug**(2026-12-17;茗篇 §57):
+   DMA32 池 32×64K(bus_dmamem_alloc 本已走 dmalloc=高区面唯
+   dmamap_load 独占);force 全弹 fl=0129(传输零完成,异于 fl=0169)
+   =**load 快照 bug**(驱动 load 后改写命令表/FIS,池快照陈旧→设备
+   执行陈旧命令→零传输)→拷贝点迁 bus_dmamap_sync(PREWRITE 拷入/
+   POSTREAD 拷出,标准 bounce 形)即愈。三格二分:原版绿/auto 直通
+   绿/force 死→g 形绿×2+6G×2(force/auto)。池=dmalloc 32×64K
+   (槽表{orig,len}+slotof 范围判定+unload 兜底拷回)。bus_dma 单
+   文件重编法:内核旗+rump/include 先序(_ds_vacookie 私字段在
+   rump/include/sys/bus.h)+vtophys 原型自带(头遮蔽)+改名管道
+   (^_ 排除护 _bus_dmamap_load_buffer 原形)+p2.a 同名成员手术
+   (.pico)+NOSWAP 对照闸+编译 RC 硬闸(陈 gz 空跑轮防)。
+18. **A 轮首实读+①翻案定谳+诊卡系落地**(2026-12-17;茗篇 §58):
+   b 侧恒录观测位(cam 独立流→b 库,与 A 死活解耦;A 侧录制随
+   Ubuntu 死=1240-43 零帧取证)——帧判读=①死亡上镜再现(fl=0169
+   @22.34s/IR line=10 reg 成/零交付印)+**翻案定谳**:SG DELIVER
+   id=19+cnt p19=1(EOI 面!)+sd0 at atabus1 attach=交付机制全活;
+   真盘=sd0(ahci/scsipi);死因=**设备路径/注册线错配**(wd 注册
+   line=10=BIOS legacy 值,真线 19 无人收口=R9「全静」真相;
+   「芯片组/路由面死」证伪)。P1(root=sd0)死=sd0 无 Hurd 设备
+   节点(machdev 只收 wd 类;两机真设备互镜:QEMU=wd0/A=sd0);
+   P2-lite=SG 学习直调(R16:establishment 存 ata handler 上下文,
+   SG 探针收非本线通知→直调+ack;QEMU 惰性绿)。**仪器锚点律**:
+   挂 device_open 的钩在病机上必死(open 必败),register RPC=
+   必火点(R15 迁址验绿)。**指纹三分谱**:fl=0169(XFDONE 置+
+   中断丢)/fl=0129(传输零完成)/假 0169(消费面死伪装)。WB-ANOMALY
+   墙=A 分配窗落洞区启发式(噪声确认:tb DMA 完成=真 RAM);
+   墙限流形(首 8+每 32)。诊卡系(CR-MED→HM-MED 三单,med-cases/
+   .workspace)+const §10 工作流纪律(§4/§5/§7 抽离归题)。茗篇 §58。
