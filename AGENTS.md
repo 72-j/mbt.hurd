@@ -1944,3 +1944,33 @@ Debian libc csu 与 guest 兼容问题解开后归位。
    墙=A 分配窗落洞区启发式(噪声确认:tb DMA 完成=真 RAM);
    墙限流形(首 8+每 32)。诊卡系(CR-MED→HM-MED 三单,med-cases/
    .workspace)+const §10 工作流纪律(§4/§5/§7 抽离归题)。茗篇 §58。
+19. **R29-R37 A 决胜轮链五律一法**(2026-12-17/18;remap 时机→
+   mask/ack 槽位→洞窗页带毒;判据=A 机帧验尸逐轮定谳,诊卡 HM-MED-001
+   全程):①**指针绑定时机律**(R33):`prev = &handlers[id]` 在声明
+   处绑定即冻结槽位——remap 若在其后,遍历指针仍走旧槽;刀=remap
+   前置于 prev 绑定。②**mask/ack 槽位律**(R34,核心律):queue_intr
+   排队即 `__disable_irq(dev->irq[id])`(防风暴设计:未 ack 前屏蔽),
+   remap 形 id=10 时屏蔽键落**垃圾槽**→真线裸奔→EOI 后电平仍有效→
+   IOAPIC 瞬时重发→CPU 100% 中断语境活锁→泵线程永不调度→sent 零印
+   指纹;ack 侧 `enable(irqtab.irq[e->id])` 同病。**律:凡按 id 键槽
+   的查找(dev->irq[] 键制的 mask/ack 管道全族),重映射必须双侧真线
+   覆盖**——R31b 槽位律的泛化完成形;刀=id==10 守卫字面真线。#4 实弹
+   =中断交付链首次真硬件全链活(irq fired id=10 连发数千=盘驱动逐条
+   真消费)。③**QEMU 盲分支律**(R35):QEMU 不可达分支=未验证分支
+   ——2G QEMU 无 [3G,4G) 段,段刀恒 no-op,GREEN 只证 no-op 不证分支;
+   盲分支直上真机=console 前秒死重启环首例(段/heap 结构砍伤早引导)。
+   ④**e820 段合并桥接陷阱**:biosmem 合并 e820 RAM 条目时经小 RAM 岛
+   桥接保留带→分配器自顶向下行军一过线即发 ACPI/保留页(冻结 pa 全落
+   保留带实证);真值=直读真机 /sys/firmware/memmap(QEMU 无此地图,
+   绿不可追)。⑤**洞窗带 DMA 毒律**(R36/R37):CPU 用 [3G,4G) 高页
+   无害(两轮 20K 页实证)而 legacy 盘 DMA 打 3G+ 页即丢传输→无完成
+   IRQ→pager 永块;**死亡耦合高页交付数(~n=20K)非时钟**(同死区异
+   时钟 70s vs 3m10s 双证);刀=双安全层:释放循环拒发扩全带(>4G
+   bounce 页保留,found=1 实证活)+heap 搜索段末压 3G(topdown 偷页
+   避带),段结构零动(③教训规避)。⑥**A-形仿真补盲法**(方法论):
+   `-m 4G -M pc,max-ram-below-4g=3.5G` 使真机异构内存形([3G,4G)
+   有 RAM 页)在 QEMU 可达→盲分支缺口补上→刀先在 QEMU 形上验证
+   (GREEN+KBANOM=0+bounce 活)再上真机;QEMU 攒役三轮=A 形 GREEN/
+   4G 默认 GREEN/2G 回归。**判读律**:watcher 轮询环退出码非判词源
+   (判据读 log 本体);pgrep 15 字符 comm 截断(qemu-system-x86_64=
+   18 字符,pgrep -f 或 ps 直核)。茗篇 §59。
