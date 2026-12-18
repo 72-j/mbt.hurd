@@ -6,7 +6,8 @@
           时间线采集:按间隔拉帧,相邻帧差分,timeline.log 全量落原始读数
           (size/mean/changed);动则存帧,每 60s 存保活帧;目录内建 STOP 文件即停。
   buckets <frames_dir> <since HHMMSS> [until HHMMSS]
-          1fps 帧库 10s 桶动帧直方图(节律量具:风暴 9-10/10,纯心跳 2/10)。
+          1fps 帧库 10s 桶动帧直方图(节律量具:风暴 9-10/10,纯心跳 2/10);
+          same = 与前帧同字节的帧数,miss = 桶内缺秒数(两者皆断流指征)。
   pick    <frames_dir> <since HHMMSS> <out_dir> [bucket_secs]
           每桶取拉普拉斯方差最大的帧,放大 2x 落 PNG(判读底片)。
   stack   <frames_dir> <from HHMMSS> <to HHMMSS> <out.png> [scale] [x0 y0 x1 y1]
@@ -15,11 +16,14 @@
 环境变量:
   CAM_FRAME_URL   poll 的帧源地址。带凭据的地址一律走环境变量,不进仓。
 
-帧库律:<1000 字节 = 无数据 ≠ 静屏(中继断流守卫)。
+帧库律:<1000 字节 = 无数据 ≠ 静屏(中继断流守卫);同字节重复帧 = 中继吐
+缓存帧,同样 ≠ 静屏(帧库同窗缺秒互证——静屏时相机噪声仍令逐帧字节不同)。
 OCR 律:4-6px 字宽下数字位 8/0/2/6/9 互混,单帧数字不作数——以计数单调 +
-跨窗字形互证为准;叠加只提可读性,不解歧义。
+跨窗字形互证为准;叠加只提可读性,不解歧义。1x 原帧不读数(隔行 merge 会把
+两条心跳拼成一行):先裁放 ≥2x 再读,字段结构对不上已知格式即假象。
 帧目录 = 文件名 HHMMSS.jpg 逐秒帧(按日期分目录的帧库取当日目录)。
 """
+import hashlib
 import io
 import os
 import sys
@@ -56,6 +60,7 @@ def cmd_poll(out_dir, max_secs, interval):
     log = open(os.path.join(out_dir, "timeline.log"), "a", buffering=1)
     t0 = time.time()
     prev = last_saved = None
+    prev_digest = None
     n = 0
     while time.time() - t0 < max_secs and not os.path.exists(os.path.join(out_dir, "STOP")):
         n += 1
@@ -72,51 +77,66 @@ def cmd_poll(out_dir, max_secs, interval):
             log.write("%s n=%d size=%d NO-DATA\n" % (ts, n, len(data)))
             time.sleep(interval)
             continue
+        digest = hashlib.md5(data).hexdigest()
+        same = digest == prev_digest  # 同字节 = 中继吐缓存帧
+        prev_digest = digest
         try:
             small = Image.open(io.BytesIO(data)).convert("L").resize(SMALL_SIZE)
         except Exception as e:
             log.write("%s n=%d size=%d DECODE-ERR %r\n" % (ts, n, len(data), e))
             time.sleep(interval)
             continue
-        if prev is None:
+        if prev is None or same:
             changed, mean = 0, 0.0
         else:
             changed, mean = changed_pixels(small, prev)
         prev = small
         now = time.time()
-        motion = changed > MOTION_PIXELS
+        motion = not same and changed > MOTION_PIXELS
         if motion or (last_saved is None) or (now - last_saved) >= 60:
             name = "%s_n%05d_%s.jpg" % (ts.replace(":", ""), n, "M" if motion else "K")
             with open(os.path.join(out_dir, name), "wb") as f:
                 f.write(data)
             last_saved = now
         log.write("%s n=%d size=%d mean=%.2f changed=%d %s\n"
-                  % (ts, n, len(data), mean, changed, "MOTION" if motion else "quiet"))
+                  % (ts, n, len(data), mean, changed,
+                     "SAME-FRAME" if same else ("MOTION" if motion else "quiet")))
         time.sleep(interval)
     log.write("%s POLL-END samples=%d\n" % (time.strftime("%H:%M:%S"), n))
 
 
+def frame_digest(path):
+    with open(path, "rb") as f:
+        return hashlib.md5(f.read()).hexdigest()
+
+
 def cmd_buckets(frames_dir, since, until):
-    prev = None
-    buckets = {}
+    prev = prev_digest = None
+    buckets = {}  # 桶 → [帧数, 动帧数, 最大差分, 同字节帧数, 已有秒集合]
     for f in hhmmss_frames(frames_dir, since, until):
+        path = os.path.join(frames_dir, f)
+        digest = frame_digest(path)
         try:
-            small = small_gray(os.path.join(frames_dir, f))
+            small = small_gray(path)
         except Exception:
             prev = None
             continue
+        t = int(f[0:2]) * 3600 + int(f[2:4]) * 60 + int(f[4:6])
+        b = buckets.setdefault(t // 10, [0, 0, 0, 0, set()])
         if prev is not None:
             changed, _ = changed_pixels(small, prev)
-            t = int(f[0:2]) * 3600 + int(f[2:4]) * 60 + int(f[4:6])
-            b = buckets.setdefault(t // 10, [0, 0, 0])
             b[0] += 1
             b[1] += 1 if changed > MOTION_PIXELS else 0
             b[2] = max(b[2], changed)
-        prev = small
+            b[3] += 1 if digest == prev_digest else 0
+        b[4].add(t)
+        prev, prev_digest = small, digest
     for k in sorted(buckets):
-        n, m, mx = buckets[k]
-        print("%02d:%02d:%02d motion=%d/%d max=%5d %s" % (
-            k * 10 // 3600, k * 10 % 3600 // 60, k * 10 % 60, m, n, mx, "#" * m))
+        n, m, mx, same, secs = buckets[k]
+        miss = max(secs) - min(secs) + 1 - len(secs)
+        print("%02d:%02d:%02d motion=%d/%d same=%d miss=%d max=%5d %s" % (
+            k * 10 // 3600, k * 10 % 3600 // 60, k * 10 % 60, m, n, same, miss,
+            mx, "#" * m))
 
 
 def cmd_pick(frames_dir, since, out_dir, bucket_secs):
