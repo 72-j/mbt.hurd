@@ -1,0 +1,715 @@
+From: rd116-rd171 x64 收编役(thy7/mbt.hurd 战役线)
+Subject: [PATCH 0004] gnumach x64 线全量收编:真硬件使能刀族+诊断仪器族(rd116-rd171)
+
+判词头(为什么+影响面+上游态势)
+================================
+为什么:64 位演进线的收编债清偿(双线取舍评审 2026-12-15 §五/§六判据 1;
+rd171 段落役 C8)。gnumach 树上自 rd116 以来累计的未收编刀一次性入堆:
+  ①真硬件使能刀(功能面)
+   - rd117 iopb:I/O 权限位图开放 [0xc000,0xc0cf](PIIX3 BM-IDE/
+     virtio-blk/e1000 探测窗;rd116 wdc DMA probe 死于此)@kern/startup.c
+   - rd120f ds_routines:DEVICE_NULL 裸主设备端口放行(rumpdisk comp
+     层经 master_device 直注册 irq 设备)+ irq 设备名守卫
+   - vm_map:unwiring 缺页延迟到读锁段处理(与 wiring 缺页同形——
+     缺页可在 pager/页分配上阻塞,持写锁阻塞=自锁形)
+   - rd129 startup/thread:启动线程 suspend_count 印(诊断)
+  ②中断交付面(rd171 战役核心,①面真硬件修复)
+   - R28 intr.c:user_intr 注册带化 [11,24)(PCI-GSI band)+广播保险带
+     (deliver 0 分诊时全活口广播)+交付循环 qready 门
+   - R29/R33 intr.c:GSI→登记 id 重映射(id==19→10,remap 先于 prev
+     绑定;真线 19 的通知真送 wd/rumpdisk 的 handlers[10])
+   - R34 intr.c:mask/ack 槽位律刀——queue_intr/irq_acknowledge 遇
+     remap 形 id=10 用字面真线 19(R31b/R34 律:凡按 id 键槽的查找,
+     重映射必须双侧真线覆盖;屏蔽垃圾槽=EOI 重发活锁)
+   - R39 intr.c:死端口清理路径字面 19 补刀(第三路径,R34 漏网)+
+     到达年龄/mask 深度计数
+  ③内存面
+   - R37 vm_page.c:释放循环拒发 [3G,4G) 全带(洞窗带 DMA 毒律:CPU
+     无害≠DMA 无害;>4G bounce 页保留)
+   - R37 biosmem.c:heap 搜索段末压 0xc0000000(topdown 偷页避带)
+   - R13 pmap.c:pmap_enter 异常页印(WB-ANOMALY/UC 双类,节流)
+  ④R10c ioapic.c:路由表/EOI 计数器印(中断面勘定仪)
+  ⑤R38/R39 hardclock.c:心跳印(10s 节流 hb/pend/unack/arr/m19 五计
+    数——停点分岔器:pend 泵积压/unack ack 泄漏/arr 到达年龄/m19
+    mask 深度;屏停≠内核死判读仪)
+
+影响面:上述 11 文件;全部为 x64 线载入面——i386 验收快照线不取本堆
+(冻结律,双线取舍评审 §一)。上游态势:全部为下游私改,无上游候选
+(诊断印族 campaign 本位;remap/mask 律为本战役真硬件形,上游 amd64
+bootstrap 尚未至本段)。
+
+生成形:上游钉 52f226e3(upstream.lock)之上 git diff 全量;超额文件
+(构建产物)经仓 .gitignore clean 排除。supersede 0002/0003(未入
+series 的上代孤儿快照,git 史留)。
+================================
+
+diff --git a/device/ds_routines.c b/device/ds_routines.c
+index 0db4f8c..8d94ef0 100644
+--- a/device/ds_routines.c
++++ b/device/ds_routines.c
+@@ -340,20 +340,21 @@ ds_device_intr_register (device_t dev, int id,
+   kern_return_t err;
+   mach_device_t mdev;
+ 
+-  /* Refuse if device is dead or not completely open.  */
+-  if (dev == DEVICE_NULL)
+-    return D_NO_SUCH_DEVICE;
++  /* rd120f: DEVICE_NULL = the raw master device port: allow (the
++     rumpdisk comp layer registers via master_device directly). */
++  if (dev != DEVICE_NULL)
++    {
++      mdev = dev->emul_data;
+ 
+-  mdev = dev->emul_data;
++      /* Must be called on the irq device only */
++      if (! name_equal(mdev->dev_ops->d_name, 3, "irq"))
++        return D_INVALID_OPERATION;
++    }
+ 
+   /* No flag is defined for now */
+   if (flags != 0)
+     return D_INVALID_OPERATION;
+ 
+-  /* Must be called on the irq device only */
+-  if (! name_equal(mdev->dev_ops->d_name, 3, "irq"))
+-    return D_INVALID_OPERATION;
+-
+   if (id < 0 || id >= NINTR)
+     return D_INVALID_OPERATION;
+ 
+@@ -361,6 +362,11 @@ ds_device_intr_register (device_t dev, int id,
+   if (!e)
+     return D_NO_MEMORY;
+ 
++  {	/* rd171 R15: dump moved to register RPC */
++    extern void rd171k_live_dump (void);
++    rd171k_live_dump ();
++  }
++
+   // TODO detect when the port get destroyed because the driver crashes and
+   // restart, to replace it when the same device driver calls it again.
+   err = install_user_intr_handler (&irqtab, id, flags, e);
+@@ -383,15 +389,15 @@ ds_device_intr_ack (device_t dev, ipc_port_t receive_port)
+   mach_device_t mdev;
+   kern_return_t ret;
+ 
+-  /* Refuse if device is dead or not completely open.  */
+-  if (dev == DEVICE_NULL)
+-    return D_NO_SUCH_DEVICE;
+-
+-  mdev = dev->emul_data;
++  /* rd120f: DEVICE_NULL = the raw master device port: allow. */
++  if (dev != DEVICE_NULL)
++    {
++      mdev = dev->emul_data;
+ 
+-  /* Must be called on the irq device only */
+-  if (! name_equal(mdev->dev_ops->d_name, 3, "irq"))
+-    return D_INVALID_OPERATION;
++      /* Must be called on the irq device only */
++      if (! name_equal(mdev->dev_ops->d_name, 3, "irq"))
++        return D_INVALID_OPERATION;
++    }
+ 
+   ret = irq_acknowledge(receive_port);
+ 
+diff --git a/device/intr.c b/device/intr.c
+index ab27cba..de9f46f 100644
+--- a/device/intr.c
++++ b/device/intr.c
+@@ -98,6 +98,12 @@ search_intr (struct irqdev *dev, ipc_port_t dst_port)
+  *
+  * later on, (irq_acknowledge), userland acks the IRQ, that unmasks the irq
+  */
++volatile int rd171_qpend;	/* rd171 R38: Σinterrupts 未泵出(泵饥饿面) */
++volatile int rd171_unack_tot;	/* rd171 R38: Σn_unacked 未ack(ack 泄漏面) */
++volatile unsigned rd171_last_arr;	/* rd171 R39: 末次 id10 到达 tick(到达年龄面) */
++volatile int rd171_m19;		/* rd171 R39: 线19 mask 深度(masked 判别面) */
++extern volatile unsigned rd171_hb;	/* rd171 R39: hardclock 心跳 tick 源 */
++
+ kern_return_t
+ irq_acknowledge (ipc_port_t receive_port)
+ {
+@@ -117,14 +123,24 @@ irq_acknowledge (ipc_port_t receive_port)
+       if (!e->n_unacked)
+         ret = D_INVALID_OPERATION;
+       else
+-        e->n_unacked--;
++        {
++          e->n_unacked--;
++          rd171_unack_tot--;		/* rd171 R38 */
++        }
+     }
+   simple_unlock_irq(s, &intr_lock);
+ 
+   if (ret)
+     return ret;
+ 
+-  __enable_irq (irqtab.irq[e->id]);
++  /* rd171 R34: e->id==10 = remap 形,复通真线 19(irqtab.irq[10]=垃圾槽) */
++  if (e->id == 10)
++    {
++      __enable_irq (19);
++      rd171_m19--;			/* rd171 R39 */
++    }
++  else
++    __enable_irq (irqtab.irq[e->id]);
+ 
+   return D_SUCCESS;
+ }
+@@ -135,7 +151,15 @@ queue_intr (struct irqdev *dev, int id, user_intr_t *e)
+ {
+   /* Until userland has handled the IRQ in the driver, we have to keep it
+    * disabled. Level-triggered interrupts would keep raising otherwise. */
+-  __disable_irq (dev->irq[id]);
++  /* rd171 R34: id==10 只出自 19->10 remap——mask 键必须用真线 19;
++   * dev->irq[10]=垃圾槽(#3 实弹:屏蔽垃圾槽=真线裸奔→EOI 重发活锁) */
++  if (id == 10)
++    {
++      __disable_irq (19);
++      rd171_m19++;			/* rd171 R39: mask 深度计 */
++    }
++  else
++    __disable_irq (dev->irq[id]);
+ 
+ #ifdef LINUX_DEV /* user_irq_handler does its own locking */
+   spl_t s = simple_lock_irq(&intr_lock);
+@@ -143,6 +167,8 @@ queue_intr (struct irqdev *dev, int id, user_intr_t *e)
+   e->n_unacked++;
+   e->interrupts++;
+   dev->tot_num_intr++;
++  rd171_qpend++;			/* rd171 R38 */
++  rd171_unack_tot++;			/* rd171 R38 */
+ #ifdef LINUX_DEV
+   simple_unlock_irq(s, &intr_lock);
+ #endif
+@@ -208,15 +234,41 @@ out:
+ 
+ #ifndef LINUX_DEV
+ 
++int rd171_qready;	/* rd171 R28: main_intr_queue initialized */
++int rd19_bcn;		/* rd171 R28: broadcast-miss print throttle */
++static int rd29_rmp;	/* rd171 R29: remap print throttle */
++static int rd31b_rmp;	/* rd171 R31b: register-side remap throttle */
++static unsigned long rd32_q;	/* rd171 R32: per-IRQ print throttle */
++#define RD32_SHOW (rd32_q < 4 || (rd32_q % 512) == 0)
++
+ static void
+ user_irq_handler (int id)
+ {
+   struct intr_list *handler;
+-  struct intr_list **prev = &user_intr_handlers[id];
++  struct intr_list **prev;	/* rd171 R33: remap 后才绑定 */
+   user_intr_t *e;
+   spl_t s;
++  int delivered = 0;
+ 
+   s = simple_lock_irq(&intr_lock);
++  rd32_q++;			/* rd171 R32 */
++  if (RD32_SHOW) printf("rd171g: line=%d asserted\n", id);	/* rd171 R9 */
++  if (id == 19)			/* rd171 R33: remap 先于 prev 绑定——真送 handlers[10] */
++    {
++      id = 10;
++      rd171_last_arr = rd171_hb;	/* rd171 R39: 到达年龄起算 */
++      if (rd29_rmp < 4)
++	{
++	  printf("rd171g: remap 19->10\n");
++	  rd29_rmp++;
++	}
++    }
++  prev = &user_intr_handlers[id];	/* rd171 R33 */
++
++  if (RD32_SHOW)			/* rd171 R34: 拓扑观测 w=列表占用 s=irq槽值 q=泵旗 */
++    printf("rd171g: w10=%d w19=%d s10=%d s19=%d q=%d\n",
++	   user_intr_handlers[10] != NULL, user_intr_handlers[19] != NULL,
++	   irqtab.irq[10], irqtab.irq[19], rd171_qready);
+ 
+   for (handler = *prev; handler; handler = handler->next)
+     {
+@@ -226,11 +278,46 @@ user_irq_handler (int id)
+           /* We failed to deliver this interrupt, remove handler from list */
+ 	  *prev = handler->next;
+         }
++      else
++        delivered = 1;
+       prev = &handler->next;
+     }
++  /* rd171 R28: unclaimed-line broadcast — no live handler for this id
++   * (mis-registered machine): deliver to EVERY live entry; each driver
++   * demuxes by the entry's own id, so the true owner processes it. */
++  if (!delivered && rd171_qready)
++    {
++      queue_iterate (&main_intr_queue, e, user_intr_t *, chain)
++	{
++	  if (e->dst_port && deliver_user_intr (&irqtab, id, e))
++	    delivered = 1;
++	}
++      if (!delivered && rd19_bcn < 4)
++	{
++	  printf("rd171g: line=%d unclaimed, no broadcast target\n", id);
++	  rd19_bcn++;
++	}
++    }
++  if (RD32_SHOW)			/* rd171 R34 */
++    printf("rd171g: dlv=%d\n", delivered);
+   simple_unlock_irq(s, &intr_lock);
+ }
+ 
++/* rd171 R21: register-all-pins — every pin asserts into the claim/broadcast
++ * path, so interrupts on lines whose drivers registered a mismatched id
++ * still reach a live entry (R19 broadcast). Driver installs overwrite these
++ * freely: the install guard explicitly allows ivect == user_irq_handler. */
++void
++rd171_register_gsi_band (void)
++{
++  int i;
++  for (i = 11; i < 24; i++)
++    {
++      ivect[i] = user_irq_handler;
++      iunit[i] = i;
++    }
++}
++
+ int
+ install_user_intr_handler (struct irqdev *dev, int id, unsigned long flags,
+ 			  user_intr_t *user_intr)
+@@ -274,6 +361,39 @@ install_user_intr_handler (struct irqdev *dev, int id, unsigned long flags,
+ 
+   return D_SUCCESS;
+ }
++
++/* rd171 R15: dump moved to register RPC (install runs at device_open which
++ * never succeeds on the broken-host machine; the register path always fires) */
++void rd171k_live_dump (void)
++{
++  static int dumped;
++  if (dumped)
++    return;
++  dumped = 1;
++  {
++    int p2;
++    extern int rd171k_ngsis;
++    void rd171k_read_pin(int, struct ioapic_route_entry *);
++    struct ioapic_route_entry e;
++    printf("rd171k: LIVE ioapic (pin.vec.mask.trigger)\n");
++    for (p2 = 0; p2 < rd171k_ngsis && p2 < 24; p2 += 4)
++      {
++	int k;
++	unsigned int vs[4] = {0, 0, 0, 0}, ms[4] = {0, 0, 0, 0};
++	unsigned int ts[4] = {0, 0, 0, 0};
++	for (k = 0; k < 4 && p2 + k < rd171k_ngsis && p2 + k < 24; k++)
++	  {
++	    rd171k_read_pin(p2 + k, &e);
++	    vs[k] = e.vector;
++	    ms[k] = e.mask;
++	    ts[k] = e.trigger;
++	  }
++	printf("rd171k: L%02d: %x.%d.%d %x.%d.%d %x.%d.%d %x.%d.%d\n",
++	       p2, vs[0], ms[0], ts[0], vs[1], ms[1], ts[1],
++	       vs[2], ms[2], ts[2], vs[3], ms[3], ts[3]);
++      }
++  }
++}
+ #endif
+ 
+ void
+@@ -285,6 +405,7 @@ intr_thread (void)
+ 
+   current_thread()->vm_privilege = 1;
+   queue_init (&main_intr_queue);
++  rd171_qready = 1;	/* rd171 R28 */
+ 
+   for (;;)
+     {
+@@ -318,6 +439,7 @@ intr_thread (void)
+ 		  dst_port = e->dst_port;
+ 		  e->interrupts--;
+ 		  irqtab.tot_num_intr--;
++		  rd171_qpend--;			/* rd171 R38 */
+ 
+ 		  simple_unlock_irq(s, &intr_lock);
+ 		  deliver_intr (id, dst_port);
+@@ -343,7 +465,10 @@ intr_thread (void)
+ 		printf("irq handler [%d]: still %d unacked irqs in entry %p\n", e->id, e->n_unacked, e);
+ 	      while (e->n_unacked)
+ 	      {
+-		__enable_irq (irqtab.irq[e->id]);
++		if (e->id == 10)	/* rd171 R39: 第三路径字面 19(R34 漏网补刀) */
++		  __enable_irq (19);
++		else
++		  __enable_irq (irqtab.irq[e->id]);
+ 		e->n_unacked--;
+ 	      }
+ 
+@@ -377,11 +502,17 @@ deliver_intr (int id, ipc_port_t dst_port)
+   mach_port_t dest = (mach_port_t) dst_port;
+ 
+   if (dest == MACH_PORT_NULL)
+-    return FALSE;
++    {
++      printf("rd171g: intr send FAIL null id=%d\n", id);	/* rd171 R9 */
++      return FALSE;
++    }
+ 
+   kmsg = ikm_alloc(sizeof *n);
+   if (kmsg == IKM_NULL)
+-    return FALSE;
++    {
++      printf("rd171g: intr send FAIL nokm id=%d\n", id);	/* rd171 R9 */
++      return FALSE;
++    }
+ 
+   ikm_init(kmsg, sizeof *n);
+   n = (device_intr_notification_t *) &kmsg->ikm_header;
+@@ -409,6 +540,16 @@ deliver_intr (int id, ipc_port_t dst_port)
+ 
+   ipc_port_copy_send (dst_port);
+   ipc_mqueue_send_always(kmsg);
++  if (RD32_SHOW)		/* rd171 R32 */
++    {
++      printf("rd171g: intr sent id=%d\n", id);	/* rd171 R9 */
++      {
++	extern unsigned long rd171k_cnt[24];
++	printf("rd171k: cnt p10=%lu p16=%lu p17=%lu p18=%lu p19=%lu\n",
++	       rd171k_cnt[10], rd171k_cnt[16], rd171k_cnt[17],
++	       rd171k_cnt[18], rd171k_cnt[19]);	/* rd171 R10c */
++      }
++    }
+ 
+   return TRUE;
+ }
+diff --git a/i386/i386/hardclock.c b/i386/i386/hardclock.c
+index 9ac4f51..6d0c1db 100644
+--- a/i386/i386/hardclock.c
++++ b/i386/i386/hardclock.c
+@@ -35,6 +35,7 @@
+ #include <kern/mach_clock.h>
+ #include <i386/thread.h>
+ #include <i386/hardclock.h>
++#include <kern/printf.h>	/* rd171 R38 */
+ 
+ #if	defined(AT386) || defined(ATX86_64)
+ #include <i386/ipl.h>
+@@ -46,6 +47,8 @@
+ 
+ extern char	return_to_iret[];
+ 
++volatile unsigned rd171_hb;	/* rd171 R39: 心跳 tick 源(intr.c 到达年龄用) */
++
+ void
+ hardclock(int iunit, /* 'unit' number */
+           int old_ipl, /* old interrupt level */
+@@ -78,4 +81,17 @@ hardclock(int iunit, /* 'unit' number */
+ #ifdef LINUX_DEV
+ 	linux_timer_intr();
+ #endif /* LINUX_DEV */
++
++	/* rd171 R38: 心跳刀——10s 一印(100Hz×1000);#7 实弹 burst-stall 减速
++	   渐近线判读:停顿窗 hb 节律=CPU 面,pend=泵积压,unack=ack 泄漏。 */
++	{
++	  extern volatile int rd171_qpend, rd171_unack_tot;
++	  extern volatile unsigned rd171_last_arr;
++	  extern volatile int rd171_m19;
++	  rd171_hb++;
++	  if ((rd171_hb % 1000) == 0)
++	    printf ("rd171h: hb=%u pend=%d unack=%d arr=%u m19=%d\n",
++		    rd171_hb / 100, rd171_qpend, rd171_unack_tot,
++		    (rd171_hb - rd171_last_arr) / 100, rd171_m19);
++	}
+ }
+diff --git a/i386/i386/io_perm.c b/i386/i386/io_perm.c
+index aabff49..0c233ec 100644
+--- a/i386/i386/io_perm.c
++++ b/i386/i386/io_perm.c
+@@ -152,6 +152,13 @@ static inline void
+ io_bitmap_init (unsigned char *iopb)
+ {
+   memset (iopb, ~0, IOPB_BYTES);
++  /* rd117 jar: grant PIIX3 BM-IDE / virtio-blk / e1000 I/O window
++     [0xc000,0xc0cf] (rd116: wdc DMA probe inb 0xc0c2 died here) */
++  {
++    unsigned p;
++    for (p = 0xc000; p <= 0xc0cf; p++)
++      iopb[p >> 3] &= ~(1 << (p & 7));
++  }
+ }
+ 
+ 
+diff --git a/i386/i386at/biosmem.c b/i386/i386at/biosmem.c
+index e0820b0..78c5f6a 100644
+--- a/i386/i386at/biosmem.c
++++ b/i386/i386at/biosmem.c
+@@ -658,6 +658,14 @@ biosmem_setup_allocator(void)
+       start = entry->base_addr;
+       end = start + entry->length;
+ 
++      /* rd171 R37: heap 上限压 0xc0000000——A 机 [3G,4G) 带 legacy DMA 毒
++	 (#4/#6 同 n≈20K 冻结耦合高页交付;heap topdown 偷页也须避带);
++	 段选取结构不变,同段只短截。QEMU 2G 恒 no-op。 */
++      if (start >= 0xc0000000ULL)
++	continue;
++      if (end > 0xc0000000ULL)
++	end = 0xc0000000ULL;
++
+       if (end <= heap_search_start)
+ 	continue;
+ 
+diff --git a/i386/i386at/ioapic.c b/i386/i386at/ioapic.c
+index 4b4c128..ca2ca8a 100644
+--- a/i386/i386at/ioapic.c
++++ b/i386/i386at/ioapic.c
+@@ -39,6 +39,14 @@ static int has_irq_specific_eoi = 0;
+ int timer_pin;
+ int pic_mode = ACPI_PICMODE_APIC;
+ 
++/* rd171 R10c: per-pin EOI counters (diagnostic) */
++unsigned long rd171k_cnt[24];
++
++/* rd171 R10c B3: routing table stash (print deferred to first registration) */
++unsigned int rd171k_route[24][2];
++int rd171k_ngsis;
++
++
+ uint32_t lapic_timer_val = 0;
+ uint32_t calibrated_ticks = 0;
+ 
+@@ -182,6 +190,12 @@ ioapic_read_entry(int apic, int pin, struct ioapic_route_entry *e)
+ }
+ 
+ /* Write the high word first because mask bit is in low word */
++/* rd171 R13: non-static wrapper (ioapic_read_entry is static upstream) */
++void rd171k_read_pin(int pin, struct ioapic_route_entry *e)
++{
++	ioapic_read_entry(0, pin, e);
++}
++
+ static void
+ ioapic_write_entry(int apic, int pin, struct ioapic_route_entry e)
+ {
+@@ -300,6 +314,8 @@ ioapic_irq_eoi(int pin)
+ {
+     /* FIXME: multiple ioapics (not always zero) */
+     int apic = 0;
++    if (pin >= 0 && pin < 24)
++	rd171k_cnt[pin]++;	/* rd171 R10c */
+     union ioapic_route_entry_union oldentry, entry;
+ 
+     if (pin == 0)
+@@ -457,6 +473,28 @@ ioapic_configure(void)
+         mask_irq(pin);
+     }
+ 
++    {	/* rd171 R10c: routing table print */
++	int p2;
++	for (p2 = 0; p2 < ngsis && p2 < 24; p2++)
++	    printf("rd171k: route pin=%d vec=%x trig=%d\n",
++		   p2, irqinfo[p2].vector, irqinfo[p2].trigger);
++    }
++    {	/* rd171 R10c B3: stash only, no console I/O here */
++	int p2;
++	for (p2 = 0; p2 < ngsis && p2 < 24; p2++) {
++	    rd171k_route[p2][0] = irqinfo[p2].vector;
++	    rd171k_route[p2][1] = irqinfo[p2].trigger;
++	}
++	rd171k_ngsis = ngsis;
++    }
++    /* rd171 R21: register-all-pins (see intr.c) */
++    /* rd171 R28: register the PCI-GSI band [11,24) only — the timer (pin 2)
++     * and serial (pin 4) must NOT hit the user claim path (pre-console
++     * interrupt-context printf freezes the machine). */
++    {
++	extern void rd171_register_gsi_band (void);
++	rd171_register_gsi_band ();
++    }
+     printf("IOAPIC 0 configured with GSI 0-%d\n", ngsis - 1);
+ 
+     /* Second IOAPIC */
+diff --git a/i386/intel/pmap.c b/i386/intel/pmap.c
+index 4e580fa..43d7c87 100644
+--- a/i386/intel/pmap.c
++++ b/i386/intel/pmap.c
+@@ -2235,6 +2235,17 @@ Retry:
+ 		is_physmem = (vm_page_lookup_pa(pa) != NULL);
+ 	else
+ 		is_physmem = (pa < biosmem_directmap_end());
++	if (!is_physmem || (pa >= 0xc0000000ULL && pa < 0xffc00000ULL))
++		{	/* rd171 R13: wall throttle (first 8, then every 32nd) */
++		static int rd171_wbn;
++		if (rd171_wbn < 8 || (rd171_wbn % 32) == 0)
++			printf("rd171: pmap_enter v=%lx pa=%llx is_physmem=%d%s n=%d\n",
++			       (unsigned long) v, (unsigned long long) pa,
++			       is_physmem,
++			       is_physmem ? " [WB-ANOMALY: hole page judged physmem!]" : " [UC]",
++			       rd171_wbn);
++		rd171_wbn++;
++		}
+ 
+ 	/*
+ 	 *	Special case if the physical page is already mapped
+diff --git a/kern/startup.c b/kern/startup.c
+index 337cc32..b2f0e84 100644
+--- a/kern/startup.c
++++ b/kern/startup.c
+@@ -194,6 +194,11 @@ void setup_main(void)
+ 	 */
+ 	startup_thread->state |= TH_RUN;
+ 	(void) thread_resume(startup_thread);
++	extern void mach_print(const char *);
++	if (startup_thread->suspend_count == 0)
++		mach_print("rd129: startup sc=0 OK");
++	else
++		mach_print("rd129: startup sc!=0 BAD");
+ 
+ 	/*
+ 	 * Start the thread.
+diff --git a/kern/thread.c b/kern/thread.c
+index 0dc6540..9846750 100644
+--- a/kern/thread.c
++++ b/kern/thread.c
+@@ -527,7 +527,7 @@ kern_return_t thread_create(
+ 	 */
+ 
+ 	pset_add_thread(pset, new_thread);
+-	if (pset->empty)
++	if (pset->empty && parent_task != kernel_task)
+ 		new_thread->suspend_count++;
+ 
+ #if	HW_FOOTPRINT
+diff --git a/vm/vm_map.c b/vm/vm_map.c
+index a0f9870..0149c3f 100644
+--- a/vm/vm_map.c
++++ b/vm/vm_map.c
+@@ -1513,9 +1513,9 @@ vm_map_entry_reset_wired(vm_map_t map, vm_map_entry_t entry)
+  *	all the entries of a map, and either wires, unwires, or skips
+  *	entries depending on their state.
+  *
+- *	The map must be locked. If wiring faults are performed, the lock
+- *	is downgraded to a read lock. The caller should always consider
+- *	the map read locked on return.
++ *	The map must be locked. If wiring or unwiring faults are
++ *	performed, the lock is downgraded to a read lock. The caller
++ *	should always consider the map read locked on return.
+  */
+ static void vm_map_pageable_scan(
+ 	vm_map_t	map,
+@@ -1524,12 +1524,14 @@ static void vm_map_pageable_scan(
+ {
+ 	vm_map_entry_t	entry;
+ 	boolean_t	do_wire_faults;
++	boolean_t	do_unwire_faults;
+ 
+ 	/*
+ 	 * Pass 1. Update counters and prepare wiring faults.
+ 	 */
+ 
+ 	do_wire_faults = FALSE;
++	do_unwire_faults = FALSE;
+ 
+ 	for (entry = start_entry;
+ 	     (entry != vm_map_to_entry(map)) &&
+@@ -1539,15 +1541,23 @@ static void vm_map_pageable_scan(
+ 		/*
+ 		 * Unwiring.
+ 		 *
+-		 * Note that unwiring faults can be performed while
+-		 * holding a write lock on the map. A wiring fault
+-		 * can only be done with a read lock.
++		 * Unwiring faults are deferred to the read-locked pass
++		 * below, like wiring faults: a faulting page can block
++		 * on the pager or on page allocation, and blocking
++		 * while holding the write lock starves every reader of
++		 * the map.  Only submaps keep their write-locked
++		 * unwiring here, since vm_fault() on a submap entry
++		 * relies on recursive write locking.
+ 		 */
+ 
+ 		if (entry->wired_access == VM_PROT_NONE) {
+ 			if (entry->wired_count != 0) {
+-				vm_map_entry_reset_wired(map, entry);
+-				vm_fault_unwire(map, entry);
++				if (entry->is_sub_map) {
++					vm_map_entry_reset_wired(map, entry);
++					vm_fault_unwire(map, entry);
++				} else {
++					do_unwire_faults = TRUE;
++				}
+ 			}
+ 
+ 			continue;
+@@ -1572,8 +1582,12 @@ static void vm_map_pageable_scan(
+ 			 * This normally occurs after changing the protection of
+ 			 * a wired region to VM_PROT_NONE.
+ 			 */
+-			vm_map_entry_reset_wired(map, entry);
+-			vm_fault_unwire(map, entry);
++			if (entry->is_sub_map) {
++				vm_map_entry_reset_wired(map, entry);
++				vm_fault_unwire(map, entry);
++			} else {
++				do_unwire_faults = TRUE;
++			}
+ 			continue;
+ 		}
+ 
+@@ -1636,7 +1650,7 @@ static void vm_map_pageable_scan(
+ 	 * Pass 2. Trigger wiring faults.
+ 	 */
+ 
+-	if (!do_wire_faults) {
++	if (!do_wire_faults && !do_unwire_faults) {
+ 		return;
+ 	}
+ 
+@@ -1671,6 +1685,27 @@ static void vm_map_pageable_scan(
+ 		vm_map_lock_write_to_read(map);
+ 	}
+ 
++	/*
++	 * Pass 2a. Unwiring faults, with the map read-locked (or
++	 * unlocked, in the kernel pmap case above).  The entries
++	 * cannot change while we hold the read lock, so the walk
++	 * below sees exactly the entries prepared in pass 1.
++	 */
++
++	if (do_unwire_faults) {
++		for (entry = start_entry;
++		     (entry != vm_map_to_entry(map)) &&
++		     (entry->vme_start < end);
++		     entry = entry->vme_next) {
++			if (!entry->is_sub_map &&
++			    entry->wired_access == VM_PROT_NONE &&
++			    entry->wired_count != 0) {
++				vm_map_entry_reset_wired(map, entry);
++				vm_fault_unwire(map, entry);
++			}
++		}
++	}
++
+ 	for (entry = start_entry;
+ 	     (entry != vm_map_to_entry(map)) &&
+ 	     (entry->vme_end <= end);
+diff --git a/vm/vm_page.c b/vm/vm_page.c
+index 5d73312..b11cd25 100644
+--- a/vm/vm_page.c
++++ b/vm/vm_page.c
+@@ -1642,6 +1642,20 @@ vm_page_setup(void)
+ 					    - boot_seg->start);
+ 
+ 	    while (page < end) {
++	      /* rd171 R36: A 机毒带页拒发——e820 保留带(0xd9dbd000-0xdfa00000)
++	       * 被 biosmem 段合并经小 RAM 岛桥进段(#4 冻结: 分配器发 ACPI 页);
++	       * 段结构零动,只挡释放。QEMU 2G 恒 no-op。 */
++	      {
++		/* rd171 R37: 拒发扩至 [3G,4G) 全带——#6 实弹:毒带刀后仍 n≈20K
++		   冻结=死亡耦合高页本身(legacy DMA 打 3G+ 丢传输);
++		   >4G bounce 页保留。QEMU 2G 恒 no-op。 */
++		phys_addr_t rd36_pa = seg->start
++		  + (phys_addr_t)(page - seg->pages) * PAGE_SIZE;
++		if (rd36_pa >= 0xc0000000ULL && rd36_pa < 0x100000000ULL) {
++		  page++;
++		  continue;
++		}
++	      }
+ 	      page->type = VM_PT_FREE;
+ 	      vm_page_seg_free_to_buddy(seg, page, 0);
+ 	      page++;

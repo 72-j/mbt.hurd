@@ -284,3 +284,68 @@ ELF 80386 / PASS=19 FAIL=7 同缺口谱 / guest gcc 15 对代链接)。
   不入仓)——步骤漂移以脚本实跑为准、勘定后回灌本指南。
 - 许可与再分发义务见 README「二进制分发」节:本仓仅分发源码,
   预编译工件计划亦见该节。
+
+## 5. 64 位演进线(x86_64-gnu)
+
+> 双线取舍评审拍(2026-12-15):i386 = 验收冻结线(§0-§4 快照),
+> **本节 = 唯一演进线**。上游 gnumach 钉 `52f226e3`(upstream.lock),
+> 补丁堆 `patches/series` 全量应用(0004 = rd116-rd171 x64 全量
+> 收编:真硬件使能刀族+①面中断交付刀族+内存面+诊断仪器族)。
+
+### 5.1 内核构建
+
+```
+# 交叉工具链:x86_64-gnu binutils+gcc → $STAGE/cross64
+#   (构建一次,多役复用;版本随 upstream.lock 工具链条)
+git clone --depth 1 https://git.savannah.gnu.org/git/hurd/gnumach.git
+cd gnumach && git checkout 52f226e3178261257f01251161779323e28385ff
+quilt import $REPO/patches/gnumach/*.patch && quilt push -a   # 或 git apply 逐件
+./configure --host=x86_64-gnu CROSS_BUILD=x86_64 \  # 交叉形;细目以树内
+  --prefix=$STAGE/sysroot-x64                        #  scripts 实跑为准
+PATH=$STAGE/cross64/bin:$PATH make -j$(nproc)        # 产物 = ./gnumach (ELF64 multiboot)
+```
+
+判词形态(QEMU 车验,2026-12-18):**八轮全绿 login 达成**(三内存拓扑
+×2 核代 + 脏盘差分 + 600s soak;heartbeat `rd171h:` 五计数节律在案,
+诊单 HM-MED-001)。
+
+### 5.2 磁盘与用户态(OL 工作盘)
+
+- ext2 rootfs 布局:`/boot/gnumach-1.8-amd64-up.gz`(内核 gz)+
+  `/hurd/rumpdisk.static`(rumpdisk 用户态盘驱动静态件)+
+  GRUB multiboot2 项(内核行 `root=part:2:device:wd0 init=/sbin/init`,
+  模块链 pci-arbiter→acpi→rumpdisk→exec→ext2fs)。
+- `rumpdisk.static` = rumpkernel 交叉构建链产物(buildrump.sh 形,
+  `patches/rump/0001` 在堆)。**构建链收编候令(剩债注记)**——现役
+  产物以 md5 对拍流转(r16 世代形)。
+- 热复位脏盘律:ext2 无日志,qemu 强杀/真机硬切 = 盘必脏 → 下轮前
+  宿侧 `qemu-nbd` + `e2fsck -fy`(rd163 定谳复用;真机同律,诊单 #7)。
+
+### 5.3 轮驱动
+
+`scripts/x64_gnumach_round.sh`:构建→nbd 注盘→QEMU 车验→机械化判读
+(LINES/SENT/RD141/HB/LOGIN/VERDICT)。heartbeat 判读:
+`rd171h: hb=<秒> pend=<泵积压> unack=<ack 泄漏> arr=<到达年龄s> m19=<线19mask深度>`
+——停点分岔器(pend>0 泵饿/unack>0 ack 泄漏/m19>0 mask 漏/三常=闲等)。
+
+### 5.4 64 位 hello 判词(钉形)
+
+**`HELLO64-GATE: 2026-12-14 x86_64-gnu hello on Hurd-amd64 PASS
+(RC=0)`**(rd163 step0)——MoonBit `--target llvm -llvm-target
+x86_64-pc-gnu` → 交叉 gcc 15.3 runtime archive(19/26 缺口谱与 i686
+同族)→ 静态链 1.4MB 自包含 guest 零依赖;两行印 RC=0,加载链定谳。
+同役 MVP:`proc_getprivports`→`host_reboot` 两跳 mig RPC 行为级真跑
+(libhurduser/libmachuser 静态烤入)。
+
+### 5.5 真机形
+
+- 探针项 = GRUB 'GNU/Hurd 64 (A-R1 probe)'(模块链同 §5.2);内核
+  件 scp → 挂载 sda2 → cp → **md5 双侧对拍放行**。
+- 现状(2026-12-18):QEMU login 达成;真硬件 boot 于载入段静默失速
+  (固定里程碑,内核活——heartbeat 仪实证),停点分岔仪 R39 就位,
+  诊单 HM-MED-001 全程。
+
+### 剩债
+
+- rumpdisk 交叉构建链收编候令(§5.2 剩债注记);
+- Debian gnumach-amd64 打包观察哨(月探;触发 = 复现面迁移役)。
