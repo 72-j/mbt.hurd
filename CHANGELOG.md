@@ -189,3 +189,72 @@
   首役立功(图账状态律实弹首拦);茗篇 hurd_net_delivery_ming.md
   (主律+七律三读法)+工具化 .workspace/hurd_ssh_setup
   (hurd_ssh_setup.mbtx,HURD-PROVISION 礼服跑 PASS,异机双隧道形)。
+
+## 真机 AHCI 探针与 MoonBit 上机(rd154-163,2026-12-13/14)
+
+- rd154 真机 AHCI 探针:61 机卡点钉死 `bus_space_map(0xfeb4f000)
+  FAILED`=授权洞同形嫌疑;A 机 IDE 面跨机复现补位。
+- rd157 MoonBit 客机簇试点;rd158-162 mig 大役一二波:解析器成形
+  +CORPUS-RUN 119/119+REGEN≡DISK user 侧 byte-exact(四簇全);
+  坑账七条入 AGENTS(`ebdccd6`),moon.work 形坑账四条(`3fbf037`)。
+- rd163 MVP 三段全 PASS:x86_64-pc-gnu 重放+build_runtime_x64
+  19/26+host cross64 静态链 1.4MB「for GNU/Hurd」ABI;step0 hello
+  两行印 RC=0(**M3 ③ 之 64 位 hello 实质达成**);MVP/MVP2 两跳
+  mig RPC 行为级真跑(proc_getprivports→host_reboot→kdreboot);
+  孵化毕业入正树 moon.work 形(`99d6a1b`)。
+
+## miggen 成形与 mbt-reboot 毕业链(rd164-169+接管役,2026-12-15)
+
+- rd164 mig 三波 server 侧四切全毕=REGEN≡DISK **双侧** byte-exact;
+  rd165-166 布局引擎相1+2(Layout 账数据驱动,硬表退役;限定符
+  两脸 waittime/msgseqno+POLYMORPHIC 脸)。
+- rd167 名实改判 mbt-poweroff→mbt-reboot(`3e4c920`:行为名诚实,
+  gnumach 无 ACPI S5 掉电面挂账;const §8 名实一致律+名字阶梯;
+  moon.work 成员名不随改=workspace 找不到件坑)。
+- rd168 step4 盘脱小刀(`ca1b5dd`):FSCLEAN 段入状态机;结构损伤
+  清零 PASS/clean 位非确定落盘=gnumach 设备缓存竞态假设挂账。
+- 接管役(`f197b47`):miggen 自家桩接 mbt-reboot 链——md5 三方
+  闭环(gen≡emit≡真 mig 参照件)+QEMU REBOOT: PASS 全过自家桩
+  真 RPC;const §9 生成链产物安放律(`4ad3ba9`)+scripts 五件
+  收编(`f6a8aa4`:build_runtime_x64/串口判读 driver×2/overlay/
+  一键发车)。
+- rd169 migforge 工具沉淀(tools/ 忽略区):forge/jars/list 三令
+  +五件 defs 面;字节零手抄直转器;shutdown.defs 重锻 server 对
+  byte-identical migref4(3324/951)。
+
+## 真机 AHCI 深水大役(rd170-171,2026-12-15~18)
+
+- 真机四轮勘定(`891f0a0`):61 AMD FCH IDENTIFY 死点/A 机
+  piixide lost interrupt 死循环/A 机 AHCI 半败——三谱同咬 ATA
+  完成中断面;rd170 重链十一发收敛账(undefined 832→0,交集法
+  改名管道+MIG -x c+objcopy 用户侧改名)。
+- 段手术+修形刀(`3939190`/`d073a85`):rd170 死因=RDI 桩编译
+  重排静态面,P 刀序列五刀闭环;注盘前自动门三件(gate v2 判据
+  分层:重排指纹/地址漂/ata 手术面)。
+- R2-R10 仪器化链(`54ac704`/`9b1c606`/`615552b`/`47aa4eb`/
+  `a4e730b`):A 谱死因定谳(IDENTIFY=CMD_ERR ret=1+TFD=0150
+  锁存=设备侧数据相错误,三态判排除 DMA 假完成);GP 刀五试同
+  指纹=真机双缺陷候选(中断面死+DMA 错址);R9 真机内核 flash
+  闭环首跑(debugfs 注 /boot scar);R10c 路由表+EOI 印。
+- R29-R39 A 决胜轮链(`e6e1336`):remap 19→10/mask-ack 槽位律
+  (排队即屏蔽键落垃圾槽→EOI 重发活锁·零 sent 指纹)/QEMU 盲
+  分支律/[3G,4G) 全带禁发;QEMU 攒役三轮全绿(md5 同源);const
+  §10 工作流纪律立(`7a62b4d`)。
+- 脏盘渐近减速律+心跳刀(`d419324`):同核同拓扑单变量=盘脏→
+  行量 4.7×/中断量 4.9×=ext2fs 脏恢复扫描;真机慢盘=小时级
+  渐近减速假死;黑屏≠没启动;心跳刀四分岔器。
+
+## C8 收编债清偿与冻结证据三柱(2026-12-18)
+
+- **C8 收编债清偿役(`b928d76`,§六判据 P1 达成)**:patches/
+  gnumach/0004=rd116-rd171 x64 全量收编(上游钉 52f226e3 之上
+  11 文件 316 行,apply --check PASS)+series 登记件+supersede
+  0002/0003+`scripts/x64_gnumach_round.sh` 轮驱动(构建→nbd
+  注盘→QEMU 车验→机械化判读)+BUILDING §5=64 位演进线章——
+  **64 位链仓内可复现自此成立**。
+- 冻结证据三柱收齐:HELLO64-GATE 现日复验 PASS(`53abce3`,
+  STEP0-RC=0;R29-39 仪器族零回归+交互 shell 健康;driver=
+  scripts/serial_console_step0.py 串口直驾形)+mbt-reboot R39
+  复验 REBOOT-PASS(`09e4875`:六行状态机全序+三级 mig 链+VM
+  自退铁证;盘 FSCLEAN 净收尾)——64 位产品面双件现日态齐;
+  全录 .workspace/hello64_reverify_report.md。
