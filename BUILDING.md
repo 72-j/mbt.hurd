@@ -337,6 +337,13 @@ x86_64-pc-gnu` → 交叉 gcc 15.3 runtime archive(19/26 缺口谱与 i686
 同役 MVP:`proc_getprivports`→`host_reboot` 两跳 mig RPC 行为级真跑
 (libhurduser/libmachuser 静态烤入)。
 
+**现日复验(2026-12-18,R39 仪器核 eff88c9a 之上)**:
+**`HELLO64-GATE: 2026-12-18 re-verify on R39 PASS (STEP0-RC=0)`**
+——R29-R39 刀族/仪器族零回归实证(串口直驾 login→root→step0,
+`MOONBIT-STEP0-HELLO-X86_64` + `STEP0-RC=0` 双判据,driver =
+`scripts/serial_console_step0.py`);交互 shell 同轮健康实证
+(`-bash-5.3#` 活提示符)。
+
 ### 5.5 真机形
 
 - 探针项 = GRUB 'GNU/Hurd 64 (A-R1 probe)'(模块链同 §5.2);内核
