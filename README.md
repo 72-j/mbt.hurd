@@ -29,6 +29,7 @@ MoonBit 重写用户态服务器、实现 Hurd RPC 协议的现代类 Unix 操�
 
 - **内核**:GNU Mach(GPLv2+),不改写,修补只走最小补丁。
 - **协议**:GNU Hurd 的 RPC 接口,定义在 MIG `.defs` 文件,是唯一真源。
+  全量谱勘定:两树 79 张接口卡 / raw 例程 679(2026-12 量具勘定)。
 - **服务器**:用 MoonBit 逐簇重写;源自 Linux 的代码(GPLv2-only)不编入
   MoonBit 程序。
 - **驱动**:NetBSD rump 层(BSD),经 rumpdisk / rumpnet 装配。
