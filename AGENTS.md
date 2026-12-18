@@ -1974,3 +1974,21 @@ Debian libc csu 与 guest 兼容问题解开后归位。
    4G 默认 GREEN/2G 回归。**判读律**:watcher 轮询环退出码非判词源
    (判据读 log 本体);pgrep 15 字符 comm 截断(qemu-system-x86_64=
    18 字符,pgrep -f 或 ps 直核)。茗篇 §59。
+20. **脏盘渐近减速律+心跳刀**(2026-12-18;#7 实弹+A/B/C/D/E/F/G 七轮银行):
+   ①**脏盘律**:ext2(无日志) rw 挂载后硬切电源=盘必脏→ext2fs 下轮 boot
+   强制脏恢复扫描(「FILESYSTEM NOT UNMOUNTED CLEANLY」印)——QEMU 差分
+   实证:同核同拓扑单变量=盘脏,行量 4.7×/中断量 4.9×(19K→91K 行);
+   真机慢盘+console 双印路径上此扫描=小时级「渐近减速」假死(爆发-停顿
+   递增形=扫描逐页爬)。**流程律:A 轮硬切收场后,下一轮前必宿主侧
+   e2fsck**;「黑屏≠没启动」(sda2 last-mount 时间戳实证 22:55 轮真引导)。
+   ②**心跳刀**(hardclock 10s 一印 hb/pend/unack 三计数):停顿窗死型
+   四分岔器(hb 乱停=CPU 面/pend 增=泵饿/unack 增=ack 泄漏/三常=闲等
+   待);pend=Σinterrupts(泵积压) unack=Σn_unacked(ack 泄漏)双面计数
+   在 queue_intr++/泵送--/ack-- 三触点;**声明必须前置到首次使用前**
+   (intr.c ack@122 早于 rd171_qready@220=编红课);hardclock 用 printf
+   须补 <kern/printf.h>;hb 与邻印串行拼接=前印无换行化妆面无害。
+   ③**单帧 OCR 判滚不可靠**——相邻风暴行常只差一个 hex 位,滚一行在
+   帧间看似「就地改字」(薄带闪变异 mixes aliasing);判滚/判停须像素
+   差分时间线(历史帧两两差分,爆发-停顿形只有时间线能显形);b 侧
+   python 无 PIL=探针假活实录(nohup>/dev/null 崩溃静默,证据系统
+   自身先验证律再证)。
