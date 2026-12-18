@@ -347,6 +347,42 @@ REBOOT-PASS**(六行状态机全序+三级 mig 链 getproc→
 proc_getprivports→host_reboot+VM 自退;盘 FSCLEAN 净收尾——
 全录 = .workspace/hello64_reverify_report.md §八)。
 
+### 5.4.1 mbt-reboot 第三方复跑(2026-12-18 U22SEV-PROD 实证)
+
+> 纯净 Ubuntu 22.04.5(非开发机)从克隆到 `VERDICT: REBOOT-PASS`
+> 全链复跑判词在案;前置 = cross64 工具链(`$STAGE/cross64`,随
+> upstream.lock 工具链条;Ubuntu 22.04 补 `libmpc3`)+ moon 夜版
+> + qemu(kvm)。四步:
+
+```sh
+# ① runtime archive(kit = 软链组:$KIT/runtime + $KIT/include,
+#    moon 安装面布局是 lib/runtime 与 include 分居)
+mkdir -p $STAGE/kit && ln -s <moon>/lib/runtime $STAGE/kit/runtime \
+  && ln -s <moon>/include $STAGE/kit/include
+scripts/build_runtime_x64.sh $STAGE/kit $STAGE/mbrt64   # PASS=19/26
+# ② MoonBit 侧(仓根,moon.work)
+moon build ./mbt-reboot/src --target llvm
+# ③ shim 真臂重编(moon 产的 reboot_shim.o = host 编译器 dummy 臂,
+#    跑出 SHIM-DUMMY*/RC=999 即此坑) + 静态链
+$CROSS/bin/x86_64-gnu-gcc -O2 -D__GNU__ -c mbt-reboot/src/reboot_shim.c \
+  -o /tmp/reboot_shim_x64.o
+$CROSS/bin/x86_64-gnu-gcc -static -o mbt-reboot \
+  _build/llvm/debug/build/thy1016/mbt-reboot/src/src.o /tmp/reboot_shim_x64.o \
+  $STAGE/libmoonbitrun64.a -L$CROSS/sysroot/usr/lib/x86_64-gnu \
+  -lhurduser -lmachuser -lpthread    # ELF64 static "for GNU/Hurd"
+# ④ 车验:件注入盘(loop offset 1048576 或 nbd)→ QEMU(-no-reboot,
+#    ich9-ahci,serial tcp)→ boot ~4min → 串口 login root →
+#    /root/mbt-reboot → 判词 = 六行状态机 + SHIM-STAGE1/2/3 +
+#    VM 自退(qemu 进程消亡)= REBOOT-PASS
+```
+
+判读 marker 序:`MBT-REBOOT-START → SYNC(8s,rc=0) → FSCLEAN(5s,
+rc=0) → NOW → SHIM-STAGE1 getproc → STAGE2 proc_getprivports →
+STAGE3 host_reboot` → 串口断线 = 复位即证。盘律:ext2 无日志,
+QEMU 中途强杀/复位未走 FSCLEAN = 下轮前必 `e2fsck -fy`(盘脏
+login 不现,先疑此例);`rd141:/rd171h:` 噪声行 = 仪器核常态,
+判读过滤之。
+
 ### 5.5 真机形
 
 - 探针项 = GRUB 'GNU/Hurd 64 (A-R1 probe)'(模块链同 §5.2);内核
