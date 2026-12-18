@@ -350,9 +350,15 @@ proc_getprivports→host_reboot+VM 自退;盘 FSCLEAN 净收尾——
 ### 5.4.1 mbt-reboot 第三方复跑(2026-12-18 U22SEV-PROD 实证)
 
 > 纯净 Ubuntu 22.04.5(非开发机)从克隆到 `VERDICT: REBOOT-PASS`
-> 全链复跑判词在案;前置 = cross64 工具链(`$STAGE/cross64`,随
-> upstream.lock 工具链条;Ubuntu 22.04 补 `libmpc3`)+ moon 夜版
-> + qemu(kvm)。四步:
+> 全链复跑判词在案。工具供给三层:
+
+| 层 | 件 | 取得 |
+|---|---|---|
+| 系统(apt 自取) | qemu-system-x86(kvm)/e2fsprogs(e2fsck)/util-linux(losetup,mount ext2)/python3/nc(手动直驾)/libmpc3(cross64 gcc 运行依) | `apt install qemu-system-x86 e2fsprogs libmpc3 netcat-openbsd` |
+| 仓内(克隆即得) | `scripts/build_runtime_x64.sh`(runtime)/`mbt-reboot/`(源+gen mig 桩)/`serial_mbt_reboot.py`(自动判读,可选) | git clone master |
+| **仓外资产(两件,断供明示)** | ①**cross64 交叉工具链** = x86_64-gnu binutils+gcc 15.3 + sysroot(libhurduser.a/libmachuser.a/libc.a 静态族);②**hurd64 基盘** = 7G raw(gnumach 内核+GRUB+debootstrap 用户态树) | ①候 = upstream.lock 补 [toolchain.x64] 钉 + `build_cross64.sh` 构建脚本役(§1 的 x64 对位版);②候 = §六判据②「64 位镜像通道入仓」役;**过渡期 = 向作者索取**(cross64 tar ~650M/基盘 ~2G 压缩,U22SEV 复跑即此形) |
+
+四步:
 
 ```sh
 # ① runtime archive(kit = 软链组:$KIT/runtime + $KIT/include,
