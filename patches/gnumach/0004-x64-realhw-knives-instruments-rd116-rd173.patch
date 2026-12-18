@@ -1,5 +1,5 @@
-From: rd116-rd171 x64 收编役(thy7/mbt.hurd 战役线)
-Subject: [PATCH 0004] gnumach x64 线全量收编:真硬件使能刀族+诊断仪器族(rd116-rd171)
+From: rd116-rd173 x64 收编役(thy7/mbt.hurd 战役线)
+Subject: [PATCH 0004] gnumach x64 线全量收编:真硬件使能刀族+诊断仪器族(rd116-rd173)
 
 判词头(为什么+影响面+上游态势)
 ================================
@@ -32,8 +32,17 @@ rd171 段落役 C8)。gnumach 树上自 rd116 以来累计的未收编刀一次�
   ⑤R38/R39 hardclock.c:心跳印(10s 节流 hb/pend/unack/arr/m19 五计
     数——停点分岔器:pend 泵积压/unack ack 泄漏/arr 到达年龄/m19
     mask 深度;屏停≠内核死判读仪)
+  ⑥rd173(R41)普查+堵刀(#10 分岔②勘定后上)
+   - vm_page.c:vm_page_manage 拒发 [3G,4G)(rd173_mref 计数)——
+     R37 只堵 vm_page_setup 释放循环,模块页/biosmem 可用段归还走
+     vm_page_manage 旁路入池(坑账 21⑧公共汇点律;A 真机实测漏量
+     mr=107410≈410MB;QEMU A 形无桥接段恒 0=异构形仿真致盲)
+   - task.c:task create/terminate 普查印(rd173t 带 task/parent
+     指针——crash 循环点名仪)
+   - hardclock.c:rd173c 十秒普查行(t+/t-/mr——活动/冻结判读仪)
+   - pmap.c:异常印带 task= 指针(当事者指认)
 
-影响面:上述 11 文件;全部为 x64 线载入面——i386 验收快照线不取本堆
+影响面:上述 11+4 文件(rd173 段:vm_page/task/hardclock/pmap 增量);全部为 x64 线载入面——i386 验收快照线不取本堆
 (冻结律,双线取舍评审 §一)。上游态势:全部为下游私改,无上游候选
 (诊断印族 campaign 本位;remap/mask 律为本战役真硬件形,上游 amd64
 bootstrap 尚未至本段)。
@@ -713,3 +722,94 @@ index 5d73312..b11cd25 100644
  	      page->type = VM_PT_FREE;
  	      vm_page_seg_free_to_buddy(seg, page, 0);
  	      page++;
+diff --git a/vm/vm_page.c b/vm/vm_page.c
+--- a/vm/vm_page.c
++++ b/vm/vm_page.c
+@@ -1683,12 +1683,21 @@ vm_page_setup(void)
+     vm_page_is_ready = 1;
+ }
+ 
++unsigned long rd173_mref;	/* rd173 R41: vm_page_manage 旁路拒发计数 */
++
+ void __init
+ vm_page_manage(struct vm_page *page)
+ {
+     assert(page->seg_index < ARRAY_SIZE(vm_page_segs));
+     assert(page->type == VM_PT_RESERVED);
+ 
++    /* rd173 R41: 堵旁路——bootstrap 模块页/biosmem 可用段归还经此入伙伴系统,
++     * 不经 vm_page_setup 的 R37 拒发;[3G,4G) 页一律留 RESERVED。 */
++    if (page->phys_addr >= 0xc0000000ULL && page->phys_addr < 0x100000000ULL) {
++	rd173_mref++;
++	return;
++    }
++
+     vm_page_set_type(page, 0, VM_PT_FREE);
+     vm_page_seg_free_to_buddy(&vm_page_segs[page->seg_index], page, 0);
+ }
+diff --git a/kern/task.c b/kern/task.c
+--- a/kern/task.c
++++ b/kern/task.c
+@@ -82,6 +82,9 @@ void task_init(void)
+ 	vm_map_set_name(kernel_map, kernel_task->name);
+ }
+ 
++#include <kern/printf.h>	/* rd173 */
++unsigned long rd173_tc, rd173_td;	/* rd173: task create/terminate 普查 */
++
+ kern_return_t task_create(
+ 	task_t		parent_task,
+ 	boolean_t	inherit_memory,
+@@ -143,6 +146,8 @@ task_create_kernel(
+ 
+ 	simple_lock_init(&new_task->lock);
+ 	queue_init(&new_task->thread_list);
++	rd173_tc++;	/* rd173 */
++	printf("rd173t: create task=%p parent=%p tc=%lu\n", new_task, parent_task, rd173_tc);
+ 	new_task->suspend_count = 0;
+ 	new_task->active = TRUE;
+ 	new_task->user_stop_count = 0;
+@@ -290,6 +295,8 @@ void task_reference(
+ kern_return_t task_terminate(
+ 	task_t	task)
+ {
++	rd173_td++;	/* rd173 */
++	printf("rd173t: terminate task=%p td=%lu\n", task, rd173_td);
+ 	thread_t		thread, cur_thread;
+ 	queue_head_t		*list;
+ 	task_t			cur_task;
+diff --git a/i386/i386/hardclock.c b/i386/i386/hardclock.c
+--- a/i386/i386/hardclock.c
++++ b/i386/i386/hardclock.c
+@@ -88,10 +88,14 @@ hardclock(int iunit, /* 'unit' number */
+ 	  extern volatile int rd171_qpend, rd171_unack_tot;
+ 	  extern volatile unsigned rd171_last_arr;
+ 	  extern volatile int rd171_m19;
++	  extern unsigned long rd173_tc, rd173_td, rd173_mref;	/* rd173 */
+ 	  rd171_hb++;
+ 	  if ((rd171_hb % 1000) == 0)
+ 	    printf ("rd171h: hb=%u pend=%d unack=%d arr=%u m19=%d\n",
+ 		    rd171_hb / 100, rd171_qpend, rd171_unack_tot,
+ 		    (rd171_hb - rd171_last_arr) / 100, rd171_m19);
++	  if ((rd171_hb % 1000) == 0)	/* rd173: 同 10s 节流 */
++	    printf ("rd173c: t+=%lu t-=%lu mr=%lu\n",
++		    rd173_tc, rd173_td, rd173_mref);	/* rd173 */
+ 	}
+ }
+diff --git a/i386/intel/pmap.c b/i386/intel/pmap.c
+--- a/i386/intel/pmap.c
++++ b/i386/intel/pmap.c
+@@ -2239,11 +2239,11 @@ Retry:
+ 		{	/* rd171 R13: wall throttle (first 8, then every 32nd) */
+ 		static int rd171_wbn;
+ 		if (rd171_wbn < 8 || (rd171_wbn % 32) == 0)
+-			printf("rd171: pmap_enter v=%lx pa=%llx is_physmem=%d%s n=%d\n",
++			printf("rd171: pmap_enter v=%lx pa=%llx is_physmem=%d%s n=%d task=%p\n",
+ 			       (unsigned long) v, (unsigned long long) pa,
+ 			       is_physmem,
+ 			       is_physmem ? " [WB-ANOMALY: hole page judged physmem!]" : " [UC]",
+-			       rd171_wbn);
++			       rd171_wbn, current_task());
+ 		rd171_wbn++;
+ 		}
+ 

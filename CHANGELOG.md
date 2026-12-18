@@ -258,3 +258,14 @@
   复验 REBOOT-PASS(`09e4875`:六行状态机全序+三级 mig 链+VM
   自退铁证;盘 FSCLEAN 净收尾)——64 位产品面双件现日态齐;
   全录 .workspace/hello64_reverify_report.md。
+
+## 2026-12-19(#11 役随批)
+
+- `patches/gnumach/0004` 更名扩段:rd116-rd171 → **rd116-rd173**——收编
+  R41/rd173 增量(vm_page.c `vm_page_manage` [3G,4G) 旁路拒发+`rd173_mref`
+  计数;kern/task.c create/terminate 普查印带指针;i386 hardclock.c 十秒
+  普查行 `rd173c: t+/t-/mr`;pmap.c 异常印带 `task=`)。生成形 = b 树
+  `*.rd173base` 备份(= 老 0004 态)→现树 git diff;钉 52f226e3 之上
+  `git apply --check` 全过。series/BUILDING §5 引用同笔更新。
+- 判读谱(QEMU 三拓扑+600s 泡 GREEN):census 恒 `t+=67 t-=27 mr=0`;
+  A 真机 #11:`mr=107410`≈410MB(R37 旁路漏量实物,异构形仿真致盲面)。

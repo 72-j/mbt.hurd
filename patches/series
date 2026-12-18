@@ -13,12 +13,14 @@ rump/0001-establish-schedule-before-create.patch
 #   形(rd88 三孔)已出役但孔位在卡点下游(rd88 孔自证 SCHEDB4=0),真卡点=
 #   unsched call 内部 interlock 层(rd88 判词自纠 rd87)——本 patch 语义候
 #   rd89 interlock 定谳后重定位;patch 先入库作勘定锚。
-gnumach/0004-x64-realhw-knives-instruments-rd116-rd171.patch
-# ↑ rd116-rd171 x64 全量收编(C8 役,2026-12-18):真硬件使能刀族
+gnumach/0004-x64-realhw-knives-instruments-rd116-rd173.patch
+# ↑ rd116-rd173 x64 全量收编(C8 役 2026-12-18 + rd173 段 2026-12-19):真硬件使能刀族
 #   (rd117 iopb 窗/rd120f 裸主端口/vm_map unwire 延迟读锁段)+①面中断
 #   交付刀族(R28 带+广播/R29-R33 remap 19→10/R34 mask-ack 槽位律/R39
 #   死端口第三路径补刀)+内存面(R37 [3G,4G) 全带禁发+heap 压带)+仪器族
 #   (R10c 路由/EOI 印/R13 异常页印/R38-R39 心跳五计数 hb/pend/unack/
-#   arr/m19)。上游钉 52f226e3 之上 apply --check PASS;x64 线真机链
+#   arr/m19)+rd173 段(R41:vm_page_manage 旁路拒发 mr 计数/task
+#   普查 rd173t/十秒普查行 rd173c/异常印 task=)。上游钉 52f226e3
+#   之上 apply --check PASS;x64 线真机链
 #   仓内可复现自此成立(P1 清偿)。supersede 0002/0003——未入 series
 #   的上代孤儿快照(chario.c 同头重复两份,本堆从不应用),git 史留。
