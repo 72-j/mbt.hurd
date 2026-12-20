@@ -290,3 +290,22 @@
   **MoonBit hello 真机第 10 过**(step0.rc=0),dropbear 起活(PID 57
   ——下靴 LAN ssh=login+输入通路射程)。三层病灶链(调度稀释→盘中断
   停飞→kernel 位错挡刀)全愈,HM-MED-001 收案。
+
+## D1 网络登录路 PASS(2026-12-20,同驱银行 e2e)
+
+- **判词**:QEMU rtl8139(同驱银行,re(4) 兼 RTL8139C+;真机 RTL8111 同一
+  驱动二进制 rumpnet.static.re)全链验收成——grub 链插 rumpnet(rumpdisk↔
+  exec 间,net-task 交接)→/dev/re0→pfinet→/servers/socket/2→dropbear→
+  **host ssh 拿 root shell**(`D1-SSH-SHELL-OK`/`GNU-Mach 1.8/Hurd-0.9
+  x86_64`);横幅 `SSH-2.0-dropbear_2026.95` 真。
+- **三修刀**:①死组件病——net/netinet/local_component+rump_dev.o
+  零全局定义件静态库按需取件永拽不动(if_indexlim panic+FACTION_DEV 缺=
+  pci 不枚举),五件显式入链(link_set 11→19);②intr RPC 楔死——
+  ds_device_intr_register 恒 D_INVALID_OPERATION 且 demuxer 不匹配=无回复
+  永挂,rd120c 语义:main.c 存 raw -d 入 rumpdisk_dev_master_arg,intr
+  注册/ack 直走 kernel master(新补丁 patches/rumpnet/0001);③socket/2
+  symlink inode 旧 wm0 被动记录(settrans 写 symlink inode=EIO)→宿侧
+  S03net-up(active-start 免被动写)+S04db-restart。
+- **工具面**:rumpnet-final/(二进制+link4/5/6.sh 链代+d1 剧本族)落
+  b:~/kvm/stage/;步进账=ctx.md 12-20 晚三档(本地卷);D1 探针印版
+  二进制候 D2 前净版重链。

@@ -1,0 +1,39 @@
+# rumpnet/0001 —— rd120c intr 面语义:注册/ack 直走 kernel master(D1 役 2026-12-20)
+#
+# 判词:rumpnet 在 bootstrap 链中(rumpdisk 之下),machdev_trivfs_init 的
+# fsys_getpriv 会用父方(rumpdisk)的 control port 覆写 _hurd_device_master;
+# shim 的 irq_establish/intrthread 走 rumpdisk_dev_master_arg ? … : master_device
+# 三元(rd120c:注册/ack 应到 KERNEL master;conf 读留 master_device=上游转发
+# arbiter port)。若无本刀,rumpdisk_dev_master_arg 恒 0 → 注册 RPC 落到
+# rumpdisk 的 control port,而 libmachdev ds_device_intr_register 恒
+# D_INVALID_OPERATION 且该 port 的 demuxer 不匹配 device 子系统 = 无回复 =
+# intrthread 永挂(re0 attach 卡死,rd87 假象)。本刀在 argp 解析成功点把
+# raw -d(kernel master)存入 rumpdisk_dev_master_arg。
+# 实证:kernel irq handler [11]: … for rumpnet 落位 + irq11 连飞 + re0
+# 完整挂载;ssh 银行全链 PASS(CHANGELOG D1 节)。
+# 应用基:hurd-src/hurd-0.9.git20261028 树之上。
+# 注:patch 0001(rump/schedule-before-create)单独不愈此楔(D1 round 6
+# 实证)——本刀才是 intr 楔的语义解;0001 保留作勘定锚。
+--- a/rumpnet/main.c	2026-12-20 18:28:44.017404120 +0800
++++ b/rumpnet/main.c	2026-12-20 18:28:44.017404120 +0800
+@@ -34,6 +34,7 @@
+ #include "net-rump.h"
+ 
+ mach_port_t bootstrap_resume_task = MACH_PORT_NULL;
++extern mach_port_t rumpdisk_dev_master_arg; /* shim: intr face target */
+ 
+ static const struct argp_option options[] = {
+   {"host-priv-port",	'h', "PORT", 0, "Host private port PORT"},
+@@ -81,6 +82,12 @@
+       /* All options parsed successfully */
+       _hurd_host_priv = values->host_priv;
+       _hurd_device_master = values->dev_master;
++      /* rd120c semantics for the chain: the intr registration/ack face
++       * must reach the KERNEL device master (libmachdev ds_* never
++       * forwards intr RPCs), so keep the raw -d port here before
++       * machdev_trivfs_init overwrites _hurd_device_master with the
++       * parent's control port. */
++      rumpdisk_dev_master_arg = values->dev_master;
+       bootstrap_resume_task = values->next_task;
+       break;
+ 

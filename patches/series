@@ -13,6 +13,16 @@ rump/0001-establish-schedule-before-create.patch
 #   形(rd88 三孔)已出役但孔位在卡点下游(rd88 孔自证 SCHEDB4=0),真卡点=
 #   unsched call 内部 interlock 层(rd88 判词自纠 rd87)——本 patch 语义候
 #   rd89 interlock 定谳后重定位;patch 先入库作勘定锚。
+#   【D1 增注(2026-12-20)】round 6 实证本刀语义(schedule-wrap)单独不愈
+#   rumpnet 的 intr 楔——真解=rumpnet/0001(rd120c kernel-master 语义);
+#   本 patch 保留作勘定锚。
+rumpnet/0001-rumpnet-intr-kernel-master.patch
+# ↑ rd120c intr 面语义(D1 役 2026-12-20):rumpnet 在 bootstrap 链中
+#   fsys_getpriv 用父方 control port 覆写 _hurd_device_master,而 shim 的
+#   device_intr_register/ack 必须直达 KERNEL master(libmachdev ds_* 不转发
+#   intr RPC=无回复永挂);本刀在 argp 解析点存 raw -d 入
+#   rumpdisk_dev_master_arg。实证=kernel "for rumpnet" 落位+irq11 连飞+
+#   ssh 银行全链 PASS。应用基=hurd-src 树。
 gnumach/0004-x64-realhw-knives-instruments-rd116-rd186.patch
 # ↑ rd116-rd186 x64 全量收编(C8 役 2026-12-18 + rd173 段 2026-12-19 +
 #   rd174-186 段 2026-12-20):真硬件使能刀族
