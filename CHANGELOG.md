@@ -269,3 +269,24 @@
   `git apply --check` 全过。series/BUILDING §5 引用同笔更新。
 - 判读谱(QEMU 三拓扑+600s 泡 GREEN):census 恒 `t+=67 t-=27 mr=0`;
   A 真机 #11:`mr=107410`≈410MB(R37 旁路漏量实物,异构形仿真致盲面)。
+
+## 2026-12-20(#27 终局役:HM-MED-001 愈)
+
+- `patches/gnumach/0004` 更名扩段:rd116-rd173 → **rd116-rd186**——收编
+  rd174-186 增量(+236 行/6 文件:hardclock/task/ast/sched_prim/intr/
+  model_dep)。生成形 = b 树现文件 pristine 重放:钉 52f226e3 之上
+  `git apply --check` PASS+六文件 md5 保真双验。series/BUILDING §5
+  引用同笔更新。
+- 刀族内容(HM-MED-001 三层病灶链终局):R49 让出罚金 4096(调度稀释
+  愈,#22 定谳)→rd180 优先级谱/rd182 irq10/19 分桶/rd183 IOAPIC RTE
+  读数/rd184 AHCI 设备面窗读(model_dep.c boot 上下文 ABAR MMIO 映射
+  ——映射时机律:MMIO 映射禁中断上下文)→**rd185 AHCI 开闸刀**
+  (INTxDIS bit7=0x80 清+PxIE 置 0x3f+PxIS W1C 清;初版 0x0100 位错
+  =bit8 SERR# Enable,图账 golden 罐照出——"判读机械与刀判据同构时,
+  量具即刀的编译器")→rd186 唤醒自测刀(DPS 软件置位=INTx assert)。
+- #27 真机终判(A 机 THY-ZEN,R56=f3d0455b):cmd 0x0087→0x0007(无
+  写回手)+p0ie=3f 魔数+**irq19=50/窗史上首飞**+盘 r/w 复动+20min 稳;
+  验尸 cam-mark.log=rc2-enter 15:08:05→rc2-done 15:12:05(240s),
+  **MoonBit hello 真机第 10 过**(step0.rc=0),dropbear 起活(PID 57
+  ——下靴 LAN ssh=login+输入通路射程)。三层病灶链(调度稀释→盘中断
+  停飞→kernel 位错挡刀)全愈,HM-MED-001 收案。

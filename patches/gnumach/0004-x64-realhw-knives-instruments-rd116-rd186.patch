@@ -1,10 +1,11 @@
-From: rd116-rd173 x64 收编役(thy7/mbt.hurd 战役线)
-Subject: [PATCH 0004] gnumach x64 线全量收编:真硬件使能刀族+诊断仪器族(rd116-rd173)
+From: rd116-rd186 x64 收编役(thy7/mbt.hurd 战役线)
+Subject: [PATCH 0004] gnumach x64 线全量收编:真硬件使能刀族+诊断仪器族+AHCI 开闸刀族(rd116-rd186)
 
 判词头(为什么+影响面+上游态势)
 ================================
 为什么:64 位演进线的收编债清偿(双线取舍评审 2026-12-15 §五/§六判据 1;
-rd171 段落役 C8)。gnumach 树上自 rd116 以来累计的未收编刀一次性入堆:
+rd171 段落役 C8;rd174-186 段=HM-MED-001 三层病灶链终局役)。gnumach
+树上自 rd116 以来累计的未收编刀一次性入堆:
   ①真硬件使能刀(功能面)
    - rd117 iopb:I/O 权限位图开放 [0xc000,0xc0cf](PIIX3 BM-IDE/
      virtio-blk/e1000 探测窗;rd116 wdc DMA probe 死于此)@kern/startup.c
@@ -41,15 +42,45 @@ rd171 段落役 C8)。gnumach 树上自 rd116 以来累计的未收编刀一次�
      指针——crash 循环点名仪)
    - hardclock.c:rd173c 十秒普查行(t+/t-/mr——活动/冻结判读仪)
    - pmap.c:异常印带 task= 指针(当事者指认)
+  ⑦rd174-186(HM-MED-001 三层病灶链:调度稀释→盘中断停飞→kernel
+    位错挡刀;#22-#27 役,12-19/20)
+   - rd174 task.c/hardclock.c:普查扩段(R41 收编余量)
+   - rd175/176 ast.c:ast 持枪/释放印(R44/R46)
+   - rd177-179 sched_prim.c+hardclock.c:调度面读数+R49 让出罚金刀
+     (sched_usage += 4096 剂量——调度稀释愈:decay 拉平环带里
+     CPU 均分 40 成员把盘 IO 稀释到饿死,罚金恢复复别)
+   - rd180 hardclock.c:pick/census 优先级谱读数(ppri/base/min/max
+     ——稀释 vs 复别判读仪;#20 定谳仪)
+   - rd181/182 sched_prim.c+intr.c+hardclock.c:罚金剂量回落
+     4096(R49 真机最佳)+irq10/19 分桶计数(intr.c rd182_irq*
+     ——中断源判读仪 E11)+BM-IDE 快照(0xc002/0xc00a,QEMU 形)
+   - rd183 hardclock.c:IOAPIC RTE 读数(rd171k_read_pin pin19/pin10
+     +PIC IMR inb——#24 定谳 IOAPIC 无辜)
+   - rd184 model_dep.c+hardclock.c:AHCI 设备面窗读——boot 上下文
+     ABAR MMIO 映射(kmem_map_aligned_physmem 四参公开形+uncached
+     PAT;hardclock 只读缓存指针——**映射时机律:MMIO 映射禁中断
+     上下文,可能睡眠**)+ghc/p0is/p0ie/p0cmd/p0ci/pci cmd 窗读
+     (#25 定谳三层关中断栈:INTxDIS bit7=1+PxIE=0+PxIS 挂起)
+   - rd185 hardclock.c:AHCI 开闸刀——PCI config 机制1 byte 写清
+     INTxDIS bit7(**0x80 位修实录:初版 0x0100=bit8 SERR# Enable
+     位错,判读机械与刀判据同构时量具即刀的编译器——图账 golden
+     罐照出**)+PxIE 置 0x3f+PxIS W1C 清(#27 实锤:cmd 0x0087→
+     0x0007 无写回手)
+   - rd186 hardclock.c:唤醒自测刀——GHC.IE 母线门下 DPS 软件置位
+     (PxIS=0x20 写 1 置位=INTx assert 自测手法,#27 irq19 首飞 50/窗)
 
-影响面:上述 11+4 文件(rd173 段:vm_page/task/hardclock/pmap 增量);全部为 x64 线载入面——i386 验收快照线不取本堆
-(冻结律,双线取舍评审 §一)。上游态势:全部为下游私改,无上游候选
-(诊断印族 campaign 本位;remap/mask 律为本战役真硬件形,上游 amd64
-bootstrap 尚未至本段)。
+影响面:上述 15 文件(rd173 段 4 文件增量;rd174-186 段 6 文件增量
++236 行:hardclock/task/ast/sched_prim/intr/model_dep);全部为 x64
+线载入面——i386 验收快照线不取本堆(冻结律,双线取舍评审 §一)。
+上游态势:全部为下游私改,无上游候选(诊断印族 campaign 本位;
+remap/mask 律为本战役真硬件形,上游 amd64 bootstrap 尚未至本段;
+AHCI 开闸刀=本战役病灶专属,上游 AHCI 路线不同)。
 
-生成形:上游钉 52f226e3(upstream.lock)之上 git diff 全量;超额文件
-(构建产物)经仓 .gitignore clean 排除。supersede 0002/0003(未入
-series 的上代孤儿快照,git 史留)。
+生成形:上游钉 52f226e3(upstream.lock)之上 git diff 全量;rd174-186
+段=b 树 *.rd17xbase 备份(=老 0004 态)→现树增量的 pristine 重放
+(apply --check PASS+六文件 md5 保真双验);超额文件(构建产物)经仓
+.gitignore clean 排除。supersede 0002/0003(未入 series 的上代孤儿
+快照,git 史留)。本段 supersede 0004 rd116-rd173 旧名(同堆扩段)。
 ================================
 
 diff --git a/device/ds_routines.c b/device/ds_routines.c
@@ -123,7 +154,7 @@ index 0db4f8c..8d94ef0 100644
    ret = irq_acknowledge(receive_port);
  
 diff --git a/device/intr.c b/device/intr.c
-index ab27cba..de9f46f 100644
+index ab27cba..1b70b55 100644
 --- a/device/intr.c
 +++ b/device/intr.c
 @@ -98,6 +98,12 @@ search_intr (struct irqdev *dev, ipc_port_t dst_port)
@@ -192,7 +223,7 @@ index ab27cba..de9f46f 100644
  #ifdef LINUX_DEV
    simple_unlock_irq(s, &intr_lock);
  #endif
-@@ -208,15 +234,41 @@ out:
+@@ -208,15 +234,44 @@ out:
  
  #ifndef LINUX_DEV
  
@@ -201,6 +232,8 @@ index ab27cba..de9f46f 100644
 +static int rd29_rmp;	/* rd171 R29: remap print throttle */
 +static int rd31b_rmp;	/* rd171 R31b: register-side remap throttle */
 +static unsigned long rd32_q;	/* rd171 R32: per-IRQ print throttle */
++unsigned long rd182_irq10, rd182_irq19;	/* rd182 R51: irq 分桶计数 */
++unsigned long rd182_irq10_p, rd182_irq19_p;	/* rd182 R51: 上窗值 */
 +#define RD32_SHOW (rd32_q < 4 || (rd32_q % 512) == 0)
 +
  static void
@@ -215,6 +248,7 @@ index ab27cba..de9f46f 100644
  
    s = simple_lock_irq(&intr_lock);
 +  rd32_q++;			/* rd171 R32 */
++  { extern unsigned long rd182_irq10, rd182_irq19; if (id == 10) rd182_irq10++; else if (id == 19) rd182_irq19++; }	/* rd182 R51 */
 +  if (RD32_SHOW) printf("rd171g: line=%d asserted\n", id);	/* rd171 R9 */
 +  if (id == 19)			/* rd171 R33: remap 先于 prev 绑定——真送 handlers[10] */
 +    {
@@ -235,7 +269,7 @@ index ab27cba..de9f46f 100644
  
    for (handler = *prev; handler; handler = handler->next)
      {
-@@ -226,11 +278,46 @@ user_irq_handler (int id)
+@@ -226,11 +281,46 @@ user_irq_handler (int id)
            /* We failed to deliver this interrupt, remove handler from list */
  	  *prev = handler->next;
          }
@@ -282,7 +316,7 @@ index ab27cba..de9f46f 100644
  int
  install_user_intr_handler (struct irqdev *dev, int id, unsigned long flags,
  			  user_intr_t *user_intr)
-@@ -274,6 +361,39 @@ install_user_intr_handler (struct irqdev *dev, int id, unsigned long flags,
+@@ -274,6 +364,39 @@ install_user_intr_handler (struct irqdev *dev, int id, unsigned long flags,
  
    return D_SUCCESS;
  }
@@ -322,7 +356,7 @@ index ab27cba..de9f46f 100644
  #endif
  
  void
-@@ -285,6 +405,7 @@ intr_thread (void)
+@@ -285,6 +408,7 @@ intr_thread (void)
  
    current_thread()->vm_privilege = 1;
    queue_init (&main_intr_queue);
@@ -330,7 +364,7 @@ index ab27cba..de9f46f 100644
  
    for (;;)
      {
-@@ -318,6 +439,7 @@ intr_thread (void)
+@@ -318,6 +442,7 @@ intr_thread (void)
  		  dst_port = e->dst_port;
  		  e->interrupts--;
  		  irqtab.tot_num_intr--;
@@ -338,7 +372,7 @@ index ab27cba..de9f46f 100644
  
  		  simple_unlock_irq(s, &intr_lock);
  		  deliver_intr (id, dst_port);
-@@ -343,7 +465,10 @@ intr_thread (void)
+@@ -343,7 +468,10 @@ intr_thread (void)
  		printf("irq handler [%d]: still %d unacked irqs in entry %p\n", e->id, e->n_unacked, e);
  	      while (e->n_unacked)
  	      {
@@ -350,7 +384,7 @@ index ab27cba..de9f46f 100644
  		e->n_unacked--;
  	      }
  
-@@ -377,11 +502,17 @@ deliver_intr (int id, ipc_port_t dst_port)
+@@ -377,11 +505,17 @@ deliver_intr (int id, ipc_port_t dst_port)
    mach_port_t dest = (mach_port_t) dst_port;
  
    if (dest == MACH_PORT_NULL)
@@ -370,7 +404,7 @@ index ab27cba..de9f46f 100644
  
    ikm_init(kmsg, sizeof *n);
    n = (device_intr_notification_t *) &kmsg->ikm_header;
-@@ -409,6 +540,16 @@ deliver_intr (int id, ipc_port_t dst_port)
+@@ -409,6 +543,16 @@ deliver_intr (int id, ipc_port_t dst_port)
  
    ipc_port_copy_send (dst_port);
    ipc_mqueue_send_always(kmsg);
@@ -388,18 +422,20 @@ index ab27cba..de9f46f 100644
    return TRUE;
  }
 diff --git a/i386/i386/hardclock.c b/i386/i386/hardclock.c
-index 9ac4f51..6d0c1db 100644
+index 9ac4f51..f982271 100644
 --- a/i386/i386/hardclock.c
 +++ b/i386/i386/hardclock.c
-@@ -35,6 +35,7 @@
+@@ -35,6 +35,9 @@
  #include <kern/mach_clock.h>
  #include <i386/thread.h>
  #include <i386/hardclock.h>
 +#include <kern/printf.h>	/* rd171 R38 */
++#include <i386/pio.h>	/* rd182 R51: inb BM-IDE */
++#include <i386/apic.h>	/* rd183 R52: IOAPIC RTE snapshot */
  
  #if	defined(AT386) || defined(ATX86_64)
  #include <i386/ipl.h>
-@@ -46,6 +47,8 @@
+@@ -46,6 +49,8 @@
  
  extern char	return_to_iret[];
  
@@ -408,7 +444,7 @@ index 9ac4f51..6d0c1db 100644
  void
  hardclock(int iunit, /* 'unit' number */
            int old_ipl, /* old interrupt level */
-@@ -78,4 +81,17 @@ hardclock(int iunit, /* 'unit' number */
+@@ -78,4 +83,138 @@ hardclock(int iunit, /* 'unit' number */
  #ifdef LINUX_DEV
  	linux_timer_intr();
  #endif /* LINUX_DEV */
@@ -419,11 +455,132 @@ index 9ac4f51..6d0c1db 100644
 +	  extern volatile int rd171_qpend, rd171_unack_tot;
 +	  extern volatile unsigned rd171_last_arr;
 +	  extern volatile int rd171_m19;
++	  extern unsigned long rd173_tc, rd173_td, rd173_mref;	/* rd173 */
 +	  rd171_hb++;
 +	  if ((rd171_hb % 1000) == 0)
 +	    printf ("rd171h: hb=%u pend=%d unack=%d arr=%u m19=%d\n",
 +		    rd171_hb / 100, rd171_qpend, rd171_unack_tot,
 +		    (rd171_hb - rd171_last_arr) / 100, rd171_m19);
++	  if ((rd171_hb % 1000) == 0)	/* rd173: 同 10s 节流 */
++	    printf ("rd173c: t+=%lu t-=%lu mr=%lu\n",
++		    rd173_tc, rd173_td, rd173_mref);	/* rd173 */
++	  {	/* rd174 R42: 停顿探测闸(3 拍普查不变->武装;每 30s 显微镜行) */
++	    extern void rd174_dump(void);
++	    static unsigned long rd174_ltc, rd174_ltd;
++	    static int rd174_stall, rd174_armed;
++	    if (rd173_tc == rd174_ltc && rd173_td == rd174_ltd)
++	      rd174_stall++;
++	    else
++	      rd174_stall = 0;
++	    rd174_ltc = rd173_tc;
++	    rd174_ltd = rd173_td;
++	    if (rd174_stall >= 3 && !rd174_armed)
++	      {
++		rd174_armed = 1;
++		printf ("rd174: ARMED tc=%lu td=%lu\n", rd173_tc, rd173_td);
++	      }
++	    if (rd174_armed && (rd171_hb % 3000) == 0)
++	      {
++		rd174_dump();
++		{
++		  extern unsigned long rd175s_req, rd175s_on, rd175s_rq;
++		  extern unsigned long rd175m_send, rd175m_wait;
++		  extern unsigned long rd176_req, rd176_lq, rd176_pq, rd176_hit;
++		  printf ("rd175: req=%lu rq=%lu msend=%lu mwait=%lu\n",
++			  rd175s_req, rd175s_rq, rd175m_send, rd175m_wait);
++		  printf ("rd176: lq=%lu pq=%lu hit=%lu\n",
++			  rd176_lq, rd176_pq, rd176_hit);
++		  {
++		    extern unsigned long rd177_sel, rd177_selhit, rd177_csw;
++		    extern unsigned long rd177_sel_p, rd177_selhit_p, rd177_csw_p;
++		    printf ("rd177d: ds=%lu dsh=%lu dc=%lu\n",
++			    rd177_sel - rd177_sel_p, rd177_selhit - rd177_selhit_p,
++			    rd177_csw - rd177_csw_p);
++		    rd177_sel_p = rd177_sel; rd177_selhit_p = rd177_selhit;
++		    rd177_csw_p = rd177_csw;
++		    {
++		      extern unsigned long rd178_prev_task, rd178_ab, rd178_ba;
++		      printf ("rd178: ab=%lu ba=%lu prev=%p\n",
++			      rd178_ab, rd178_ba, (void *) rd178_prev_task);
++		    }
++		    {
++		      extern unsigned long rd179_recomp, rd179_wake, rd179_scan;
++		      extern unsigned long rd179_recomp_p, rd179_wake_p, rd179_scan_p;
++		      extern unsigned long rd179_ptask;
++		      printf ("rd179: dr=%lu dw=%lu dsc=%lu ptask=%p\n",
++			      rd179_recomp - rd179_recomp_p, rd179_wake - rd179_wake_p,
++			      rd179_scan - rd179_scan_p, (void *) rd179_ptask);
++		      rd179_recomp_p = rd179_recomp; rd179_wake_p = rd179_wake;
++		      rd179_scan_p = rd179_scan;
++		    }
++		    {
++		      extern int rd180_ppri, rd180_pbase, rd180_min, rd180_max;
++		      printf ("rd180: ppri=%d base=%d min=%d max=%d\n",
++			      rd180_ppri, rd180_pbase, rd180_min, rd180_max);
++		    }
++		    {
++		      extern unsigned long rd182_irq10, rd182_irq19;
++		      extern unsigned long rd182_irq10_p, rd182_irq19_p;
++		      unsigned int bm0 = inb(0xc002), bm1 = inb(0xc00a);	/* BM-IDE status 主/次 */
++		      printf ("rd182: irq10=%lu irq19=%lu bm=%02x/%02x\n",
++			      rd182_irq10 - rd182_irq10_p, rd182_irq19 - rd182_irq19_p, bm0, bm1);
++		      rd182_irq10_p = rd182_irq10; rd182_irq19_p = rd182_irq19;
++		      { extern void rd171k_read_pin(int, struct ioapic_route_entry *);
++			struct ioapic_route_entry e19, e10;
++			rd171k_read_pin(19, &e19); rd171k_read_pin(10, &e10);
++			printf ("rd183: p19 vec=%02x m=%d t=%d p=%d dm=%d d=%02x | p10 vec=%02x m=%d | imr=%02x/%02x\n",
++				e19.vector, e19.mask, e19.trigger, e19.polarity, e19.delvmode, e19.dest,
++				e10.vector, e10.mask,
++				inb(0x21), inb(0xa1)); }
++		      { extern volatile unsigned int *rd184_abar;
++			unsigned int cf8 = 0x80000000u | (0x1fu << 11) | (2u << 8);
++			unsigned int cmd;
++			outl (0xcf8, cf8 | 0x04); cmd = inl (0xcfc);
++			if (rd184_abar)
++			  printf ("rd184: ghc=%08x p0is=%08x p0ie=%08x p0cmd=%08x p0ci=%08x pci=%08x\n",
++			          rd184_abar[1], rd184_abar[64], rd184_abar[65], rd184_abar[70], rd184_abar[74], cmd);
++			else
++			  printf ("rd184: abar-unmapped pci=%08x\n", cmd); }
++		      {	/* rd185 R54: auto-refly - clear INTxDIS + W1C PxIS + set PxIE (valid-read gate) */
++			{ extern volatile unsigned int *rd184_abar;
++			  unsigned int cf8 = 0x80000000u | (0x1fu << 11) | (2u << 8);
++			  unsigned int cmd;
++			  outl (0xcf8, cf8 | 0x04); cmd = inl (0xcfc);
++			  if (cmd != 0xffffffffu && (cmd & 0x0080u)	/* rd185 R56: INTxDIS=bit7=0x80(0x100=bit8 SERR#,位错修) */)
++			    {
++			      printf ("rd185: intxdis cmd=%08x clearing bit7\n", cmd);
++			      outb (0xcfc, (cmd & 0xffu) & ~0x80u);
++			    }
++			  if (rd184_abar && cmd != 0xffffffffu)
++			    {
++			      unsigned int is = rd184_abar[64];
++			      unsigned int ie = rd184_abar[65];
++			      if (is)
++				rd184_abar[64] = is;	/* W1C pending */
++			      if (ie != 0x0000003fu)
++				rd184_abar[65] = 0x0000003fu;	/* DHR|PS|DS|SDB|UFS|DPS */
++			      if (is || ie != 0x0000003fu)
++				printf ("rd185: p0 is=%08x ie=%08x -> cleared/set\n", is, ie);
++			      { static int rd186_poked = 0;
++				unsigned int serr = rd184_abar[76];	/* PxSERR W1C */
++				if (serr)
++				  rd184_abar[76] = serr;
++				if (!rd186_poked && (rd184_abar[1] & 0x2u)
++				    && rd184_abar[65] == 0x0000003fu)
++				  {
++				    rd184_abar[64] = 0x20u;	/* DPS inject: PxIS set -> INTx assert */
++				    rd186_poked = 1;
++				    printf ("rd186: dps-injected serr=%08x\n", serr);
++				  }
++			      }
++			    }
++			}
++		      }
++		    }
++		  }
++		}
++	      }
++	  }
 +	}
  }
 diff --git a/i386/i386/io_perm.c b/i386/i386/io_perm.c
@@ -533,8 +690,52 @@ index 4b4c128..ca2ca8a 100644
      printf("IOAPIC 0 configured with GSI 0-%d\n", ngsis - 1);
  
      /* Second IOAPIC */
+diff --git a/i386/i386at/model_dep.c b/i386/i386at/model_dep.c
+index 1bca82e..0483e82 100644
+--- a/i386/i386at/model_dep.c
++++ b/i386/i386at/model_dep.c
+@@ -54,6 +54,31 @@
+ #include <kern/smp.h>
+ #include <sys/types.h>
+ #include <vm/vm_page.h>
++#include <i386/pio.h>	/* rd184 R53: PCI cfg + AHCI MMIO pio */
++#include <vm/vm_kern.h>	/* rd184 R53: kmem_map_aligned_physmem */
++#include <i386/pat.h>	/* rd184 R53: x86_pat_uncached */
++
++/* rd184 R53: AHCI device-side readout knife */
++volatile unsigned int *rd184_abar = (volatile unsigned int *) 0;
++unsigned int rd184_pci_cmd, rd184_bar5;
++
++static void
++rd184_boot_init (void)
++{
++  unsigned int cf8 = 0x80000000u | (0x1fu << 11) | (2u << 8);
++  outl (0xcf8, cf8 | 0x04); rd184_pci_cmd = inl (0xcfc);
++  outl (0xcf8, cf8 | 0x24); rd184_bar5 = inl (0xcfc);
++  printf ("rd184i: pci cmd=%08x bar5=%08x\n", rd184_pci_cmd, rd184_bar5);
++  if ((rd184_bar5 & 0xfffffff0u) == 0)
++    return;
++  rd184_abar = (volatile unsigned int *) kmem_map_aligned_physmem (
++      (phys_addr_t)(rd184_bar5 & 0xfffff000u), 4096, x86_pat_uncached (),
++      VM_PROT_READ | VM_PROT_WRITE);
++  if (rd184_abar == 0)
++    { printf ("rd184i: abar-map-failed\n"); return; }
++  printf ("rd184i: ghc=%08x p0is=%08x p0ie=%08x p0cmd=%08x p0ci=%08x\n",
++          rd184_abar[1], rd184_abar[64], rd184_abar[65], rd184_abar[70], rd184_abar[74]);
++}
+ #include <i386/fpu.h>
+ #include <i386/gdt.h>
+ #include <i386/ktss.h>
+@@ -173,6 +198,7 @@ void machine_init(void)
+ 		panic("GNU Mach: APIC initialization failed (%d: %s)",
+ 		      err, acpi_error_string(err));
+ 	}
++	rd184_boot_init();	/* rd184 R53 */
+ #endif
+ #if (NCPUS > 1)
+ 	smp_init();
 diff --git a/i386/intel/pmap.c b/i386/intel/pmap.c
-index 4e580fa..43d7c87 100644
+index 4e580fa..22421be 100644
 --- a/i386/intel/pmap.c
 +++ b/i386/intel/pmap.c
 @@ -2235,6 +2235,17 @@ Retry:
@@ -545,16 +746,151 @@ index 4e580fa..43d7c87 100644
 +		{	/* rd171 R13: wall throttle (first 8, then every 32nd) */
 +		static int rd171_wbn;
 +		if (rd171_wbn < 8 || (rd171_wbn % 32) == 0)
-+			printf("rd171: pmap_enter v=%lx pa=%llx is_physmem=%d%s n=%d\n",
++			printf("rd171: pmap_enter v=%lx pa=%llx is_physmem=%d%s n=%d task=%p\n",
 +			       (unsigned long) v, (unsigned long long) pa,
 +			       is_physmem,
 +			       is_physmem ? " [WB-ANOMALY: hole page judged physmem!]" : " [UC]",
-+			       rd171_wbn);
++			       rd171_wbn, current_task());
 +		rd171_wbn++;
 +		}
  
  	/*
  	 *	Special case if the physical page is already mapped
+diff --git a/kern/ast.c b/kern/ast.c
+index 15f638d..9316747 100644
+--- a/kern/ast.c
++++ b/kern/ast.c
+@@ -111,6 +111,9 @@ ast_taken(void)
+ 	}
+ }
+ 
++unsigned long rd175s_req, rd175s_on, rd175s_rq;	/* rd175 R43: 点火账(请求/点燃/runq非空) */
++unsigned long rd176_req, rd176_lq, rd176_pq, rd176_hit;	/* rd176 R44: 双列账(判定时本地/pset runq 各记多少;hit=两账不一致) */
++
+ void
+ ast_check(void)
+ {
+@@ -162,6 +165,8 @@ ast_check(void)
+ 		 *	First check the easy cases.
+ 		 */
+ 		if (thread->state & TH_SUSP || myprocessor->runq.count > 0) {
++			rd175s_req++; if (myprocessor->runq.count > 0) rd175s_rq++;
++			rd176_lq += myprocessor->runq.count;
+ 			ast_on(mycpu, AST_BLOCK);
+ 			break;
+ 		}
+@@ -187,7 +192,10 @@ ast_check(void)
+ 		else {
+ #endif	/* MACH_FIXPRI			 */
+ 		rq = &(myprocessor->processor_set->runq);
++		rd176_lq += 0; rd176_pq += rq->count; if (rq->count > 0) rd176_hit++;
++		rd175s_req++;
+ 		if (!(myprocessor->first_quantum) && (rq->count > 0)) {
++		  rd175s_rq++;
+ 		  /*
+ 		   *	This is not the first quantum, and there may
+ 		   *	be something in the processor_set runq.
+diff --git a/kern/sched_prim.c b/kern/sched_prim.c
+index a9be57d..9d38929 100644
+--- a/kern/sched_prim.c
++++ b/kern/sched_prim.c
+@@ -512,6 +512,15 @@ void thread_bind(
+  *	Assumes splsched.
+  */
+ 
++unsigned long rd177_sel, rd177_selhit, rd177_csw;	/* rd177 R45: 选中账+真切换账 */
++unsigned long rd177_sel_p, rd177_selhit_p, rd177_csw_p;	/* rd178 R46: 上窗值(印增量用) */
++unsigned long rd178_prev_task, rd178_ab, rd178_ba;	/* rd178 R46: pick 对账 */
++unsigned long rd179_recomp, rd179_wake, rd179_scan;	/* rd179 R47: 时序轴 */
++unsigned long rd179_recomp_p, rd179_wake_p, rd179_scan_p;	/* rd179 R47: 上窗值 */
++unsigned long rd179_ptask;	/* rd179 R47: pick 时任务指针 */
++int rd180_ppri, rd180_pbase;	/* rd180 R48: pick 时刻优先级 */
++int rd180_min, rd180_max;	/* rd180 R48: census 时 TH_RUN sched_pri 极值 */
++
+ static thread_t thread_select(
+ 	processor_t myprocessor)
+ {
+@@ -616,6 +625,9 @@ static thread_t thread_select(
+ #endif	/* MACH_FIXPRI */
+ 	}
+ 
++	rd177_sel++;
++	if (myprocessor->runq.count > 0 || myprocessor->processor_set->runq.count > 0)
++		rd177_selhit++;
+ 	return thread;
+ }
+ 
+@@ -816,6 +828,7 @@ boolean_t thread_invoke(
+ 	 *	changing address spaces.  It updates active_thread.
+ 	 *	It returns only if a continuation is not supplied.
+ 	 */
++	rd177_csw++;
+ 	counter(c_thread_invoke_csw++);
+ 	old_thread = switch_context(old_thread, continuation, new_thread);
+ 
+@@ -889,6 +902,20 @@ void thread_block(
+ 	}
+ #endif	/* FAST_TAS */
+ 
++	{	/* rd181 R49: 让出罚金——thread_block 即让出;微让出轮询按频率记账防逃账 */
++#if	MACH_FIXPRI
++	    if (thread->policy == POLICY_TIMESHARE)
++#endif
++	    {
++		thread_lock(thread);
++		thread->sched_usage += 4096;	/* rd181 R49/R51: 让出罚金(真机最佳剂量) */
++		if (thread->sched_usage > (64UL << 17))
++		    thread->sched_usage = (64UL << 17);
++		if (thread->depress_priority < 0)
++		    compute_my_priority(thread);
++		thread_unlock(thread);
++	    }
++	}
+ 	ast_off(cpu_number(), AST_BLOCK);
+ 
+ 	do
+@@ -1107,6 +1134,7 @@ void compute_my_priority(
+ void recompute_priorities(void *param)
+ {
+ 	sched_tick++;		/* age usage one more time */
++	{ extern unsigned long rd179_recomp; rd179_recomp++; }	/* rd179 R47: 火准时到 */
+ 	set_timeout(&recompute_priorities_timer, hz);
+ 	/*
+ 	 *	Wakeup scheduler thread.
+@@ -1601,6 +1629,17 @@ thread_t choose_pset_thread(
+ 	    }
+ 	    runq->count--;
+ 
++	    {	/* rd178 R46: pick 对账——真选中者现形(风暴环点名) */
++	      extern unsigned long rd178_prev_task, rd178_ab, rd178_ba;
++	      if (rd178_prev_task == (unsigned long) th)
++		rd178_ba++;	/* 与上次同任务(排头连选) */
++	      else if (rd178_prev_task != 0)
++		rd178_ab++;	/* 换了任务 */
++	      rd178_prev_task = (unsigned long) th;
++	      { extern unsigned long rd179_ptask; rd179_ptask = (unsigned long) th->task; }	/* rd179 R47 */
++		      { extern int rd180_ppri, rd180_pbase; rd180_ppri = th->sched_pri; rd180_pbase = th->priority; }	/* rd180 R48 */
++	    }
++
+ 	    /*
+ 	     *	For POLICY_FIXEDPRI, runq->low must be
+ 	     *	accurate!
+@@ -1854,6 +1893,7 @@ void idle_thread(void)
+ static void sched_thread_continue(void)
+ {
+     while (TRUE) {
++	{ extern unsigned long rd179_wake; rd179_wake++; }	/* rd179 R47: sched 线程真跑一程 */
+ 	(void) compute_mach_factor();
+ 
+ 	/*
+@@ -1862,6 +1902,7 @@ static void sched_thread_continue(void)
+ 	 *	can't be used from interrupt level.
+ 	 */
+ 	if (sched_tick & 1)
++	    	{ extern unsigned long rd179_scan; rd179_scan++; }	/* rd179 R47: 救饿扫描跑了一轮 */
+ 	    	do_thread_scan();
+ 
+ 	assert_wait((event_t) 0, FALSE);
 diff --git a/kern/startup.c b/kern/startup.c
 index 337cc32..b2f0e84 100644
 --- a/kern/startup.c
@@ -571,6 +907,77 @@ index 337cc32..b2f0e84 100644
  
  	/*
  	 * Start the thread.
+diff --git a/kern/task.c b/kern/task.c
+index 07d2a02..1e78251 100644
+--- a/kern/task.c
++++ b/kern/task.c
+@@ -82,6 +82,48 @@ void task_init(void)
+ 	vm_map_set_name(kernel_map, kernel_task->name);
+ }
+ 
++#include <kern/printf.h>	/* rd173 */
++unsigned long rd173_tc, rd173_td;	/* rd173: task create/terminate 普查 */
++
++/* rd174 R42: 停顿显微镜 —— 停顿武装后无锁遍历任务表(冻住=表静止=安全)。
++ * 聚合行二分:run=0 且 runq=0 持续=纯等待面(等外部);run>0/runq>0 持续=
++ * 调度饿死面(rd174t 明细行点名)。仅诊断:加界防野走(256 任务/任务 1024 线程)。 */
++void
++rd174_dump(void)
++{
++	processor_set_t pset;
++	task_t task;
++	thread_t thread;
++	int ntask = 0, nthr = 0, nrun = 0, nwait = 0, nsusp = 0, runq = 0;
++	{ extern int rd180_min, rd180_max; rd180_min = 127; rd180_max = -1; }	/* rd180 R48 */
++
++	queue_iterate(&all_psets, pset, processor_set_t, all_psets) {
++		queue_iterate(&pset->tasks, task, task_t, pset_tasks) {
++			int thr = 0, run = 0;
++			if (++ntask > 256)
++				break;
++			queue_iterate(&task->thread_list, thread, thread_t, thread_list) {
++				if (++thr > 1024)
++					break;
++				nthr++;
++				if ((thread->state & TH_RUN) && !(thread->state & TH_IDLE))
++				{ extern int rd180_min, rd180_max; if (thread->sched_pri < rd180_min) rd180_min = thread->sched_pri; if (thread->sched_pri > rd180_max) rd180_max = thread->sched_pri; }	/* rd180 R48 */
++					run++;
++				if (thread->state & TH_WAIT)
++					nwait++;
++				if (thread->state & TH_SUSP)
++					nsusp++;
++			}
++			if (run > 0)
++				printf("rd174t: task=%p thr=%d run=%d\n", task, thr, run);
++			nrun += run;
++		}
++		runq += pset->runq.count;
++	}
++	printf("rd174: tasks=%d thr=%d run=%d wait=%d susp=%d runq=%d\n",
++	       ntask, nthr, nrun, nwait, nsusp, runq);
++}
++
+ kern_return_t task_create(
+ 	task_t		parent_task,
+ 	boolean_t	inherit_memory,
+@@ -143,6 +185,8 @@ task_create_kernel(
+ 
+ 	simple_lock_init(&new_task->lock);
+ 	queue_init(&new_task->thread_list);
++	rd173_tc++;	/* rd173 */
++	printf("rd173t: create task=%p parent=%p tc=%lu\n", new_task, parent_task, rd173_tc);
+ 	new_task->suspend_count = 0;
+ 	new_task->active = TRUE;
+ 	new_task->user_stop_count = 0;
+@@ -290,6 +334,8 @@ void task_reference(
+ kern_return_t task_terminate(
+ 	task_t	task)
+ {
++	rd173_td++;	/* rd173 */
++	printf("rd173t: terminate task=%p td=%lu\n", task, rd173_td);
+ 	thread_t		thread, cur_thread;
+ 	queue_head_t		*list;
+ 	task_t			cur_task;
 diff --git a/kern/thread.c b/kern/thread.c
 index 0dc6540..9846750 100644
 --- a/kern/thread.c
@@ -698,7 +1105,7 @@ index a0f9870..0149c3f 100644
  	     (entry != vm_map_to_entry(map)) &&
  	     (entry->vme_end <= end);
 diff --git a/vm/vm_page.c b/vm/vm_page.c
-index 5d73312..b11cd25 100644
+index 5d73312..a151cae 100644
 --- a/vm/vm_page.c
 +++ b/vm/vm_page.c
 @@ -1642,6 +1642,20 @@ vm_page_setup(void)
@@ -722,10 +1129,7 @@ index 5d73312..b11cd25 100644
  	      page->type = VM_PT_FREE;
  	      vm_page_seg_free_to_buddy(seg, page, 0);
  	      page++;
-diff --git a/vm/vm_page.c b/vm/vm_page.c
---- a/vm/vm_page.c
-+++ b/vm/vm_page.c
-@@ -1683,12 +1683,21 @@ vm_page_setup(void)
+@@ -1669,12 +1683,21 @@ vm_page_setup(void)
      vm_page_is_ready = 1;
  }
  
@@ -747,69 +1151,3 @@ diff --git a/vm/vm_page.c b/vm/vm_page.c
      vm_page_set_type(page, 0, VM_PT_FREE);
      vm_page_seg_free_to_buddy(&vm_page_segs[page->seg_index], page, 0);
  }
-diff --git a/kern/task.c b/kern/task.c
---- a/kern/task.c
-+++ b/kern/task.c
-@@ -82,6 +82,9 @@ void task_init(void)
- 	vm_map_set_name(kernel_map, kernel_task->name);
- }
- 
-+#include <kern/printf.h>	/* rd173 */
-+unsigned long rd173_tc, rd173_td;	/* rd173: task create/terminate 普查 */
-+
- kern_return_t task_create(
- 	task_t		parent_task,
- 	boolean_t	inherit_memory,
-@@ -143,6 +146,8 @@ task_create_kernel(
- 
- 	simple_lock_init(&new_task->lock);
- 	queue_init(&new_task->thread_list);
-+	rd173_tc++;	/* rd173 */
-+	printf("rd173t: create task=%p parent=%p tc=%lu\n", new_task, parent_task, rd173_tc);
- 	new_task->suspend_count = 0;
- 	new_task->active = TRUE;
- 	new_task->user_stop_count = 0;
-@@ -290,6 +295,8 @@ void task_reference(
- kern_return_t task_terminate(
- 	task_t	task)
- {
-+	rd173_td++;	/* rd173 */
-+	printf("rd173t: terminate task=%p td=%lu\n", task, rd173_td);
- 	thread_t		thread, cur_thread;
- 	queue_head_t		*list;
- 	task_t			cur_task;
-diff --git a/i386/i386/hardclock.c b/i386/i386/hardclock.c
---- a/i386/i386/hardclock.c
-+++ b/i386/i386/hardclock.c
-@@ -88,10 +88,14 @@ hardclock(int iunit, /* 'unit' number */
- 	  extern volatile int rd171_qpend, rd171_unack_tot;
- 	  extern volatile unsigned rd171_last_arr;
- 	  extern volatile int rd171_m19;
-+	  extern unsigned long rd173_tc, rd173_td, rd173_mref;	/* rd173 */
- 	  rd171_hb++;
- 	  if ((rd171_hb % 1000) == 0)
- 	    printf ("rd171h: hb=%u pend=%d unack=%d arr=%u m19=%d\n",
- 		    rd171_hb / 100, rd171_qpend, rd171_unack_tot,
- 		    (rd171_hb - rd171_last_arr) / 100, rd171_m19);
-+	  if ((rd171_hb % 1000) == 0)	/* rd173: 同 10s 节流 */
-+	    printf ("rd173c: t+=%lu t-=%lu mr=%lu\n",
-+		    rd173_tc, rd173_td, rd173_mref);	/* rd173 */
- 	}
- }
-diff --git a/i386/intel/pmap.c b/i386/intel/pmap.c
---- a/i386/intel/pmap.c
-+++ b/i386/intel/pmap.c
-@@ -2239,11 +2239,11 @@ Retry:
- 		{	/* rd171 R13: wall throttle (first 8, then every 32nd) */
- 		static int rd171_wbn;
- 		if (rd171_wbn < 8 || (rd171_wbn % 32) == 0)
--			printf("rd171: pmap_enter v=%lx pa=%llx is_physmem=%d%s n=%d\n",
-+			printf("rd171: pmap_enter v=%lx pa=%llx is_physmem=%d%s n=%d task=%p\n",
- 			       (unsigned long) v, (unsigned long long) pa,
- 			       is_physmem,
- 			       is_physmem ? " [WB-ANOMALY: hole page judged physmem!]" : " [UC]",
--			       rd171_wbn);
-+			       rd171_wbn, current_task());
- 		rd171_wbn++;
- 		}
- 

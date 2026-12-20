@@ -289,10 +289,13 @@ ELF 80386 / PASS=19 FAIL=7 同缺口谱 / guest gcc 15 对代链接)。
 
 > 双线取舍评审拍(2026-12-15):i386 = 验收冻结线(§0-§4 快照),
 > **本节 = 唯一演进线**。上游 gnumach 钉 `52f226e3`(upstream.lock),
-> 补丁堆 `patches/series` 全量应用(0004 = rd116-rd173 x64 全量
+> 补丁堆 `patches/series` 全量应用(0004 = rd116-rd186 x64 全量
 > 收编:真硬件使能刀族+①面中断交付刀族+内存面+诊断仪器族+rd173 普查/
 > 堵刀段[R41 核:vm_page_manage 旁路拒发+任务普查 rd173t+十秒普查行
-> rd173c+异常印带 task=;钉点 git apply --check 过])。
+> rd173c+异常印带 task=]+rd174-186 段[HM-MED-001 三层病灶链:R49 让出
+> 罚金刀(调度稀释愈)→rd183/184 读数仪(IOAPIC RTE/AHCI 设备面)→
+> rd185 AHCI 开闸刀(INTxDIS bit7 清+PxIE 置+PxIS 清——0x80 位修后
+> #27 实锤)→rd186 唤醒自测刀;钉点 git apply --check 过])。
 
 ### 5.1 内核构建
 

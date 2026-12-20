@@ -13,14 +13,20 @@ rump/0001-establish-schedule-before-create.patch
 #   形(rd88 三孔)已出役但孔位在卡点下游(rd88 孔自证 SCHEDB4=0),真卡点=
 #   unsched call 内部 interlock 层(rd88 判词自纠 rd87)——本 patch 语义候
 #   rd89 interlock 定谳后重定位;patch 先入库作勘定锚。
-gnumach/0004-x64-realhw-knives-instruments-rd116-rd173.patch
-# ↑ rd116-rd173 x64 全量收编(C8 役 2026-12-18 + rd173 段 2026-12-19):真硬件使能刀族
+gnumach/0004-x64-realhw-knives-instruments-rd116-rd186.patch
+# ↑ rd116-rd186 x64 全量收编(C8 役 2026-12-18 + rd173 段 2026-12-19 +
+#   rd174-186 段 2026-12-20):真硬件使能刀族
 #   (rd117 iopb 窗/rd120f 裸主端口/vm_map unwire 延迟读锁段)+①面中断
 #   交付刀族(R28 带+广播/R29-R33 remap 19→10/R34 mask-ack 槽位律/R39
 #   死端口第三路径补刀)+内存面(R37 [3G,4G) 全带禁发+heap 压带)+仪器族
 #   (R10c 路由/EOI 印/R13 异常页印/R38-R39 心跳五计数 hb/pend/unack/
 #   arr/m19)+rd173 段(R41:vm_page_manage 旁路拒发 mr 计数/task
-#   普查 rd173t/十秒普查行 rd173c/异常印 task=)。上游钉 52f226e3
-#   之上 apply --check PASS;x64 线真机链
-#   仓内可复现自此成立(P1 清偿)。supersede 0002/0003——未入 series
-#   的上代孤儿快照(chario.c 同头重复两份,本堆从不应用),git 史留。
+#   普查 rd173t/十秒普查行 rd173c/异常印 task=)+rd174-186 段(HM-MED-001
+#   三层病灶链终局:R49 让出罚金 4096[调度稀释愈]→rd180 优先级谱/
+#   rd182 irq 分桶/rd183 IOAPIC RTE/rd184 AHCI 设备面窗读[boot 上下文
+#   ABAR MMIO 映射时机律]→rd185 开闸刀[INTxDIS bit7=0x80 清+PxIE 置
+#   3f+PxIS W1C;0x100 位错由图账 golden 罐照出]→rd186 唤醒自测刀[DPS
+#   软件置位];#27 实锤 cmd 0087→0007+irq19 首飞 50/窗+rc2 链全通+hello
+#   第 10 过)。上游钉 52f226e3 之上 apply --check PASS+六文件 md5 保真
+#   双验;x64 线真机链仓内可复现(P1 清偿)。supersede 0002/0003——未入
+#   series 的上代孤儿快照(chario.c 同头重复两份,本堆从不应用),git 史留。
