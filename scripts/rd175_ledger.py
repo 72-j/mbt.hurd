@@ -49,6 +49,24 @@ cls 词表: OK(通) 阳性(断/病形) 未定 不足 无数据 观测
                    irq19 >0             =通(盘中断在流;真机 line 19,remap 19→10)
                    irq19 恒 0 而 r/w 流 =QEMU 形(虚拟盘不走 19,观测面)
                    bm 列仅 QEMU PIIX3 布局(0xc002/0xc00a)有效;真机 ff=读错址
+  E12 中断路由(R52+) rd183 IOAPIC pin19/pin10 RTE 快照——
+                   p19 m=1   =断:IOAPIC mask 面(查 ioapic_toggle/mask_irq 调用面)
+                   p19 vec=0 =断:RTE 未配置(查中断注册路径)
+                   p19 m=0 且 vec 正常 =通:路由面完好(堵点交 E13 设备面)
+                   imr=ff/ff =纯 IOAPIC 路线佐证(pic.o 不在链接图互证)
+  E13 盘设备面(R53+) rd184 AHCI/PCI cmd 快照——
+                   bit7 序列翻转 ≥2 次 =断:INTxDIS 拉锯(rd185 清 vs 写回手对抗;
+                              查 rumpdisk 内 NetBSD pci 层 RMW)
+                   pci cmd bit7=1     =断:INTx 线被禁(设备不发线中断,IOAPIC 无辜)
+                   p0ie=0             =断:端口中断使能关
+                   ghc 无 bit1        =断:AHCI 全局中断关
+                   pci 恒 ffffffff    =QEMU 空槽形(读数无效,判读面在真机)
+                   全就绪(ghc bit1+p0ie+bit7=0) =通:设备面就绪
+  E14 唤醒链(R54/R55+) rd185 修刀印 + rd186 DPS 注入印——
+                   dps-injected 后 irq19>0    =通:唤醒链通(中断复飞)
+                   dps-injected 后 irq19 恒0×3=断:注入未触发 assert(查位序/线断点)
+                   rd185 印在而 rd186 无     =修刀在位未注入(链路未全就绪,观测)
+                   注入后 <3 窗              =样本不足
 
 分岔表(E2 断时细化,rd175 世代):
   rd175s>0 且恒同 tid   → 换人不换事(quantum/优先级病)
@@ -96,6 +114,19 @@ PROBES = [
      [(1, "ppri", int), (2, "base", int), (3, "min", int), (4, "max", int)], False),
     ("irq", r"rd182: irq10=(\d+) irq19=(\d+) bm=([0-9a-fA-F]+)/([0-9a-fA-F]+)",
      [(1, "irq10", int), (2, "irq19", int), (3, "bm1", str), (4, "bm2", str)], False),
+    ("apic", r"rd183: p19 vec=([0-9a-fA-F]+) m=(\d) t=(\d) p=(\d) dm=(\d) d=([0-9a-fA-F]+)"
+             r" \| p10 vec=([0-9a-fA-F]+) m=(\d) \| imr=([0-9a-fA-F]+)/([0-9a-fA-F]+)",
+     [(1, "p19_vec", str), (2, "p19_m", int), (3, "p19_t", int), (4, "p19_p", int),
+      (5, "p19_dm", int), (6, "p19_d", str), (7, "p10_vec", str), (8, "p10_m", int),
+      (9, "imr1", str), (10, "imr2", str)], False),
+    ("ahci", r"rd184: ghc=([0-9a-fA-F]+) p0is=([0-9a-fA-F]+) p0ie=([0-9a-fA-F]+)"
+             r" p0cmd=([0-9a-fA-F]+) p0ci=([0-9a-fA-F]+) pci=([0-9a-fA-F]+)",
+     [(1, "ghc", str), (2, "p0is", str), (3, "p0ie", str),
+      (4, "p0cmd", str), (5, "p0ci", str), (6, "pci", str)], False),
+    ("wake185", r"rd185: p0 is=([0-9a-fA-F]+) ie=([0-9a-fA-F]+) -> cleared/set",
+     [(1, "is", str), (2, "ie", str)], False),
+    ("wake186", r"rd186: dps-injected serr=([0-9a-fA-F]+)",
+     [(1, "serr", str)], False),
 ]
 HB = re.compile(r"rd171h: hb=(\d+) pend=(-?\d+) unack=(-?\d+) arr=(\d+)")
 PROBES = [(k, re.compile(rx), f, o) for k, rx, f, o in PROBES]
@@ -215,8 +246,11 @@ def e4_disk(wins, edges, realhw):
     if (not frozen(r)) or (not frozen(w)) or (arr and arr[-1] < 60):
         return ("通", "r=%s w=%s arr=%s" % (r[-2:], w[-2:], arr[-2:]), "OK", None)
     if all(b > a for a, b in zip(arr, arr[1:])) and frozen(r) and frozen(w):
-        return ("断:盘中断绝", "arr 涨至 %s, r/w 冻" % arr[-1], "阳性",
-                "查盘中断到达面(mask/断言重置)")
+        if realhw:
+            return ("断:盘中断绝", "arr 涨至 %s, r/w 冻" % arr[-1], "阳性",
+                    "查盘中断到达面(mask/断言重置)")
+        return ("空闲语境待确认", "arr 涨 r/w 冻(QEMU boot 后空闲同形;--realhw 判断)",
+                "未定", None)
     return ("未定", "r=%s w=%s arr=%s" % (r[-2:], w[-2:], arr[-2:]), "未定", None)
 
 
@@ -227,6 +261,8 @@ def e5_rpc(wins, edges, realhw):
         return _insufficient("census", len(tp))
     if not frozen(tp) or not frozen(td):
         return ("通", "t+末%s t-末%s" % (tp[-1:], td[-1:]), "OK", None)
+    if not realhw:
+        return ("空闲语境待确认", "t+冻 t-冻(QEMU 空闲同形;--realhw 判断)", "未定", None)
     return ("断:水道淤(候选)", "t+冻%s t-冻%s" % (tp[-1:], td[-1:]), "阳性",
             "查 translator 死因/RPC 应答面")
 
@@ -358,6 +394,70 @@ def e11_irqsrc(wins, edges, realhw):
             "观测", None)
 
 
+def e12_apic_route(wins, edges, realhw):
+    aps = [w["apic"] for w in wins if w.get("apic")]
+    if not aps:
+        return ("无数据", "日志无 rd183(R52 前世代核)", "无数据", None)
+    last = aps[-1]
+    if last["p19_m"] == 1:
+        return ("断:IOAPIC p19 mask 面", "vec=%s m=1 →pin 被屏蔽" % last["p19_vec"],
+                "阳性", "查 ioapic_toggle/mask_irq 调用面")
+    if int(last["p19_vec"], 16) == 0:
+        return ("断:RTE 未配置", "vec=0 m=%d →注册路径断" % last["p19_m"], "阳性",
+                "查中断注册路径(device intr 请求面)")
+    return ("通(路由面完好)", "p19 vec=%s m=0 imr=%s/%s(路由无辜,堵点交 E13 设备面)"
+            % (last["p19_vec"], last["imr1"], last["imr2"]), "OK", None)
+
+
+def e13_ahci_dev(wins, edges, realhw):
+    ahs = [w["ahci"] for w in wins if w.get("ahci")]
+    if not ahs:
+        return ("无数据", "日志无 rd184(R53 前世代核)", "无数据", None)
+    cmds = [int(q["pci"], 16) & 0xffff for q in ahs]
+    if all(c == 0xffff for c in cmds):
+        return ("QEMU 空槽形(读数无效)",
+                "pci cmd=ffff →00:1f.2 无设备(-M pc PIIX3),判读面在真机",
+                "观测", None)
+    last = ahs[-1]
+    ghc = int(last["ghc"], 16)
+    ie = int(last["p0ie"], 16)
+    bit7s = [bool(c & 0x0080) for c in cmds]   # INTxDIS=cmd bit7=0x80(0x100 是 bit8=SERR#)
+    flips = sum(1 for a, b in zip(bit7s, bit7s[1:]) if a != b)
+    ev = "bit7 序列 %s(pci cmd=%04x p0ie=%s ghc=%s)" % (
+        "".join("1" if b else "0" for b in bit7s), cmds[-1], last["p0ie"], last["ghc"])
+    if flips >= 2:
+        return ("断:INTxDIS 拉锯", ev + " →rd185 清 vs 写回手对抗", "阳性",
+                "查写回手(rumpdisk 内 NetBSD pci 层 RMW)")
+    if bit7s[-1]:
+        return ("断:INTx 线被禁", ev + " →设备不发线中断(IOAPIC 无辜,见 E12)",
+                "阳性", "查 PCI cmd 写手(rumpdisk init/BIOS 遗产)")
+    if ie == 0:
+        return ("断:端口中断使能关", ev + " →完成事件不触发中断", "阳性",
+                "查 PxIE 写面(rumpdisk/ahcisata)")
+    if not (ghc & 0x2):
+        return ("断:AHCI 全局中断关", ev + " →ghc 无 bit1", "阳性", "查 GHC.IE 写面")
+    return ("通(设备面就绪)", ev, "OK", None)
+
+
+def e14_wake(wins, edges, realhw):
+    has186 = any(w.get("wake186") for w in wins)
+    has185 = any(w.get("wake185") for w in wins)
+    if not (has185 or has186):
+        return ("无数据", "日志无 rd185/rd186(R54 前世代核)", "无数据", None)
+    if not has186:
+        return ("修刀在位未注入", "rd185 印在而 rd186 无(链路未全就绪或 R54 世代)",
+                "观测", None)
+    idx = next(i for i, w in enumerate(wins) if w.get("wake186"))
+    after = [w["irq"] for w in wins[idx:] if w.get("irq")]
+    i19 = [q["irq19"] for q in after]
+    if any(v > 0 for v in i19):
+        return ("通(唤醒链通)", "dps-injected 后 irq19=%s →中断复飞" % i19, "OK", None)
+    if len(i19) >= 3:
+        return ("断:注入未触发 assert", "dps-injected 后 irq19 恒 0(%s)" % i19,
+                "阳性", "查注入面(PxIS 位序/INTx assert 条件)")
+    return ("注入后样本不足", "仅 %d 窗,候更多窗" % len(i19), "不足", None)
+
+
 EDGES = [
     ("E1_时钟→hb账", e1_clock_hb),
     ("E2_时钟→调度", e2_clock_sched),
@@ -370,6 +470,9 @@ EDGES = [
     ("E9_时序轴", e9_timeline),
     ("E10_优先级谱", e10_priority),
     ("E11_中断源", e11_irqsrc),
+    ("E12_中断路由", e12_apic_route),
+    ("E13_盘设备面", e13_ahci_dev),
+    ("E14_唤醒链", e14_wake),
 ]
 
 
@@ -539,6 +642,18 @@ def _mklog(wins_spec):
             lines.append("rd180: ppri=25 base=25 min=%d max=%d" % spec["pri"])
         if "irq" in spec:
             lines.append("rd182: irq10=0 irq19=%d bm=ff/ff" % spec["irq"])
+        if "apic" in spec:
+            a = spec["apic"]
+            lines.append("rd183: p19 vec=%02x m=%d t=1 p=1 dm=0 d=00 | p10 vec=3a m=%d"
+                         " | imr=ff/ff" % (a[1], a[0], a[2]))
+        if "ahci" in spec:
+            h = spec["ahci"]          # (pci, p0ie, ghc)
+            lines.append("rd184: ghc=%08x p0is=00000000 p0ie=%08x p0cmd=00044016"
+                         " p0ci=00000000 pci=%08x" % (h[2], h[1], h[0]))
+        if "wake185" in spec:
+            lines.append("rd185: p0 is=%08x ie=%08x -> cleared/set" % spec["wake185"])
+        if "wake186" in spec:
+            lines.append("rd186: dps-injected serr=%08x" % spec["wake186"])
     return lines
 
 
@@ -556,7 +671,8 @@ def _std(wins_spec):
         ba += 10
         d = {"hb": hb, "arr": 0, "census": (tp, td), "rump": (r, w),
              "micro": (30, 2, 0), "funnel": (23000, 3300), "pick": (ab, ba, 16),
-             "tl": (30, 30, 15), "pri": (25, 25), "irq": 5}
+             "tl": (30, 30, 15), "pri": (25, 25), "irq": 5,
+             "apic": (0, 0x43, 1), "ahci": (0x02b00007, 0x3f, 0x2)}
         d.update(extra)
         out.append(d)
     return out
@@ -595,13 +711,34 @@ _case("E10-空窗+E7通=熄火联判",
       {"E10_优先级谱": "空窗"})
 _case("gate-对照边样本不足", _std([{} for _ in range(2)]), "阳性",
       {"E6_心跳对照": "样本不足"}, gated=True)
+_case("E12-p19 mask 面", _std([{"apic": (1, 0x43, 1)} for _ in range(6)]), "阳性",
+      {"E12_中断路由": "断"})
+_case("E13-INTxDIS 拉锯(清/写回/再清)",
+      _std([{"ahci": (0x02b00087, 0x3f, 0x2)}, {"ahci": (0x02b00007, 0x3f, 0x2)},
+            {"ahci": (0x02b00087, 0x3f, 0x2)}, {"ahci": (0x02b00007, 0x3f, 0x2)},
+            {"ahci": (0x02b00087, 0x3f, 0x2)}, {"ahci": (0x02b00007, 0x3f, 0x2)}]),
+      "阳性", {"E13_盘设备面": "拉锯"})
+_case("E13-QEMU 空槽形(读数无效不误报)",
+      _std([{"ahci": (0xffffffff, 0, 0)} for _ in range(6)]), "OK",
+      {"E13_盘设备面": "QEMU 空槽形"})
+_case("E13-INTxDIS 置位(静态断)",
+      _std([{"ahci": (0x02b00087, 0x3f, 0x2)} for _ in range(6)]), "阳性",
+      {"E13_盘设备面": "断"})
+_case("E14-唤醒链通(dps 后复飞)",
+      _std([{}, {"wake186": 0x0, "wake185": (0x0, 0x3f), "irq": 3},
+            {"irq": 5}, {"irq": 7}, {}, {}]), "OK",
+      {"E14_唤醒链": "通"})
+_case("E14-注入未触发(dps 后仍零×3)",
+      _std([{}, {"wake186": 0x0, "irq": 0}, {"irq": 0}, {"irq": 0},
+            {"irq": 0}, {"irq": 0}]),
+      "阳性", {"E14_唤醒链": "断"})
 
 
 def selftest():
     ok = True
     for c in GOLDEN:
         lines = _mklog(c["wins"])
-        r = run_judge(lines, realhw=False)
+        r = run_judge(lines, realhw=True)   # 罐=真机语境判读(E4/E5/E11 语境分层后断词生效)
         if r is None:
             print("[FAIL] %s: 无窗" % c["name"])
             ok = False
