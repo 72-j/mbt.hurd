@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rd175_ledger.py —— 图账连线自动判读(水火不济勘定量具)v2。
+"""rd175_ledger.py —— 图账连线自动判读(水火不济勘定量具)v3。
 
 读串口采集日志(QEMU 攒轮 / 真机帧库转写),把探针行解析成节点账本,
 按边判据连线,输出:每条边的 通/断/未定 + 分岔判词 + 下一刀。
@@ -29,6 +29,18 @@
                    dw≥15 而 dsc=0=救饿扫描奇偶门病
                    全通而 E2 仍断 =compute_prio/runq 插队面
                    (健康基线 QEMU:dr=30 dw=30 dsc=15 每窗恒定)
+  E10 优先级谱(R48+) rd180 ppri/base/min/max——数值小=优先级高(NRQS=65):
+                   min=max=25   =健康基线(全同级 25)
+                   max=4294967295(max=-1 无符号形)=空窗哨:全机无 RUN
+                   谱带 ≤8 档    =拉平带(区分度不足=衰减拉平病)
+                   谱带 ≥20 档   =复别(梯度健康;ppri≈base=usage≈0 正常 pick)
+                   空窗+E7 通   =沉底熄火候盘形(环睡等盘,系统 hang 非健康)
+  E11 中断源(R51+) rd182 irq10/irq19 窗口流量——
+                   irq19 恒 0 且 r/w 冻 =断:盘中断停飞(Mach 侧零到达,
+                   上游不发/PIC-APIC mask;计数在 asserted 处,到达必计)
+                   irq19 >0      =通(盘中断在流;真机走 line 19,remap 19→10)
+                   irq19 恒 0 而 r/w 流 =QEMU 形(虚拟盘不走 19,arr 语义仅对 19 有效)
+                   bm 列仅 QEMU PIIX3 布局(0xc002/0xc00a)有效;真机 ff=读错址
 
 分岔表(E2 断时细化,rd175 世代):
   rd175s>0 且恒同 tid   → 换人不换事(quantum/优先级病)
@@ -58,6 +70,8 @@ DUAL = re.compile(r"rd176: lq=(\d+) pq=(\d+) hit=(\d+)")
 FUNNEL = re.compile(r"rd177d: ds=(\d+) dsh=(\d+) dc=(\d+)")
 PICK = re.compile(r"rd178: ab=(\d+) ba=(\d+) prev=(0x[0-9a-f]+)")
 TL = re.compile(r"rd179: dr=(\d+) dw=(\d+) dsc=(\d+) ptask=(0x[0-9a-f]+)")
+PRI = re.compile(r"rd180: ppri=(\d+) base=(\d+) min=(\d+) max=(\d+)")
+IRQ = re.compile(r"rd182: irq10=(\d+) irq19=(\d+) bm=([0-9a-fA-F]+)/([0-9a-fA-F]+)")
 
 STORM_DS = 1_000_000     # 窗口选择数 ≥1M = 风暴(健康≈2.3万,A 病机≈5630万)
 HEALTHY_DS_MAX = 100_000  # 健康上界(QEMU 启动期峰值之下)
@@ -77,6 +91,7 @@ def windows(lines, win_secs=30.0):
                 cur = {"hb": hb, "census": None, "rump": None, "micro": None,
                        "ignite": 0, "ign_to": [], "mblk": None, "slow": None,
                        "dual": None, "funnel": None, "pick": None, "tl": None,
+                       "pri": None, "irq": None,
                        "arr": int(m.group(4))}
                 wins.append(cur)
             cur["arr"] = int(m.group(4))
@@ -112,6 +127,12 @@ def windows(lines, win_secs=30.0):
         m = TL.search(line)
         if m and cur is not None:
             cur["tl"] = (int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4))
+        m = PRI.search(line)
+        if m and cur is not None:
+            cur["pri"] = tuple(int(m.group(i)) for i in (1, 2, 3, 4))
+        m = IRQ.search(line)
+        if m and cur is not None:
+            cur["irq"] = (int(m.group(1)), int(m.group(2)), m.group(3), m.group(4))
     return wins
 
 
@@ -130,7 +151,7 @@ def deltas(seq):
     return [b - a if b >= a else None for a, b in zip(seq, seq[1:])]
 
 
-def judge(wins):
+def judge(wins, realhw=False):
     edges = {}
     hbs = [w["hb"] for w in wins]
     edges["E1_时钟→hb账"] = ("通" if monotone(hbs) and len(hbs) >= 2 else "断/未定",
@@ -234,6 +255,50 @@ def judge(wins):
     else:
         edges["E9_时序轴"] = ("无数据", "日志无 rd179(R47 前世代核)")
 
+    # E10 优先级谱(R48+):拉平/复别/空窗三分 + 熄火联判
+    pris = [w["pri"] for w in wins if w["pri"]]
+    if pris:
+        ppri, base, mn, mx = pris[-1]
+        if mx >= 4294967295:
+            edges["E10_优先级谱"] = ("空窗哨:全机无 RUN", "min=%d max=%d(=-1 无符号形) →熄火候盘候选" % (mn, mx))
+        elif mn == mx:
+            edges["E10_优先级谱"] = ("通(全同级 %d)" % mn if mn == 25
+                                    else "全同级 %d(衰减到底轮转候选)" % mn,
+                                    "ppri=%d base=%d" % (ppri, base))
+        else:
+            spread = mx - mn
+            if spread <= 8:
+                edges["E10_优先级谱"] = ("拉平带(区分度不足)", "谱 %d-%d ppri=%d base=%d" % (mn, mx, ppri, base))
+            elif spread >= 20:
+                edges["E10_优先级谱"] = ("复别(梯度健康)", "谱 %d-%d ppri=%d base=%d" % (mn, mx, ppri, base))
+            else:
+                edges["E10_优先级谱"] = ("窄带", "谱 %d-%d" % (mn, mx))
+    else:
+        edges["E10_优先级谱"] = ("无数据", "日志无 rd180(R48 前世代核)")
+
+    # E11 中断源(R51+):irq19 流量 × 盘活动(r/w) 联判
+    # (arr 只被 line 19 断言重置——QEMU 盘走别的线 arr 恒涨,不能作盘死证据;
+    #  真机判据第二条件用 r/w 冻结:盘真死=irq19 零+r/w 冻;QEMU 形=irq19 零+r/w 涨)
+    irqs = [w["irq"] for w in wins if w["irq"]]
+    if len(irqs) >= 3:
+        i19s = [q[1] for q in irqs[-3:]]
+        rr = [w["rump"][0] for w in wins if w["rump"]][-3:]
+        rw_frozen = len(rr) == 3 and len(set(rr)) == 1
+        arr_tail = [w["arr"] for w in wins if w["arr"] is not None][-3:]
+        if all(v == 0 for v in i19s) and rw_frozen:
+            if realhw:
+                edges["E11_中断源"] = ("断:盘中断停飞", "irq19 零到达且 r 冻 %s arr=%s →上游不发/PIC-APIC mask 面" % (rr[-1] if rr else "?", arr_tail[-1] if arr_tail else "?"))
+            else:
+                edges["E11_中断源"] = ("真机语境待确认", "irq19 零+r 冻(QEMU 空闲同形;加 --realhw 判停飞)")
+        elif any(v > 0 for v in i19s):
+            edges["E11_中断源"] = ("通", "irq19 在流(末窗 %d) bm=%s/%s" % (i19s[-1], irqs[-1][2], irqs[-1][3]))
+        else:
+            edges["E11_中断源"] = ("QEMU 形", "irq19 恒 0 而 r/w 在流(虚拟盘不走 line 19)")
+    elif irqs:
+        edges["E11_中断源"] = ("样本不足", "rd182×%d 窗(需≥3)" % len(irqs))
+    else:
+        edges["E11_中断源"] = ("无数据", "日志无 rd182(R51 前世代核)")
+
     verdict = []
     e2 = edges["E2_时钟→调度"]
     if e2[0].startswith("断"):
@@ -248,10 +313,14 @@ def judge(wins):
             verdict.append("分岔C:水道淤(mblk=%d)→查 translator 死因" % mb)
         elif mb == 0 and "分岔B" not in " ".join(verdict):
             verdict.append("分岔D:内核态自旋(rd175m=0 且 run>0)→查持锁循环")
-    for key in ("E7_漏斗", "E8_环形", "E9_时序轴"):
+    for key in ("E7_漏斗", "E8_环形", "E9_时序轴", "E10_优先级谱", "E11_中断源"):
         st, ev = edges[key]
         if st.startswith("断") or "谱=" in st or "通(轴)而E2断" in st:
             verdict.append("%s %s(%s)" % (key, st, ev))
+    # 熄火联判:E7 通(ds 塌落)+E10 空窗 = 沉底熄火候盘形(非健康)
+    if (edges["E10_优先级谱"][0].startswith("空窗")
+            and edges["E7_漏斗"][0] == "通"):
+        verdict.append("联判:沉底熄火候盘形——ds 塌落非治愈,环睡等盘,系统 hang")
     if not verdict:
         verdict = ["主链连通(E2 通)——水火既济面,无需下一刀"]
     return edges, verdict
@@ -263,6 +332,8 @@ def main():
     ap.add_argument("--from", dest="since", default=None)
     ap.add_argument("--to", dest="until", default=None)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--realhw", action="store_true",
+                    help="真机语境:irq19=0+r/w 冻判停飞(QEMU 空闲同形不误报)")
     a = ap.parse_args()
     lines = open(a.log, errors="replace").read().splitlines()
     if a.since:
@@ -274,10 +345,10 @@ def main():
         sys.exit("无探针行(确认日志含 rd171h)")
     print("窗口数=%d (hb %d→%d)" % (len(wins), wins[0]["hb"], wins[-1]["hb"]))
     for w in wins[-6:]:
-        print("  hb=%-4d census=%s rump=%s micro=%s dual=%s fn=%s pick=%s tl=%s"
+        print("  hb=%-4d census=%s rump=%s micro=%s dual=%s fn=%s pick=%s tl=%s pri=%s irq=%s"
               % (w["hb"], w["census"], w["rump"], w["micro"], w["dual"],
-                 w["funnel"], w["pick"], w["tl"]))
-    edges, verdict = judge(wins)
+                 w["funnel"], w["pick"], w["tl"], w["pri"], w["irq"]))
+    edges, verdict = judge(wins, realhw=a.realhw)
     print("\n== 图账连线 ==")
     for k, (st, ev) in edges.items():
         print("  %-14s %s   %s" % (k, st, ev))
