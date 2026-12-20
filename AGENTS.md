@@ -2080,3 +2080,55 @@ assert 探路)与写补丁分两脚本=勘完 abort 后以为已写(「勘而不
 态,rd178 案:勘出 choose_thread 不存在、印了候选,补丁零落盘);
 assert 中途炸=前几段已写盘的半截态同族——**改后必 grep -c 复核计数**,
 勘与写不分离。
+
+## 坑账 · D 线网络登录路役(D0-D1;2026-12-20;判据=rtl8139×re(4) 同驱银行
+## ssh root shell PASS;全实录=ctx 12-20 晚三档+.workspace/
+## d1_rtl8111_netdev_campaign_report.md)
+
+①**死组件病(静态库按需取件的结构性盲区)**:RUMP_COMPONENT 注册件=零全局
+定义(纯 link_set 段+U 引用)——`-l` 档案按需取件永远拽不动「无人引用符号
+的件」:net/netinet/local_component.o 缺席=ifinit 无人调(if_indexlim=0
+panic if.c:723)、rump_dev.o(weak-only)缺席=FACTION_DEV 缺=pci 整树不
+枚举(无 mainbus/pci0 印)。判据=bin 的 link_set_rump_components 段字节数
+÷8=组件计数+boot 期 compinit type=N 扫描印(缺 type=11/0/1=DEV 族缺席)。
+修=零全局件显式入链(上游正形=whole-archive 全量 -l%_pic;窄域显式
+member=等价形);凡新链 rump 组件面,先扫「member 零 T/D/R/W」清单。
+
+②**intr 面 RPC 无回复楔死(rd87 假象翻案)**:re0 attach 走到
+irq_establish 恒卡(sem_wait 永不返)——病不在 create 窗(patch 0001
+schedule-wrap 单独不愈,round 6 实证),真身=device_intr_register 打到
+父方 control port,而 libmachdev ds_device_intr_register 恒
+D_INVALID_OPERATION 且该 port 的 demuxer 不匹配 device 子系统=**无回复**
+(连失败回执都无,rd156 FAILED 印也不落)。修=rd120c 语义:main.c 在
+fsys_getpriv 覆写前存 raw -d 入 rumpdisk_dev_master_arg,注册/ack 直走
+kernel master(patches/rumpnet/0001)。判据链=kernel `irq handler [N]: …
+for rumpnet` 交付印+RD87x dprintf 显微(A/B/T/K/M/P/R/ACK 八节点)。
+
+③**MACH_PRINT 副线程不可达**:intrthread 首行 MACH_PRINT 在**健康运行**的
+rumpdisk intrthread 上同样零现形——mach_print 从副线程不可达串口;
+楔死判据禁用 MACH_PRINT,一律 rumpuser_dprintf(可靠直达)。
+
+④**静态库仪器替换自咬链**:DESTDIR 库被 nbmake install 刷新=从**当前源树**
+重编(rd170 时代独立手术件被冲,考古先 cmp 旧库再动手);`-l:libx.a` 精确
+名解析按 -L 序取第一个**同名**件——仪器件换入必须同名(libpci-instr.a≠
+libpci.a 静默落空,md5 不变即仪器未上链);ar 换 member=ar d 旧+ar r 新。
+
+⑤**socket/2 symlink inode 旧被动记录**:settrans 对 symlink inode 写
+翻译器记录=EIO(rc5),但 showtrans 读得到旧记录(Dec 9 wm0 形)——旧记录
+每次 INET socket 查找激活 wm0-pfinet→暴毙(死循环假象=pfinet「起不来」)。
+修=宿侧 nbd:rm 链接+touch 真节点+rc 脚本 active-start(settrans 无旗直起,
+免被动记录写)+dropbear 网后重启(S01 期无网必败)。
+
+⑥**slirp hostfwd accept≠guest 在听**:hostfwd 的 accept 是 slirp 侧假门
+(PORT-OPEN 假读数),guest 连不上照样挂着;真判据=SSH 横幅读
+(`head -c 40 </dev/tcp/host/port`)。
+
+⑦**console tty 交互病**:挂死脚本占 tty 时后续键入全进其 stdin(批令静默
+丢失,echo 只见不见行);仪器洪水淹没 prompt 哨兵读——guest 侧操作优先
+**宿侧装刀**(nbd+rc 脚本,开机自起),console 只旁观;必须交互时单批
+一次+长候+Ctrl+C 解挂后批令已损需重发。
+
+⑧**grub 链插 machdev 翻译器语义**:libmachdev fsys_getpriv 把服务器自身
+port 当 dev_master 发孩子(rd121x 刀注)→未知设备 open **沿链上溯两跳回落**
+(ext2fs→rumpnet 认领 re0→rumpdisk 认领 wd0);-h/-d 传参会被 fsys_getpriv
+覆写——凡需「kernel master 直达」的 RPC 面,必须在 argp 解析点存 raw 值。
